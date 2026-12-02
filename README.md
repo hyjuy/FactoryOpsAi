@@ -1,6 +1,8 @@
 # FactoryOps AI
 
-가상의 자동차 부품 공장을 위한 생산·정비 관리 프로젝트입니다. 1주차에는 CNC 가공기와 컨베이어의 설비 정보를 등록·수정·조회하는 API를 다룹니다.
+가상의 반도체 FAB 구간을 위한 생산·정비 관리 및 분석 프로젝트입니다. 목표와 로드맵은 [계획서](docs/PLAN.md)에 있습니다.
+
+현재 API는 설비 정보 등록·수정·조회와 사용자 계정 관리를 제공합니다. 설비 종류는 아직 초기 버전 값(`Cnc`, `Conveyor`)이며, 로드맵 5단계에서 반도체 설비 그룹으로 바꿉니다.
 
 ## Windows에서 실행
 
@@ -57,6 +59,15 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/equipment/{id}` | 설비 한 대 조회 | 네 가지 업무 역할 |
 | `POST /api/equipment` | 설비 등록 | 시스템 관리자 |
 | `PUT /api/equipment/{id}` | 설비 코드·이름·종류 수정 (조회로 받은 `rowVersion` 필요) | 시스템 관리자 |
+| `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
+| `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
+
+사용자 역할은 `SystemAdministrator`, `ProductionManager`, `Operator`, `MaintenanceTechnician` 중 하나입니다. 이미 있는 사용자 이름(대소문자 구분 없음)은 `409`, 비밀번호 조건 미달이나 알 수 없는 역할은 `400`입니다.
+
+```powershell
+Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' `
+    -Body (@{ userName = 'tech-kim'; password = '<8자 이상, 대소문자·숫자·기호 포함>'; role = 'MaintenanceTechnician' } | ConvertTo-Json)
+```
 
 조회 권한은 시스템 관리자, 생산관리자, 현장 작업자, 정비 담당자에게 부여합니다. 등록은 `201 Created`와 조회 URL을 반환합니다. 잘못된 입력은 `400`, 인증 정보 누락은 `401`, 권한 부족은 `403`, 설비를 찾을 수 없으면 `404`입니다. `409`는 설비 코드가 중복되거나, 조회한 뒤 다른 사용자가 먼저 수정해 `rowVersion`이 달라진 경우입니다. 이때는 다시 조회한 값으로 수정합니다. 액세스 토큰 유효기간은 30분이며 만료되면 다시 로그인합니다.
 
