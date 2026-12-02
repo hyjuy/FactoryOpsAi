@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+TestResults/
+.vs/
+.env
+.env.local
+

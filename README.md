@@ -1,0 +1,93 @@
+# FactoryOps AI
+
+가상의 자동차 부품 공장을 위한 생산·정비 관리 프로젝트입니다. 1주차에는 CNC 가공기와 컨베이어의 설비 정보를 등록·수정·조회하는 API를 다룹니다.
+
+## Windows에서 실행
+
+Docker Desktop을 Linux 컨테이너 모드로 실행합니다. API와 .NET SDK는 컨테이너에서 실행할 수 있습니다.
+
+1. 프로젝트 루트에 `.env` 파일을 만들고 아래 세 값을 로컬 개발용 값으로 설정합니다. SQL Server와 관리자에는 서로 다른 비밀번호를 사용합니다. 각각 8자 이상이며 대문자, 소문자, 숫자, 기호를 포함하면 두 서비스의 기본 비밀번호 조건을 충족합니다.
+
+   ```dotenv
+   FACTORYOPS_SQL_PASSWORD='<SQL Server 비밀번호>'
+   FACTORYOPS_ADMIN_USERNAME='factory-admin'
+   FACTORYOPS_ADMIN_PASSWORD='<API 관리자 비밀번호>'
+   ```
+
+2. 프로젝트 루트에서 API와 DB를 시작합니다.
+
+   ```powershell
+   docker compose up -d --build
+   docker compose logs api
+   ```
+
+3. [OpenAPI 명세](http://localhost:5080/openapi/v1.json)에서 경로와 입력 모델을 확인합니다.
+
+Docker는 SQL Server가 쿼리에 응답한 후 API를 시작합니다. API가 처음 실행되면 `FactoryOps` 개발 DB와 초기 관리자 계정을 생성합니다. DB는 Docker 볼륨에 저장됩니다. `.env`의 관리자 비밀번호를 수정해도 이미 만들어진 계정의 비밀번호는 자동으로 바뀌지 않습니다.
+
+### 로그인하고 첫 설비 등록하기
+
+`Get-Credential` 창에는 `.env`에 설정한 API 관리자 계정과 비밀번호를 입력합니다.
+
+```powershell
+$api = 'http://localhost:5080'
+$admin = Get-Credential -UserName 'factory-admin' -Message 'FactoryOps API 관리자 로그인'
+$loginBody = @{
+    userName = $admin.UserName
+    password = $admin.GetNetworkCredential().Password
+} | ConvertTo-Json
+$session = Invoke-RestMethod "$api/api/auth/login" -Method Post -ContentType 'application/json; charset=utf-8' -Body $loginBody
+$headers = @{ Authorization = "Bearer $($session.accessToken)" }
+
+$equipment = Invoke-RestMethod "$api/api/equipment" -Method Post -Headers $headers `
+    -ContentType 'application/json; charset=utf-8' -Body (@{ code = 'cnc-001'; name = 'CNC 1호기'; type = 'Cnc' } | ConvertTo-Json)
+Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Headers $headers
+
+# 수정할 때는 조회로 받은 rowVersion을 함께 보냅니다.
+$current = Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Headers $headers
+Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $headers `
+    -ContentType 'application/json; charset=utf-8' `
+    -Body (@{ code = $current.code; name = 'CNC 1호기(신형)'; type = $current.type; rowVersion = $current.rowVersion } | ConvertTo-Json)
+```
+
+| 메서드·경로 | 동작 | 접근 권한 |
+|---|---|---|
+| `POST /api/auth/login` | 로그인 후 액세스 토큰 발급 | 공개 |
+| `GET /api/equipment` | 코드 순으로 설비 목록 조회 | 네 가지 업무 역할 |
+| `GET /api/equipment/{id}` | 설비 한 대 조회 | 네 가지 업무 역할 |
+| `POST /api/equipment` | 설비 등록 | 시스템 관리자 |
+| `PUT /api/equipment/{id}` | 설비 코드·이름·종류 수정 (조회로 받은 `rowVersion` 필요) | 시스템 관리자 |
+
+조회 권한은 시스템 관리자, 생산관리자, 현장 작업자, 정비 담당자에게 부여합니다. 등록은 `201 Created`와 조회 URL을 반환합니다. 잘못된 입력은 `400`, 인증 정보 누락은 `401`, 권한 부족은 `403`, 설비를 찾을 수 없으면 `404`입니다. `409`는 설비 코드가 중복되거나, 조회한 뒤 다른 사용자가 먼저 수정해 `rowVersion`이 달라진 경우입니다. 이때는 다시 조회한 값으로 수정합니다. 액세스 토큰 유효기간은 30분이며 만료되면 다시 로그인합니다.
+
+## 코드에서 요청 따라가기
+
+1. `Program.cs`는 요청을 처리할 컨트롤러, 인증 방식, EF Core 연결을 등록합니다. 의존성 주입을 사용하므로 컨트롤러는 DB 연결을 직접 만들지 않고 `FactoryOpsDbContext`를 전달받습니다.
+2. `EquipmentController.cs`의 `Create`는 `EquipmentRequest`로 입력값을 받고 `EquipmentItem`으로 변환합니다. ASP.NET Core는 메서드 실행 전에 관리자 권한과 요청 형식을 확인합니다.
+3. `FactoryOpsDbContext.cs`는 C# 속성이 SQL Server의 어느 컬럼에 저장되는지 정의합니다. `SaveChangesAsync()`가 저장을 요청하면 DB의 고유 인덱스가 코드 중복을 검사합니다. `cnc-001`은 저장 전에 `CNC-001`로 변환합니다.
+4. 목록 조회에서는 LINQ의 `OrderBy()`가 SQL 정렬로 변환됩니다. `await`를 사용하면 서버는 DB 응답을 기다리는 동안 요청을 처리하던 스레드를 다른 작업에 사용할 수 있습니다.
+
+## 통합 시험
+
+```powershell
+docker compose run --rm --build test
+```
+
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 입력 검증, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+
+## DB 스키마 변경 (EF Core 마이그레이션)
+
+API는 개발 환경에서 시작할 때 `MigrateAsync()`로 아직 적용되지 않은 마이그레이션을 DB에 반영합니다. 마이그레이션 파일은 `src/FactoryOps.Api/Data/Migrations`에 있습니다.
+
+모델(`FactoryOpsDbContext`, 엔티티)을 바꾼 후 프로젝트 루트에서 새 마이그레이션을 만듭니다. 이 명령은 DB에 연결하지 않으므로 연결 문자열은 형식만 맞으면 됩니다.
+
+```powershell
+dotnet tool restore
+$env:ConnectionStrings__FactoryOps = 'Server=localhost;Database=DesignTime'
+dotnet ef migrations add <변경_이름> --project src/FactoryOps.Api --output-dir Data/Migrations
+Remove-Item Env:ConnectionStrings__FactoryOps
+```
+
+생성된 마이그레이션 코드를 검토한 뒤 `docker compose up -d --build`로 API를 다시 시작하면 개발 DB와 테스트 DB에 반영됩니다.
+
+마이그레이션 도입 전에 `EnsureCreatedAsync()`로 만든 DB에는 마이그레이션 이력이 없어 API 시작이 실패합니다. 이 경우 개발 데이터를 버려도 된다면 `docker compose down -v`로 볼륨을 지우고 다시 시작합니다.
