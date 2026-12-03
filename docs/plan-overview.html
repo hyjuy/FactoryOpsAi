@@ -81,7 +81,7 @@
   .box h4 { font-size: 14.5px; margin-bottom: 4px; }
   .box ul { margin: 0; padding-left: 18px; color: var(--muted); }
   .box.built { border-color: var(--green); }
-  .box.pr { border-color: var(--blue); }
+  .box.inpr { border-color: var(--blue); }
   .box.plan { border-style: dashed; }
   .down { text-align: center; color: #a3adb9; font-size: 20px; line-height: 1; margin: -2px 0; }
 
@@ -95,7 +95,7 @@
   .task { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
   .task .no { height: 28px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: #fff; border: 2px solid var(--line); }
   .task.done .no { background: var(--green); border-color: var(--green); color: #fff; }
-  .task.pr .no { border-color: var(--blue); color: var(--blue); }
+  .task.inpr .no { border-color: var(--blue); color: var(--blue); }
   .task.wip { outline: 2px solid var(--amber); background: var(--amber-soft); }
   .task.wip .no { border-color: var(--amber); color: var(--amber); }
   .task small { display: block; color: var(--muted); font-size: 12px; }
@@ -149,7 +149,7 @@
   <h1>FactoryOps AI · 전체 구성과 계획</h1>
   <p>가상 반도체 FAB 구간에서 <b>설비 데이터 수집 → 저장 → 실시간 모니터링·알람 → 분석 → 개선 결정</b>까지 잇는 <b>생산기술·스마트팩토리</b> 포트폴리오 · 기준: <code>docs/PLAN.md</code>, 이슈 #12(2차)·#22(3차) · 2026-12-03 갱신</p>
   <nav class="toc">
-    <a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a>
+    <a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a><a href="#scale">3+. 규모와 공간</a>
     <a href="#arch">4. 완성 시 시스템 구성</a><a href="#roadmap">5. 로드맵</a><a href="#analysis">6. 분석과 결정</a>
     <a href="#cap">7. 역량 매핑</a><a href="#principles">8. 신뢰 원칙</a><a href="#work">9. 작업 방식</a><a href="#open">10. 결정 사항</a>
   </nav>
@@ -260,6 +260,100 @@
   </div>
 </section>
 
+<!-- 3+ -->
+<section id="scale">
+  <h2><span class="num">3+</span>규모와 공간: 얼마나 크고, 얼마나 만드나</h2>
+  <p class="lead">이 모델은 <b>FAB 전체가 아니라 패턴 공정 한 구간을 축소한 것</b>입니다. 생산량은 초안 파라미터로 계산한 값이고, 면적과 설비 크기는 <b>가정값</b>입니다. 근거는 3차 작업 R3-0에서 보강합니다.</p>
+  <div class="card">
+    <h4>📦 생산 규모 한눈에</h4>
+    <div class="stats" style="margin-top:8px">
+      <div class="stat"><b>550장/일</b><small>22로트 × 25장 · 주 3,850장</small></div>
+      <div class="stat"><b>약 16,500장/월</b><small>웨이퍼 투입 (30일 기준)</small></div>
+      <div class="stat"><b>8,250 move/일</b><small>550장 × 15단계 (웨이퍼가 공정을 거치는 횟수)</small></div>
+      <div class="stat"><b>17대 · 15단계</b><small>세정 2, 증착 4, 포토 4, 식각 5, 계측 2</small></div>
+      <div class="stat"><b>약 22시간</b><small>사이클 타임 (시뮬레이션, X-factor 1.44)</small></div>
+      <div class="stat"><b>약 20로트</b><small>평균 재공 (약 500장)</small></div>
+      <div class="stat"><b>약 1,400㎡</b><small>클린룸 면적 (가정, 아래 배치도)</small></div>
+      <div class="stat"><b>85.7%</b><small>병목 Photo 가동률</small></div>
+    </div>
+    <table class="cap" style="margin-top:16px">
+      <thead><tr><th>비교 (대략)</th><th>이 모델</th><th>실제 대형 FAB</th><th>의미</th></tr></thead>
+      <tbody>
+        <tr><td>월 생산량</td><td>약 1.65만 장</td><td>수만~10만 장 이상</td><td>FAB 하나의 일부 라인 수준</td></tr>
+        <tr><td>공정 단계</td><td>15단계 (5개 공정 × 3층)</td><td>수백~1,000단계 이상</td><td>패턴 공정을 반복하는 한 구간만 다룸</td></tr>
+        <tr><td>설비 대수</td><td>17대</td><td>수백~수천 대</td><td>병목, 재진입, 고장 영향이 보이는 최소 규모</td></tr>
+        <tr><td>클린룸 면적</td><td>약 1,400㎡ (가정)</td><td>수만㎡ 이상</td><td>베이 5개와 interbay 통로 1개</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">실제 FAB 수치는 회사와 제품마다 크게 달라 범위로만 적었습니다. 포트폴리오에서는 "축소 모델"임을 분명히 밝힙니다.</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h4>🗺️ 베이 배치도 (평면도, 가정)</h4>
+    <svg class="fab-svg" viewBox="0 0 960 600" role="img" aria-label="클린룸 베이 배치도: 위쪽에 포토와 계측 베이, 가운데 interbay 통로와 OHT, 아래쪽에 세정, 증착, 식각 베이와 스토커">
+      <defs>
+        <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0 L0 0 0 18" fill="none" stroke="#e3e7ec" stroke-width="1"/></pattern>
+      </defs>
+      <rect x="30" y="40" width="900" height="504" fill="url(#grid)" stroke="#1c2330" stroke-width="2"/>
+      <text x="30" y="28" font-size="13" font-weight="700" fill="#1c2330">클린룸 50m × 28m ≈ 1,400㎡ (격자 1칸 = 1m)</text>
+
+      <rect x="30" y="40" width="720" height="216" fill="#fde9ec" fill-opacity=".55" stroke="#d1495b" stroke-width="2"/>
+      <text x="42" y="62" font-size="14" font-weight="700" fill="#d1495b">💡 포토 베이 · 40m × 12m = 480㎡</text>
+      <g fill="#fff" stroke="#d1495b" stroke-width="1.5">
+        <rect x="50" y="90" width="144" height="90" rx="6"/><rect x="230" y="90" width="144" height="90" rx="6"/>
+        <rect x="410" y="90" width="144" height="90" rx="6"/><rect x="590" y="90" width="144" height="90" rx="6"/>
+      </g>
+      <g font-size="11.5" text-anchor="middle" fill="#1c2330">
+        <text x="122" y="132">스캐너+트랙 1</text><text x="302" y="132">스캐너+트랙 2</text><text x="482" y="132">스캐너+트랙 3</text><text x="662" y="132">스캐너+트랙 4</text>
+      </g>
+      <g font-size="11" text-anchor="middle" fill="#5f6b7a">
+        <text x="122" y="150">8m × 5m</text><text x="302" y="150">8m × 5m</text><text x="482" y="150">8m × 5m</text><text x="662" y="150">8m × 5m</text>
+      </g>
+      <text x="390" y="230" text-anchor="middle" font-size="11.5" fill="#5f6b7a">설비 뒤쪽은 정비 공간(서비스 존)</text>
+
+      <rect x="750" y="40" width="180" height="216" fill="#eef1f4" stroke="#5f6b7a" stroke-width="2"/>
+      <text x="760" y="62" font-size="13" font-weight="700" fill="#1c2330">📏 계측 베이</text>
+      <text x="760" y="78" font-size="11.5" fill="#5f6b7a">10m × 12m = 120㎡</text>
+      <g fill="#fff" stroke="#5f6b7a" stroke-width="1.5"><rect x="775" y="110" width="54" height="54" rx="5"/><rect x="855" y="110" width="54" height="54" rx="5"/></g>
+      <g font-size="11" text-anchor="middle" fill="#1c2330"><text x="802" y="141">계측 1</text><text x="882" y="141">계측 2</text></g>
+
+      <rect x="30" y="256" width="900" height="72" fill="#e8f0fd" stroke="#2f6fdb" stroke-width="1.5"/>
+      <rect x="48" y="272" width="864" height="40" rx="20" fill="none" stroke="#2f6fdb" stroke-width="2.5" stroke-dasharray="8 5"/>
+      <text x="480" y="297" text-anchor="middle" font-size="13" font-weight="700" fill="#2f6fdb">🚝 interbay 통로 4m · OHT 순환 경로 (모델링은 하지 않음)</text>
+
+      <rect x="30" y="328" width="180" height="216" fill="#f0eafc" fill-opacity=".7" stroke="#7a4fd0" stroke-width="2"/>
+      <text x="40" y="350" font-size="13" font-weight="700" fill="#7a4fd0">🧼 세정 베이</text>
+      <text x="40" y="366" font-size="11.5" fill="#5f6b7a">10m × 12m = 120㎡</text>
+      <g fill="#fff" stroke="#7a4fd0" stroke-width="1.5"><rect x="48" y="390" width="144" height="45" rx="5"/><rect x="48" y="460" width="144" height="45" rx="5"/></g>
+      <g font-size="11" text-anchor="middle" fill="#1c2330"><text x="120" y="417">습식 세정 1 (8m)</text><text x="120" y="487">습식 세정 2 (8m)</text></g>
+
+      <rect x="210" y="328" width="306" height="216" fill="#fff" stroke="#9aa5b3" stroke-width="2"/>
+      <text x="220" y="350" font-size="13" font-weight="700" fill="#1c2330">🧪 증착 베이 · 17m × 12m = 204㎡</text>
+      <g fill="#fff" stroke="#5f6b7a" stroke-width="1.5"><rect x="240" y="362" width="90" height="80" rx="6"/><rect x="380" y="362" width="90" height="80" rx="6"/><rect x="240" y="454" width="90" height="80" rx="6"/><rect x="380" y="454" width="90" height="80" rx="6"/></g>
+      <g font-size="11" text-anchor="middle" fill="#1c2330"><text x="285" y="406">CVD 1</text><text x="425" y="406">CVD 2</text><text x="285" y="498">CVD 3</text><text x="425" y="498">CVD 4</text></g>
+
+      <rect x="516" y="328" width="378" height="216" fill="#fff" stroke="#9aa5b3" stroke-width="2"/>
+      <text x="526" y="350" font-size="13" font-weight="700" fill="#1c2330">⚡ 식각 베이 · 21m × 12m = 252㎡</text>
+      <g fill="#fff" stroke="#5f6b7a" stroke-width="1.5"><rect x="530" y="362" width="90" height="80" rx="6"/><rect x="650" y="362" width="90" height="80" rx="6"/><rect x="770" y="362" width="90" height="80" rx="6"/><rect x="590" y="454" width="90" height="80" rx="6"/><rect x="710" y="454" width="90" height="80" rx="6"/></g>
+      <g font-size="11" text-anchor="middle" fill="#1c2330"><text x="575" y="406">식각 1</text><text x="695" y="406">식각 2</text><text x="815" y="406">식각 3</text><text x="635" y="498">식각 4</text><text x="755" y="498">식각 5</text></g>
+
+      <rect x="894" y="328" width="36" height="216" fill="#fff4dc" stroke="#c98200" stroke-width="2"/>
+      <text x="912" y="436" text-anchor="middle" font-size="11" font-weight="700" fill="#c98200" transform="rotate(-90 912 436)">스토커 (FOUP 보관)</text>
+
+      <line x1="30" y1="568" x2="210" y2="568" stroke="#1c2330" stroke-width="2"/>
+      <line x1="30" y1="562" x2="30" y2="574" stroke="#1c2330" stroke-width="2"/><line x1="210" y1="562" x2="210" y2="574" stroke="#1c2330" stroke-width="2"/>
+      <text x="120" y="592" text-anchor="middle" font-size="12" fill="#1c2330">10m</text>
+      <text x="930" y="592" text-anchor="end" font-size="12" fill="#5f6b7a">설비 크기·베이 면적은 가정값 · 상자는 크기 비교용</text>
+    </svg>
+    <div class="facts">
+      <div class="fact"><b>설비가 차지하는 면적</b>약 440㎡ (17대, 가정)</div>
+      <div class="fact"><b>베이 면적</b>합계 약 1,180㎡ = 설비 면적의 약 2.7배 (정비 공간·베이 안 통로 포함)</div>
+      <div class="fact"><b>가장 큰 베이</b>포토 480㎡. 스캐너와 트랙이 크고 비싸며, 병목이기도 함</div>
+      <div class="fact"><b>쓰임</b>증설 때 공간 여유 판단, 이후 반송(OHT) 거리 계산의 기준</div>
+    </div>
+  </div>
+</section>
+
 <!-- 4 -->
 <section id="arch">
   <h2><span class="num">4</span>완성 시 시스템 구성</h2>
@@ -279,7 +373,7 @@
       <div class="boxes">
         <div class="box built"><span class="badge b-done">완료</span><h4>🧾 기준 정보·권한</h4><ul><li>로그인, 사용자 4개 역할</li><li>설비 5개 그룹과 베이</li></ul></div>
         <div class="box built"><span class="badge b-done">완료</span><h4>🛠️ 설비 이력</h4><ul><li>E10 상태 기록</li><li>고장·PM 기록, MTBF·MTTR·원인 파레토</li><li>대량 가져오기, Source·RunId</li></ul></div>
-        <div class="box pr"><span class="badge b-pr">PR #21</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
+        <div class="box inpr"><span class="badge b-pr">PR #21</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
         <div class="box plan"><span class="badge b-plan">R3-4</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·조치 (정비 담당자)</li></ul></div>
       </div>
     </div>
@@ -297,7 +391,7 @@
       <div class="boxes">
         <div class="box plan"><span class="badge b-plan">R3-5</span><h4>🖥️ 실시간 모니터링 대시보드</h4><ul><li>설비별 E10 상태판, OEE</li><li>진행 중 알람, 관리도</li></ul></div>
         <div class="box" style="border-color:var(--amber)"><span class="badge b-next">9단계 진행 중</span><h4>🔗 데이터 파이프라인</h4><ul><li>시뮬레이션 → API 적재</li><li>SQL·pandas 분석</li><li>시뮬레이션·DB·API 숫자 대조</li></ul></div>
-        <div class="box pr"><span class="badge b-pr">PR #16~#20</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
+        <div class="box inpr"><span class="badge b-pr">PR #16~#20</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
         <div class="box plan"><span class="badge b-plan">R3-1·2·3</span><h4>🔧 생산기술 분석</h4><ul><li>CAPEX·ROI, OEE 손실 트리</li><li>FDC/SPC, 예지정비 비교</li></ul></div>
       </div>
     </div>
@@ -333,19 +427,20 @@
       <div class="tasks">
         <div class="task done"><div class="no">A1</div><div>대량 가져오기 API, 합성 데이터 출처 표시 (#14)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
         <div class="task done"><div class="no">S1</div><div>시뮬레이션 로그 출력과 실험 설정 (#15)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
-        <div class="task pr"><div class="no">A2</div><div>E10 상태 요약 API, 고장·PM 동시 저장 버그 수정 (#21)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">A2</div><div>E10 상태 요약 API, 고장·PM 동시 저장 버그 수정 (#21)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-pr">PR 대기</span></div></div>
         <div class="task wip"><div class="no">9</div><div>시뮬레이션 결과를 DB에 적재하고 SQL·pandas로 분석</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">진행 중</span></div></div>
-        <div class="task pr"><div class="no">S1</div><div>시나리오 1: Capacity 결론 보완과 민감도 분석 (#16)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task pr"><div class="no">S2</div><div>시나리오 2: 사이클 타임 분해 (#20)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task pr"><div class="no">S3</div><div>시나리오 3: 고장·PM 영향과 PM 일정 결정 (#18)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task pr"><div class="no">10</div><div>시나리오 4: 디스패칭 규칙과 Q-time 투입 제어 (#17)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task pr"><div class="no">S5</div><div>시나리오 5: 세정 최소 배치 크기 (#19)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">S1</div><div>시나리오 1: Capacity 결론 보완과 민감도 분석 (#16)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">S2</div><div>시나리오 2: 사이클 타임 분해 (#20)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">S3</div><div>시나리오 3: 고장·PM 영향과 PM 일정 결정 (#18)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">10</div><div>시나리오 4: 디스패칭 규칙과 Q-time 투입 제어 (#17)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task inpr"><div class="no">S5</div><div>시나리오 5: 세정 최소 배치 크기 (#19)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
         <div class="task"><div class="no">11</div><div>로트·공정 경로 기록<small>API로 만들지 않고 시뮬레이션 로그와 SQL에서만 다룸</small></div><div class="chips"><span class="badge b-no">안 함</span></div></div>
       </div>
     </div>
     <div class="phase">
       <div class="ph-title"><b>3차 · 생산기술·스마트팩토리</b><small>이슈 #22 · 2개씩 진행</small><div class="bar" style="background:var(--violet)"></div></div>
       <div class="tasks">
+        <div class="task"><div class="no">R3-0</div><div>규모와 공간 가정 근거 보강<small>설비 크기·정비 공간·베이 면적의 공개 자료 근거, 증설 시 공간 여유 확인 (FAB_MODEL.md)</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
         <div class="task"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
         <div class="task"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
         <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>합성 센서 drift, X-bar·EWMA·Western Electric 규칙, 시간 기준 PM과 상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 2순위</span></div></div>
@@ -446,6 +541,7 @@
     <div class="oq">가상 FAB 숫자 초안 확정<small>하루 22로트, 세정 배치 90분·3~4로트, 식각 75분, Q-time 4h (FAB_MODEL.md 8장)</small></div>
     <div class="oq">SMT2020·MIMAC 원본 처리<small>원본은 커밋하지 않고 숫자만 인용 중. MIMAC 이용을 담당자에게 이메일로 알릴지</small></div>
     <div class="oq">MTBF 정의<small>고장·PM 기록 기준. E10의 MTBFp(생산 시간 기준)와 다르다</small></div>
+    <div class="oq">설비 크기와 클린룸 면적 가정<small>배치도의 설비 크기·베이 면적(총 약 1,400㎡)은 가정값. R3-0에서 근거를 보강한 뒤 확인</small></div>
     <div class="oq">3차 설비 단가와 웨이퍼 가격 가정<small>R3-1에서 공개 자료를 근거로 초안을 만든 뒤 확인</small></div>
     <div class="oq decided">포트폴리오 방향: 생산기술 + 스마트팩토리<small>FAB 운영 분석은 보조 역량으로 유지</small></div>
     <div class="oq decided">11단계는 API로 만들지 않음<small>로트·공정 경로는 시뮬레이션 로그와 SQL에서만 다룬다</small></div>
