@@ -71,7 +71,8 @@ public sealed class SpcRuleTests
     [Fact]
     public void OnePointCanViolateSeveralRulesAndDisabledRulesAreSkipped()
     {
-        double[] values = [0.5, 0.5, 1.5, 1.5, 2.5, 0.5, 1.5, 3.5];
+        // 마지막 점 3.5: WE1(3σ 밖), WE2(최근 3점 0.5, 2.5, 3.5 중 2점이 2σ 밖), WE3(최근 5점 중 4점이 1σ 밖), WE4(8점 모두 위쪽)
+        double[] values = [0.5, 0.5, 1.5, 1.5, 2.5, 0.5, 2.5, 3.5];
         Assert.Equal(AllRules, Check(values));
         Assert.Equal([WesternElectricRules.WE1, WesternElectricRules.WE4], Check(values, rules: [WesternElectricRules.WE4, WesternElectricRules.WE1]));
         Assert.Empty(Check(values, rules: []));
