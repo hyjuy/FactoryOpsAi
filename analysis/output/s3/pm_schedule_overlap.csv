@@ -1,0 +1,21 @@
+schedule,group,overlap_2plus_h,max_concurrent
+기준 (주기 안에서 고르게),Clean,2.36,2
+기준 (주기 안에서 고르게),Deposition,149.37,3
+기준 (주기 안에서 고르게),Photo,86.03,3
+기준 (주기 안에서 고르게),Etch,213.09,2
+기준 (주기 안에서 고르게),Metrology,0.0,1
+엇갈림 없음,Clean,384.46,2
+엇갈림 없음,Deposition,458.62,4
+엇갈림 없음,Photo,305.82,4
+엇갈림 없음,Etch,401.94,5
+엇갈림 없음,Metrology,137.6,2
+Photo 겹침 최소화,Clean,2.36,2
+Photo 겹침 최소화,Deposition,149.37,3
+Photo 겹침 최소화,Photo,9.89,2
+Photo 겹침 최소화,Etch,213.09,2
+Photo 겹침 최소화,Metrology,0.0,1
+전 그룹 겹침 최소화,Clean,0.0,1
+전 그룹 겹침 최소화,Deposition,37.58,2
+전 그룹 겹침 최소화,Photo,9.89,2
+전 그룹 겹침 최소화,Etch,45.84,2
+전 그룹 겹침 최소화,Metrology,0.0,1

@@ -1,0 +1,11 @@
+category,kind,hours,events,share,cum_share
+PM: weekly,PreventiveMaintenance,3268.6296,387.0,0.3887,0.3887
+PM: monthly,PreventiveMaintenance,1687.26,102.0,0.2007,0.5894
+PM: quarterly,PreventiveMaintenance,1089.98,33.0,0.1296,0.719
+고장: Process,Failure,447.9621,71.4,0.0533,0.7723
+고장: Mechanical,Failure,405.6939,67.7,0.0482,0.8205
+고장: Electrical,Failure,388.6459,64.2,0.0462,0.8667
+고장: Vacuum,Failure,364.6009,66.3,0.0434,0.9101
+고장: Transfer,Failure,355.7253,54.6,0.0423,0.9524
+고장: Software,Failure,277.101,41.4,0.033,0.9854
+고장: Other,Failure,123.1878,24.1,0.0146,1.0

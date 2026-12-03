@@ -1,0 +1,7 @@
+plan,orders,capex_eok,npv_eok,payback_month,roi_5y,extra_wafers_5y,lost_wafers_5y,starts_month12,breakeven_margin_won
+A 증설 안 함,-,0.0,0.0,0,nan,0.0,171854.1667,23,
+B Photo만,Photo@0,650.0,-766.4832,,-1.32,0.0,171854.1667,23,inf
+C Photo+Dep (Dep 6개월 뒤 발주),Photo@0 Deposition@6,750.0,-52.0352,54,0.14,73000.0,98854.1667,25,1593929.5552
+D Photo+Dep+Etch (Dep·Etch 6개월 뒤 발주),Photo@0 Deposition@6 Etch@6,850.0,662.4127,33,1.2565,146000.0,25854.1667,27,902134.6784
+E Photo+Dep+Etch (모두 지금 발주),Photo@0 Deposition@0 Etch@0,850.0,645.93,33,1.2471,146000.0,25854.1667,27,917011.2618
+F Photo+Dep+Etch (6개월 기다린 뒤 발주),Photo@6 Deposition@12 Etch@12,850.0,485.6332,39,0.9744,127750.0,44104.1667,23,986266.014
