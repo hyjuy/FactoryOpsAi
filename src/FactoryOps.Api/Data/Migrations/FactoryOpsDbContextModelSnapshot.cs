@@ -30,6 +30,12 @@ namespace FactoryOps.Api.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Bay")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -60,7 +66,7 @@ namespace FactoryOps.Api.Data.Migrations
 
                     b.ToTable("Equipment", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Equipment_Type", "[Type] IN ('Cnc', 'Conveyor')");
+                            t.HasCheckConstraint("CK_Equipment_Type", "[Type] IN ('Clean', 'Deposition', 'Photo', 'Etch', 'Metrology')");
                         });
                 });
 
