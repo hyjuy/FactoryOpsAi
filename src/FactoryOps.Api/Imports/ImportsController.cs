@@ -132,7 +132,18 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
         }
 
         // 2) 같은 설비의 고장·PM 구간이 요청 안에서, 또는 DB의 기존 기록과 겹치는지 검사
+        // 한 건 API와 같이 설비 잠금을 잡은 트랜잭션 안에서 검사하고 저장합니다.
         var equipmentIds = parsed.Select(item => item.EquipmentId).Distinct().ToList();
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await MaintenanceLock.AcquireAsync(database, equipmentIds, cancellationToken);
+        }
+        catch (Exception error) when (MaintenanceLock.IsTimeout(error))
+        {
+            return Problem(statusCode: 503, title: "Failure or PM records of the same equipment are being saved by another request. Try again.");
+        }
+
         var first = parsed.Min(item => item.StartedAt);
         var last = parsed.Max(item => item.EndedAt);
         var stored = await database.MaintenanceRecords.AsNoTracking()
@@ -149,7 +160,9 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
                 : "The period overlaps another failure or PM record of this equipment.");
         }
 
-        return await SaveAsync(parsed, cancellationToken);
+        var result = await SaveAsync(parsed, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
     }
 
     // 구간을 설비별로 시작 시각 순으로 정렬해, 앞 구간들의 가장 늦은 끝 시각보다 일찍 시작하면 겹침으로 봅니다.
