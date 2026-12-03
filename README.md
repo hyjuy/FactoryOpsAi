@@ -2,7 +2,7 @@
 
 가상의 반도체 FAB 구간을 위한 생산·정비 관리 및 분석 프로젝트입니다. 목표와 로드맵은 [계획서](docs/PLAN.md)에 있습니다.
 
-현재 API는 설비 정보 등록·수정·조회, 설비 상태(SEMI E10) 기록과 상태별 시간·가용률·가동률 요약, 고장·PM 기록과 MTBF·MTTR 계산, 시뮬레이션 결과 대량 가져오기, 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
+현재 API는 설비 정보 등록·수정·조회, 설비 상태(SEMI E10) 기록과 상태별 시간·가용률·가동률 요약, 고장·PM 기록과 MTBF·MTTR 계산, 센서값 수집과 SPC 규칙(WE1~WE4) 알람, 시뮬레이션 결과 대량 가져오기, 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
 
 ## Windows에서 실행
 
@@ -70,6 +70,10 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/equipment/reliability` | 설비 그룹의 기간별 MTBF·MTTR (`type`, `from`, `to` 필수) | 네 가지 업무 역할 |
 | `POST /api/imports/equipment-states` | 설비 상태 기록 대량 가져오기 (최대 5,000건) | 시스템 관리자 |
 | `POST /api/imports/maintenance-records` | 고장·PM 기록 대량 가져오기 (최대 5,000건) | 시스템 관리자 |
+| `POST /api/imports/sensor-readings` | 센서값 대량 수집과 SPC 판정 (최대 5,000건) | 시스템 관리자 |
+| `GET /api/equipment/{id}/sensor-readings` | 센서값 조회 (페이지 나눔) | 네 가지 업무 역할 |
+| `GET /api/spc/limits`, `PUT /api/spc/limits/{equipmentCode}/{parameter}` | SPC 관리 한계 조회·설정 | 조회: 네 가지 업무 역할, 설정: 시스템 관리자, 정비 담당자 |
+| `GET /api/alarms`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/close` | SPC 알람 조회·확인·닫기 | [센서값과 SPC 알람](#센서값과-spc-알람) 참고 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
@@ -233,6 +237,95 @@ Invoke-RestMethod "$api/api/imports/maintenance-records" -Method Post -Headers $
 - 성공하면 `200`과 `{ "imported": n }`을 반환합니다.
 - 요청 크기와 관계없이 DB 조회는 설비 코드 조회 1번, 기존 기록 조회 1번이고, 저장은 EF Core가 여러 행씩 묶어서 보냅니다.
 
+### 센서값과 SPC 알람
+
+설비는 로트를 하나 처리할 때마다 센서 항목별 요약값(평균) 1개를 남긴다고 봅니다(FDC summary). 이 값을 모아 SPC(통계적 공정 관리) 규칙으로 판정하고, 위반이 있으면 알람을 만듭니다. 시뮬레이션의 `sensor_log.csv`(`tool_id, group, lot_id, parameter, value, measured_at`)를 그대로 넣을 수 있게 만들었습니다.
+
+| 메서드·경로 | 동작 | 접근 권한 |
+|---|---|---|
+| `POST /api/imports/sensor-readings` | 센서값 대량 수집 (최대 5,000건, 한 트랜잭션) 후 SPC 판정 | 시스템 관리자 |
+| `GET /api/equipment/{id}/sensor-readings` | 센서값 조회 (`parameter`, `from`, `to`, `runId`, `page`, `pageSize`) | 네 가지 업무 역할 |
+| `PUT /api/spc/limits/{equipmentCode}/{parameter}` | 관리 한계(`center`, `sigma`)와 적용 규칙 설정 | 시스템 관리자, 정비 담당자 |
+| `GET /api/spc/limits` | 관리 한계 목록 (`equipmentCode` 선택) | 네 가지 업무 역할 |
+| `GET /api/alarms` | 알람 목록 (`status`, `equipmentCode`, `from`, `to`, `runId`, `page`, `pageSize`) | 네 가지 업무 역할 |
+| `POST /api/alarms/{id}/acknowledge` | 알람 확인 | 시스템 관리자, 현장 작업자, 정비 담당자 |
+| `POST /api/alarms/{id}/close` | 조치 내용(`action`)을 적고 알람 닫기 | 시스템 관리자, 정비 담당자 |
+
+센서 항목은 설비 그룹마다 정해져 있습니다(대소문자 구분). 다른 그룹 설비나 목록에 없는 항목은 `400`입니다.
+
+| 그룹 | `parameter` | 단위 | 의미 |
+|---|---|---|---|
+| `Etch` | `ChamberPressure` | mTorr | 챔버 압력 |
+| `Etch` | `RfPower` | W | RF 전력 |
+| `Etch` | `EscTemperature` | °C | 정전척 온도 |
+| `Deposition` | `ChamberPressure` | Torr | 챔버 압력 |
+| `Deposition` | `HeaterTemperature` | °C | 히터 온도 |
+| `Deposition` | `GasFlow` | sccm | 가스 유량 |
+
+```powershell
+Invoke-RestMethod "$api/api/spc/limits/Etch-01/RfPower" -Method Put -Headers $headers -ContentType 'application/json; charset=utf-8' `
+    -Body (@{ center = 500; sigma = 4; rules = @('WE1', 'WE2', 'WE3', 'WE4') } | ConvertTo-Json)
+
+$body = @{
+    source = 'Simulation'
+    runId = 'baseline-seed1'
+    records = @(
+        @{ equipmentCode = 'Etch-01'; parameter = 'RfPower'; value = 501.2; measuredAt = '2026-01-01T01:15:00Z'; lotId = 'L0001' },
+        @{ equipmentCode = 'Etch-01'; parameter = 'RfPower'; value = 513.0; measuredAt = '2026-01-01T02:30:00Z'; lotId = 'L0002' }
+    )
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod "$api/api/imports/sensor-readings" -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body
+Invoke-RestMethod "$api/api/alarms?status=Open&equipmentCode=Etch-01" -Headers $headers
+```
+
+**센서값 수집**
+
+- 본문은 다른 대량 가져오기와 같이 `source`, `runId`, `records`(1~5,000건)입니다. 한 건은 `equipmentCode`, `parameter`, `value`, `measuredAt`, `lotId`(선택, 64자 이하)입니다. 더 많은 값은 5,000건씩 나눠 보냅니다.
+- 한 건이라도 틀리면 아무것도 저장하지 않고 `400`과 틀린 기록의 위치 `index`(0부터)를 돌려줍니다. 같은 설비·항목·시각·`runId`의 값이 요청 안이나 DB에 이미 있어도 `400`입니다. `runId`가 다르면 같은 시각이어도 됩니다(시뮬레이션 반복 실행).
+- 응답은 `{ imported, evaluated, violations, alarmsCreated, alarmsUpdated }`입니다. `evaluated`는 판정한 점 수, `violations`는 규칙 위반 수(한 점이 여러 규칙을 어기면 각각 셈)입니다.
+- 요청 크기와 관계없이 쿼리 수가 일정합니다(설비, 잠금, 중복 검사, 관리 한계, 최근 7점, Open 알람 각 1번, 그리고 묶음 저장). 최근 7점은 `(EquipmentId, Parameter, MeasuredAt, RunId)` 고유 인덱스를 거꾸로 읽어 설비·항목마다 7행만 가져옵니다.
+- 같은 설비의 센서값 수집과 알람 확인·닫기는 설비별 잠금(`sp_getapplock`)을 잡고 차례로 처리합니다. 15초 안에 잠금을 얻지 못하면 `503`이며 다시 시도합니다.
+
+**조회**
+
+- 센서값은 측정 시각 순(`from` 이상 `to` 미만)이고, 알람은 위반 점의 측정 시각(`measuredAt`) 기준 최근 것부터입니다. `runId`를 생략하면 모든 출처를 돌려줍니다.
+- 응답은 `{ items, page, pageSize, totalCount }`입니다. `page`는 1부터 셉니다. `pageSize` 기본값과 최대값은 센서값 1,000·5,000건, 알람 100·1,000건입니다.
+
+**관리 한계와 규칙**
+
+UCL은 `center + 3σ`, LCL은 `center − 3σ`입니다. `sigma`는 0보다 커야 하고, `rules`는 `WE1`~`WE4` 중 중복 없이 고릅니다. 빈 배열이면 판정하지 않습니다. 관리 한계가 없는 설비·항목의 값은 저장만 합니다. 한계를 바꾸면 그 뒤에 수집되는 값부터 새 한계로 판정합니다(이전 7점의 구역도 새 한계로 다시 계산).
+
+점마다 z = (값 − center) ÷ σ를 계산해 다음 규칙(Western Electric rules)으로 판정합니다.
+
+| 규칙 | 위반 조건 | 잡아내는 것 |
+|---|---|---|
+| `WE1` | 1점이 ±3σ 밖 (\|z\| > 3) | 큰 단발성 이상 |
+| `WE2` | 연속 3점 중 2점이 같은 쪽 2σ 밖 | 중간 크기의 평균 이동 |
+| `WE3` | 연속 5점 중 4점이 같은 쪽 1σ 밖 | 작은 평균 이동 |
+| `WE4` | 연속 8점이 center의 같은 쪽 | 서서히 변하는 치우침(drift) |
+
+- 판정은 설비·항목·`runId`별로 시간 순서대로 합니다. 서로 다른 시뮬레이션 실행의 값이 한 흐름에 섞이지 않게 하려는 것입니다.
+- 새 점이 패턴을 완성할 때만 위반입니다. 즉 WE1~WE3은 새 점 자체가 해당 σ 밖이어야 하고, 패턴이 이어지는 동안에는 점마다 한 번씩 셉니다. 경계값(정확히 3σ, 2σ, 1σ, center)은 "밖"이나 "같은 쪽"이 아닙니다.
+- WE2·WE3은 기록 초반에 점이 창 크기보다 적으면 있는 점만 봅니다(첫 두 점이 모두 2σ 밖이면 WE2). WE4는 8점이 쌓여야 판정합니다.
+- **요청을 넘어 판정합니다.** DB에 있는 최근 7점과 이번 요청의 값을 합쳐 시각 순으로 정렬한 뒤 판정하므로, 10만 건을 5,000건씩 나눠 보내도 한 번에 판정한 것과 결과가 같습니다. 요청 안의 순서는 상관없습니다.
+- **늦게 도착한 값:** DB에 이미 있는 가장 늦은 값보다 이르거나 같은 시각의 값은 저장만 하고 판정하지 않습니다. 이미 판정한 과거 구간에 알람을 소급해 만들지 않기 위해서입니다. 저장된 늦은 값도 이후 판정의 이전 7점에는 시각 순서대로 들어갑니다. 따라서 시뮬레이션 결과는 시각 순서대로 나눠 보내는 것이 좋습니다.
+
+**알람 생명주기**
+
+```text
+위반 → Open ──acknowledge──▶ Acknowledged ──close(action)──▶ Closed
+          └──────────────close(action)──────────────────────▶
+```
+
+- 위반이 생기면 `Open` 알람을 만듭니다. 같은 설비·항목·규칙·`runId`에 `Open` 알람이 이미 있으면 새로 만들지 않고 `occurrences`를 늘리고 `lastValue`, `lastMeasuredAt`을 최근 위반으로 바꿉니다. `value`, `measuredAt`은 처음 위반한 점입니다. DB에도 `Status = 'Open'`인 행에 대한 필터 고유 인덱스가 있어 `Open` 알람이 둘 생기지 않습니다.
+- 확인(`acknowledge`)은 `Open` 알람만 할 수 있고, 닫기(`close`)는 `Open`이나 `Acknowledged` 알람에 조치 내용(500자 이하, 필수)을 적어서 합니다. 상태가 맞지 않으면 `409`, 없는 알람은 `404`입니다.
+- 확인된 알람은 중복 방지 대상이 아닙니다. 확인한 뒤에도 위반이 이어지면 새 `Open` 알람이 생기므로, 확인 후에도 이상이 계속되는지 알 수 있습니다.
+- 알람에는 위반한 센서값의 `source`, `runId`가 붙습니다. 응답 항목은 `id, equipmentId, equipmentCode, parameter, rule, value, measuredAt, lastValue, lastMeasuredAt, occurrences, status, createdAt, acknowledgedBy, acknowledgedAt, closedBy, closedAt, action, source, runId`입니다.
+
+**실제 FAB에서는**
+
+실제 FAB의 FDC(Fault Detection and Classification) 시스템은 설비가 보내는 수백 개의 센서 신호를 웨이퍼·스텝 단위로 모아 요약값(평균, 최대, 기울기 등)을 만들고, 이 값을 SPC 관리도나 다변량 모델로 감시합니다. 위반이 나면 OCAP(Out of Control Action Plan)에 따라 설비를 멈추거나(interlock) 로트를 보류하고, 엔지니어가 원인을 찾아 조치한 뒤 알람을 닫습니다. 이 API는 그중 "요약값 → 관리 한계 → 규칙 판정 → 알람 확인·조치 기록"만 단순화해 보여 줍니다. 관리 한계는 실제로는 안정 구간의 데이터로 계산하지만 여기서는 사람이 정해 넣고, 설비 자동 정지·로트 보류·다변량 분석·Run-to-Run 보정은 다루지 않습니다.
+
 사용자 역할은 `SystemAdministrator`, `ProductionManager`, `Operator`, `MaintenanceTechnician` 중 하나입니다. 이미 있는 사용자 이름(대소문자 구분 없음)은 `409`, 비밀번호 조건 미달이나 알 수 없는 역할은 `400`입니다.
 
 ```powershell
@@ -255,7 +348,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 docker compose run --rm --build test
 ```
 
-xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 대량 가져오기와 데이터 출처, E10 상태 요약, 동시 요청의 중복·겹침, 권한 처리를 확인합니다. `MigrationTests`는 시험마다 새 DB를 만들어 `SemiconductorEquipmentGroups` 마이그레이션이 옛 설비가 있을 때 중단되고 DB를 그대로 두는지 확인한 뒤 그 DB를 지웁니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 대량 가져오기와 데이터 출처, E10 상태 요약, 센서값 수집·조회와 SPC 알람(요청을 넘는 판정, 중복 방지, 알람 상태 변경), 동시 요청의 중복·겹침, 권한 처리를 확인합니다. `SpcRuleTests`는 DB 없이 WE1~WE4 계산과 나눠 보낸 요청의 판정 결과가 같은지 확인합니다. `MigrationTests`는 시험마다 새 DB를 만들어 `SemiconductorEquipmentGroups` 마이그레이션이 옛 설비가 있을 때 중단되고 DB를 그대로 두는지 확인한 뒤 그 DB를 지웁니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
 
 ## DB 스키마 변경 (EF Core 마이그레이션)
 
