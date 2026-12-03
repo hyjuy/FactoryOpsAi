@@ -1,0 +1,13 @@
+starts_per_day,config,cycle_time_h,x_factor,bottleneck,bottleneck_util
+22,현재,39.22,2.53,Photo,0.8571
+22,Photo +1,32.03,2.067,Deposition,0.803
+22,"Photo +1, Deposition +1",27.47,1.772,Etch,0.7748
+23,현재,47.28,3.05,Photo,0.8961
+23,Photo +1,35.86,2.314,Deposition,0.8395
+23,"Photo +1, Deposition +1",29.41,1.897,Etch,0.81
+24,현재,62.95,4.061,Photo,0.935
+24,Photo +1,41.73,2.692,Deposition,0.876
+24,"Photo +1, Deposition +1",32.06,2.069,Etch,0.8453
+25,현재,113.92,7.35,Photo,0.974
+25,Photo +1,51.89,3.348,Deposition,0.9125
+25,"Photo +1, Deposition +1",35.92,2.317,Etch,0.8805
