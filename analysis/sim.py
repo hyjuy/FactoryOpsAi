@@ -1,14 +1,20 @@
-"""SimPy 기본 시뮬레이션: 재진입 흐름, 고장, PM, 배치 세정, FIFO 디스패칭.
+"""SimPy 시뮬레이션: 재진입 흐름, 고장, PM, 배치 세정, 디스패칭 규칙, Q-time 투입 제어.
 
 시간 단위는 분. 설비 상태는 SEMI E10 이름으로 기록한다.
 
 모델 규칙 (docs/FAB_MODEL.md):
-- 로트는 일정 간격으로 투입되고 15단계 경로를 따른다.
-- 그룹마다 대기열 하나, 설비는 FIFO로 가장 오래 기다린 로트를 가져간다.
-- Clean은 배치 설비: 대기 로트가 min_lots 이상이면 max_lots까지 묶어서 처리한다. 층이 달라도 섞는다.
+- 로트는 일정 간격으로 투입되고 15단계 경로를 따른다. 로트마다 납기(due)가 있다:
+  투입 시각 + 목표 X-factor × 순수 가공 시간 (fab_params.yaml의 due_date).
+- 그룹마다 대기열 하나. 설비는 디스패칭 규칙(SimConfig.dispatch_rule)으로 다음 로트를 고른다.
+  FIFO(기본): 대기열에 먼저 들어온 로트. EDD: 납기가 빠른 로트. CR: (납기 − 현재) ÷ 남은 순수 가공 시간이 작은 로트.
+- Clean은 배치 설비: 대기 로트가 min_lots 이상이면 규칙 순서대로 max_lots까지 묶어서 처리한다. 층이 달라도 섞는다.
+- Q-time 투입 제어(qtime_gating): 다음 그룹(증착) 대기열이 길어 이번 배치가 한도를 넘길 것으로 보이면 세정 시작을 늦춘다.
 - 고장: 가동 시간(가공 + 대기) 기준 지수분포 간격, 지수분포 수리. 가공 중 고장이면 수리 뒤 남은 가공을 이어서 한다.
+  고장 원인은 fab_params.yaml의 failure_causes 가중치로 뽑는다 (별도 난수열이라 다른 결과를 바꾸지 않는다).
 - PM: 달력 기준 주기. 진행 중인 가공을 끝낸 뒤 시작한다. PM 동안에는 고장 시계가 멈춘다.
 - 처리 시간: 명목값 × U(1 − √3·cv, 1 + √3·cv) (cv=0.0289이면 ±5%).
+
+SimConfig의 새 손잡이는 모두 기본값에서 이전(8단계) 결과를 그대로 재현한다.
 """
 from __future__ import annotations
 
@@ -33,6 +39,16 @@ NON_SCHEDULED = "NonScheduled"
 E10_STATES = (PRODUCTIVE, STANDBY, ENGINEERING, SCHEDULED_DOWN, UNSCHEDULED_DOWN, NON_SCHEDULED)
 
 STATE_LOG_FIELDS = ["tool_id", "group", "state", "start_time", "end_time", "duration_h"]
+MAINTENANCE_LOG_FIELDS = ["tool_id", "group", "kind", "cause", "pm_name", "start_time", "end_time", "duration_h"]
+LOT_LOG_FIELDS = ["lot_id", "step", "layer", "group", "tool_id", "release_time", "arrive_time", "start_time",
+                  "end_time", "batch_id", "due_time"]
+
+DISPATCH_RULES = ("FIFO", "EDD", "CR")
+FAILURE = "Failure"
+PREVENTIVE = "PreventiveMaintenance"
+FAILURE_CAUSES = ("Mechanical", "Electrical", "Vacuum", "Process", "Transfer", "Software", "Other")
+DEFAULT_DUE_XFACTOR = 1.6           # fab_params.yaml에 due_date가 없을 때
+GATE_RECHECK_MIN = 10.0             # 투입 제어로 멈춘 세정 설비가 다시 확인하는 간격
 
 
 @dataclass
@@ -45,6 +61,26 @@ class SimConfig:
     process_variability: bool = True
     log_states: bool = False
     start_time: datetime = datetime(2026, 1, 1)
+    # ---- 실험 손잡이 (기본값 = 8단계 동작) ----
+    dispatch_rule: str = "FIFO"               # FIFO, EDD, CR
+    qtime_limit_h: float | None = None        # Q-time 한도 덮어쓰기. None이면 fab_params.yaml 값
+    qtime_gating: bool = False                # 증착 대기열이 길면 세정 투입을 늦춘다
+    qtime_gate_ratio: float = 1.0             # 예상 대기 > 비율 × 한도이면 세정을 멈춘다
+    pm_stagger: bool = True                   # 같은 그룹 설비의 첫 PM을 주기 안에서 고르게 나눈다
+    pm_offsets_h: dict = field(default_factory=dict)  # 첫 PM 시각(h). 키: "Photo-01" 또는 "Photo-01:weekly"
+    clean_min_batch: int | None = None        # 배치 설비 최소 로트 수 덮어쓰기. None이면 yaml 값
+    lots_per_day: float | None = None         # 하루 투입 로트 수 덮어쓰기. None이면 yaml 값
+    tool_overrides: dict = field(default_factory=dict)  # 그룹 이름 → 설비 대수
+    log_lots: bool = False                    # 로트 단계별 기록 (lot_log.csv)
+    log_maintenance: bool = False             # 고장·PM 기록 (maintenance_log.csv)
+
+    def __post_init__(self):
+        if self.dispatch_rule not in DISPATCH_RULES:
+            raise ValueError(f"dispatch_rule은 {DISPATCH_RULES} 중 하나: {self.dispatch_rule!r}")
+        if self.clean_min_batch is not None and self.clean_min_batch < 1:
+            raise ValueError("clean_min_batch는 1 이상")
+        if self.lots_per_day is not None and self.lots_per_day <= 0:
+            raise ValueError("lots_per_day는 0보다 커야 한다")
 
     @property
     def end_min(self) -> float:
@@ -61,6 +97,7 @@ class Lot:
     release: float
     step: int = 0
     arrived: float = 0.0          # 현재 단계 대기열에 들어온 시각
+    due: float = math.inf         # 납기 (분)
     last_done: dict = field(default_factory=dict)  # 그룹 이름 → 그 그룹에서 마지막으로 끝난 시각
     finish: float | None = None
 
@@ -73,9 +110,24 @@ class Fab:
         self.rng = np.random.default_rng(cfg.seed)
         self.route = route(params)
         self.cv = params.get("process_time_cv", 0.0) if cfg.process_variability else 0.0
-        self.qtime = {(q["from"], q["to"]): q["limit_h"] * 60.0 for q in params.get("qtime", [])}
+        self.qtime = {(q["from"], q["to"]): (cfg.qtime_limit_h if cfg.qtime_limit_h is not None else q["limit_h"]) * 60.0
+                      for q in params.get("qtime", [])}
+        self.lots_per_day = cfg.lots_per_day if cfg.lots_per_day is not None else params["release"]["lots_per_day"]
+        self.steps_per_layer = len(params["route"]["steps_per_layer"])
+        # 단계별 순수 가공 시간과 남은 순수 가공 시간 (CR 계산, 납기 계산)
+        step_min = [float(params["groups"][g]["process_min"]) for g in self.route]
+        self.remaining_rpt = [sum(step_min[i:]) for i in range(len(step_min))]
+        self.raw_process_min = self.remaining_rpt[0]
+        xf = params.get("due_date", {}).get("target_xfactor", DEFAULT_DUE_XFACTOR)
+        self.due_offset = xf * self.raw_process_min
+        # 고장 원인은 별도 난수열로 뽑는다 (기본 결과를 바꾸지 않도록)
+        self.cause_rng = np.random.default_rng([cfg.seed, 7919])
+        self.cause_weights = _cause_weights(params)
 
         self.groups = {name: Group(self, name, spec) for name, spec in params["groups"].items()}
+        for (src, dst), limit in self.qtime.items():
+            if src in self.groups and dst in self.groups:
+                self.groups[src].gate = (self.groups[dst], limit)
         self.lots: list[Lot] = []
         # 통계
         self.wip = 0
@@ -85,6 +137,9 @@ class Fab:
         self.qtime_checks: list[tuple[float, float, float]] = []  # (시각, 대기 시간, 한도)
         self.batch_sizes: list[tuple[float, int]] = []
         self.state_log: list[tuple] = []
+        self.maintenance_log: list[tuple] = []   # (tool_id, group, kind, cause, pm_name, 시작, 끝)
+        self.lot_log: list[tuple] = []           # (lot, 단계 0~14, group, tool_id, 도착, 시작, 끝, batch_id)
+        self._batch_seq = 0
         self.env.process(self._release())
 
     # ---- 시간 가중 WIP (warm-up 이후만) ----
@@ -97,10 +152,10 @@ class Fab:
         self.wip += delta
 
     def _release(self):
-        interval = 1440.0 / self.p["release"]["lots_per_day"]
+        interval = 1440.0 / self.lots_per_day
         i = 0
         while True:
-            lot = Lot(id=i, release=self.env.now)
+            lot = Lot(id=i, release=self.env.now, due=self.env.now + self.due_offset)
             self.lots.append(lot)
             self._change_wip(+1)
             self.arrive(lot)
@@ -130,6 +185,18 @@ class Fab:
         else:
             self.arrive(lot)
 
+    def priority(self, lot: Lot) -> float:
+        """작을수록 먼저. EDD: 납기. CR: (납기 − 현재) ÷ 남은 순수 가공 시간."""
+        if self.cfg.dispatch_rule == "EDD":
+            return lot.due
+        if self.cfg.dispatch_rule == "CR":
+            return (lot.due - self.env.now) / self.remaining_rpt[lot.step]
+        raise ValueError(self.cfg.dispatch_rule)
+
+    def sample_cause(self, group: str) -> str:
+        causes, cum = self.cause_weights.get(group, self.cause_weights["default"])
+        return causes[min(int(np.searchsorted(cum, self.cause_rng.random(), side="right")), len(causes) - 1)]
+
     def process_time(self, nominal: float) -> float:
         if self.cv <= 0:
             return nominal
@@ -155,7 +222,15 @@ class Group:
         batch = spec.get("batch")
         self.max_lots = batch["max_lots"] if batch else 1
         self.min_lots = batch["min_lots"] if batch else 1
-        n = spec["tools"]
+        if batch and fab.cfg.clean_min_batch is not None:
+            if fab.cfg.clean_min_batch > self.max_lots:
+                raise ValueError(f"clean_min_batch({fab.cfg.clean_min_batch})가 max_lots({self.max_lots})보다 크다")
+            self.min_lots = fab.cfg.clean_min_batch
+        self.in_process = 0                     # 이 그룹 설비가 지금 가공 중인 로트 수
+        self.gate: tuple[Group, float] | None = None   # (Q-time 다음 그룹, 한도 분)
+        n = fab.cfg.tool_overrides.get(name, spec["tools"])
+        if n < 1:
+            raise ValueError(f"{name} 설비 대수는 1 이상")
         self.tools = [Tool(fab, self, f"{name}-{i + 1:02d}", i, n) for i in range(n)]
 
     def put(self, lot: Lot) -> None:
@@ -164,11 +239,38 @@ class Group:
         old.succeed()
 
     def take(self) -> list[Lot] | None:
-        """FIFO. 배치 설비는 min_lots 이상 모였을 때 max_lots까지 가져간다."""
+        """디스패칭 규칙 순서로 가져간다. 배치 설비는 min_lots 이상 모였을 때 max_lots까지 가져간다.
+
+        FIFO는 대기열 도착 순서. EDD·CR은 우선순위가 같으면 도착 순서.
+        """
         if len(self.queue) < self.min_lots:
             return None
-        job, self.queue = self.queue[: self.max_lots], self.queue[self.max_lots:]
+        if self.fab.cfg.dispatch_rule == "FIFO":
+            job, self.queue = self.queue[: self.max_lots], self.queue[self.max_lots:]
+            return job
+        key = self.fab.priority
+        order = sorted(range(len(self.queue)), key=lambda i: (key(self.queue[i]), i))[: self.max_lots]
+        chosen = set(order)
+        job = [self.queue[i] for i in order]
+        self.queue = [lot for i, lot in enumerate(self.queue) if i not in chosen]
         return job
+
+    def gate_closed(self) -> bool:
+        """Q-time 투입 제어: 지금 배치를 시작하면 다음 그룹에서 한도를 넘길 것으로 보이면 True.
+
+        예상 대기 = (다음 그룹 대기 + 이 그룹 가공 중 + 이번 배치 로트 수) × 다음 그룹 처리 시간 ÷ 가동 가능 대수
+                    − 이 그룹 처리 시간 (가공하는 동안 다음 그룹도 일한다)
+        """
+        if self.gate is None or not self.fab.cfg.qtime_gating:
+            return False
+        nxt, limit = self.gate
+        up = sum(1 for t in nxt.tools if t.state in (PRODUCTIVE, STANDBY))
+        if up == 0:
+            return True
+        k = min(len(self.queue), self.max_lots)
+        ahead = len(nxt.queue) + self.in_process + k
+        est = ahead * nxt.spec["process_min"] / up - self.spec["process_min"]
+        return est > self.fab.cfg.qtime_gate_ratio * limit
 
 
 class Tool:
@@ -181,13 +283,20 @@ class Tool:
         cfg = fab.cfg
         self.mtbf = spec["mtbf_h"] * 60.0 if cfg.failures and spec.get("mtbf_h") else math.inf
         self.mttr = spec["mttr_h"] * 60.0 if cfg.failures and spec.get("mttr_h") else 0.0
-        # PM: 같은 그룹 설비의 첫 PM을 주기 안에서 고르게 나눈다
+        # PM: 같은 그룹 설비의 첫 PM을 주기 안에서 고르게 나눈다 (pm_stagger=False면 모두 주기의 절반에)
+        # pm_offsets_h가 있으면 그 시각(h)에 첫 PM을 한다. "도구:PM이름" 키가 "도구" 키보다 우선
         self.pms = []
         if cfg.pm:
             for pm in spec.get("pm", []):
                 iv = pm["interval_h"] * 60.0
+                first = iv * (index + 0.5) / n_tools if cfg.pm_stagger else iv * 0.5
+                off = cfg.pm_offsets_h.get(f"{tool_id}:{pm['name']}", cfg.pm_offsets_h.get(tool_id))
+                if off is not None:
+                    if off < 0:
+                        raise ValueError(f"pm_offsets_h는 0 이상: {tool_id} {off}")
+                    first = off * 60.0
                 self.pms.append({"name": pm["name"], "interval": iv, "duration": pm["duration_h"] * 60.0,
-                                 "next": iv * (index + 0.5) / n_tools})
+                                 "next": first})
         self.next_fail = self._draw_fail()
         self.state = None
         self.since = 0.0
@@ -244,10 +353,13 @@ class Tool:
             if self.next_fail <= env.now:
                 yield from self._repair()
                 continue
-            job = self.group.take()
+            gated = len(self.group.queue) >= self.group.min_lots and self.group.gate_closed()
+            job = None if gated else self.group.take()
             if job is None:
                 self.set_state(STANDBY)
                 wake = min(pm["next"] if pm else math.inf, self.next_fail)
+                if gated:
+                    wake = min(wake, env.now + GATE_RECHECK_MIN)
                 events = [self.group.signal]
                 if not math.isinf(wake):
                     events.append(env.timeout(wake - env.now))
@@ -257,10 +369,15 @@ class Tool:
 
     def _process(self, job: list[Lot]):
         env = self.env
+        start = env.now
         for lot in job:
             self.fab.started(lot)
+        batch_id = ""
         if self.group.max_lots > 1:
             self.fab.batch_sizes.append((env.now, len(job)))
+            self.fab._batch_seq += 1
+            batch_id = f"B{self.fab._batch_seq:06d}"
+        self.group.in_process += len(job)
         self.set_state(PRODUCTIVE)
         remaining = self.fab.process_time(self.group.spec["process_min"])
         while remaining > 1e-9:
@@ -273,19 +390,31 @@ class Tool:
                 remaining -= to_fail
                 yield from self._repair()
                 self.set_state(PRODUCTIVE)
+        self.group.in_process -= len(job)
+        if self.fab.cfg.log_lots:
+            for lot in job:
+                self.fab.lot_log.append((lot, lot.step, self.group.name, self.id, lot.arrived, start, env.now,
+                                         batch_id))
         for lot in job:
             self.fab.finished(lot)
 
     def _repair(self):
         self.set_state(UNSCHEDULED_DOWN)
+        t0 = self.env.now
+        cause = self.fab.sample_cause(self.group.name)
         yield self.env.timeout(self.fab.rng.exponential(self.mttr) if self.mttr > 0 else 0.0)
         self.next_fail = self._draw_fail()
+        if self.fab.cfg.log_maintenance and self.env.now > t0:
+            self.fab.maintenance_log.append((self.id, self.group.name, FAILURE, cause, "", t0, self.env.now))
 
     def _do_pm(self, pm: dict):
         self.set_state(SCHEDULED_DOWN)
+        t0 = self.env.now
         yield self.env.timeout(pm["duration"])
         pm["next"] += pm["interval"]
         self.next_fail += pm["duration"]  # PM 동안 고장 시계 정지
+        if self.fab.cfg.log_maintenance:
+            self.fab.maintenance_log.append((self.id, self.group.name, PREVENTIVE, "", pm["name"], t0, self.env.now))
 
 
 # ---- 결과 집계 ----
@@ -305,6 +434,13 @@ class RunResult:
     qtime_checks: int
     qtime_violations: int
     lots_completed: int
+    on_time_rate: float = math.nan          # 측정 구간에 끝난 로트 중 납기 안에 끝난 비율
+    mean_tardiness_h: float = math.nan      # 평균 납기 지연 (늦지 않은 로트는 0)
+    cycle_time_std_h: float = math.nan      # 로트별 사이클 타임 표준편차
+
+    @property
+    def qtime_violation_rate(self) -> float:
+        return self.qtime_violations / self.qtime_checks if self.qtime_checks else 0.0
 
 
 def summarize(fab: Fab) -> RunResult:
@@ -314,6 +450,10 @@ def summarize(fab: Fab) -> RunResult:
     done = [l for l in fab.lots if l.finish is not None and w0 <= l.finish <= w1]
     th = len(done) / (window / 1440.0)
     ct = float(np.mean([l.finish - l.release for l in done])) / 60.0 if done else math.nan
+    ct_std = float(np.std([l.finish - l.release for l in done], ddof=1)) / 60.0 if len(done) > 1 else math.nan
+    late = [max(0.0, l.finish - l.due) for l in done]
+    on_time = sum(1 for x in late if x <= 0) / len(done) if done else math.nan
+    tardy = float(np.mean(late)) / 60.0 if done else math.nan
     wip = fab._wip_area / window
 
     util, avail, frac = {}, {}, {}
@@ -337,12 +477,37 @@ def summarize(fab: Fab) -> RunResult:
         littles_wip=th / 24.0 * ct, utilization=util, availability=avail, state_fraction=frac,
         mean_wait_h_by_group=mean_wait, mean_batch_size=float(np.mean(bs)) if bs else math.nan,
         qtime_checks=len(qc), qtime_violations=sum(1 for w, lim in qc if w > lim), lots_completed=len(done),
+        on_time_rate=on_time, mean_tardiness_h=tardy, cycle_time_std_h=ct_std,
     )
 
 
 def simulate(params: dict, cfg: SimConfig) -> tuple[RunResult, Fab]:
     fab = Fab(params, cfg).run()
     return summarize(fab), fab
+
+
+def _cause_weights(params: dict) -> dict[str, tuple[list[str], np.ndarray]]:
+    """fab_params.yaml의 failure_causes → 그룹별 (원인 목록, 누적 확률). 그룹 항목이 없으면 default."""
+    table = params.get("failure_causes") or {"default": {"Other": 1.0}}
+    out = {}
+    for key, weights in table.items():
+        unknown = set(weights) - set(FAILURE_CAUSES)
+        if unknown:
+            raise ValueError(f"알 수 없는 고장 원인 {unknown} ({key})")
+        causes = [c for c in FAILURE_CAUSES if weights.get(c, 0) > 0]
+        w = np.array([weights[c] for c in causes], dtype=float)
+        out[key] = (causes, np.cumsum(w / w.sum()))
+    if "default" not in out:
+        raise ValueError("failure_causes에 default가 필요하다")
+    return out
+
+
+def _iso(fab: Fab, minutes: float) -> str:
+    return (fab.cfg.start_time + timedelta(minutes=minutes)).isoformat(timespec="seconds")
+
+
+def lot_id(lot: Lot) -> str:
+    return f"L{lot.id:05d}"
 
 
 def write_state_log(fab: Fab, path: str | Path, from_h: float = 0.0, until_h: float | None = None) -> int:
@@ -375,3 +540,63 @@ def mean_ci(values: list[float], confidence: float = 0.95) -> tuple[float, float
         return float(x.mean()), math.nan
     half = stats.t.ppf(0.5 + confidence / 2.0, len(x) - 1) * x.std(ddof=1) / math.sqrt(len(x))
     return float(x.mean()), float(half)
+
+
+def write_maintenance_log(fab: Fab, path: str | Path, from_h: float = 0.0, until_h: float | None = None) -> int:
+    """고장·PM 기록을 CSV로 쓴다 (SimConfig.log_maintenance=True 필요).
+
+    시작 시각이 [from_h, until_h) 안인 기록만, 자르지 않고 쓴다. 시뮬레이션이 끝날 때 진행 중이던 고장·PM은 기록하지 않는다.
+    """
+    if not fab.cfg.log_maintenance:
+        raise ValueError("SimConfig(log_maintenance=True)로 실행해야 한다")
+    lo = from_h * 60.0
+    hi = math.inf if until_h is None else until_h * 60.0
+    rows = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(MAINTENANCE_LOG_FIELDS)
+        for tool_id, group, kind, cause, pm_name, t0, t1 in sorted(fab.maintenance_log, key=lambda r: (r[5], r[0])):
+            if not lo <= t0 < hi:
+                continue
+            w.writerow([tool_id, group, kind, cause, pm_name, _iso(fab, t0), _iso(fab, t1), f"{(t1 - t0) / 60.0:.6f}"])
+            rows += 1
+    return rows
+
+
+def write_lot_log(fab: Fab, path: str | Path, from_h: float = 0.0, until_h: float | None = None) -> int:
+    """로트가 단계를 하나 마칠 때마다 한 줄 (SimConfig.log_lots=True 필요).
+
+    가공 시작 시각이 [from_h, until_h) 안인 줄만 쓴다. step은 1~15, layer는 1~3, batch_id는 배치 설비(세정)만.
+    """
+    if not fab.cfg.log_lots:
+        raise ValueError("SimConfig(log_lots=True)로 실행해야 한다")
+    lo = from_h * 60.0
+    hi = math.inf if until_h is None else until_h * 60.0
+    spl = fab.steps_per_layer
+    rows = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(LOT_LOG_FIELDS)
+        for lot, step, group, tool_id, t_arr, t0, t1, batch_id in sorted(
+                fab.lot_log, key=lambda r: (r[5], r[0].id)):
+            if not lo <= t0 < hi:
+                continue
+            w.writerow([lot_id(lot), step + 1, step // spl + 1, group, tool_id, _iso(fab, lot.release),
+                        _iso(fab, t_arr), _iso(fab, t0), _iso(fab, t1), batch_id, _iso(fab, lot.due)])
+            rows += 1
+    return rows
+
+
+def write_logs(fab: Fab, out_dir: str | Path, from_h: float = 0.0, until_h: float | None = None,
+               suffix: str = "") -> dict[str, int]:
+    """켜져 있는 로그를 모두 out_dir에 쓴다: e10_state_log, maintenance_log, lot_log (+suffix).csv. 파일별 행 수를 돌려준다."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    n = {}
+    if fab.cfg.log_states:
+        n["e10_state_log"] = write_state_log(fab, out / f"e10_state_log{suffix}.csv", from_h, until_h)
+    if fab.cfg.log_maintenance:
+        n["maintenance_log"] = write_maintenance_log(fab, out / f"maintenance_log{suffix}.csv", from_h, until_h)
+    if fab.cfg.log_lots:
+        n["lot_log"] = write_lot_log(fab, out / f"lot_log{suffix}.csv", from_h, until_h)
+    return n
