@@ -70,8 +70,9 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
         var readings = modelBuilder.Entity<SensorReading>();
         readings.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
         // 설비·항목별 시간 순 조회와 SPC 판정(최근 7점 조회)에 쓰는 인덱스입니다.
-        // 같은 설비·항목·시각·RunId의 값은 하나뿐입니다 (RunId가 없는 값끼리도 같은 것으로 봅니다).
-        readings.HasIndex(item => new { item.EquipmentId, item.Parameter, item.MeasuredAt, item.RunId }).IsUnique();
+        // 같은 설비·항목·시각·RunId의 값은 하나뿐입니다. EF Core는 nullable 열의 고유 인덱스에 "RunId IS NOT NULL" 필터를 붙이므로
+        // 필터를 지워 RunId가 없는 값(NULL)끼리도 중복을 막습니다 (SQL Server 고유 인덱스는 NULL끼리 같은 값으로 봅니다).
+        readings.HasIndex(item => new { item.EquipmentId, item.Parameter, item.MeasuredAt, item.RunId }).IsUnique().HasFilter(null);
         readings.Property(item => item.Parameter).HasMaxLength(32).IsUnicode(false);
         readings.Property(item => item.LotId).HasMaxLength(64);
         ConfigureSource(readings.Property(item => item.Source), readings.Property(item => item.RunId));

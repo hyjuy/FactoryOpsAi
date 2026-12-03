@@ -187,6 +187,203 @@ namespace FactoryOps.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FactoryOps.Api.Spc.SensorReading", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LotId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("MeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("RunId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Manual");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId", "Parameter", "MeasuredAt", "RunId")
+                        .IsUnique();
+
+                    b.ToTable("SensorReadings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SensorReadings_Parameter", "[Parameter] IN ('ChamberPressure', 'RfPower', 'EscTemperature', 'HeaterTemperature', 'GasFlow')");
+
+                            t.HasCheckConstraint("CK_SensorReadings_Source", "[Source] IN ('Manual', 'Simulation')");
+                        });
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Spc.SpcAlarm", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("AcknowledgedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Action")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ClosedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("LastMeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<double>("LastValue")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("MeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Occurrences")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Rule")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<string>("RunId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Manual");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId", "MeasuredAt");
+
+                    b.HasIndex("EquipmentId", "Parameter", "Rule", "RunId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 'Open'");
+
+                    b.ToTable("SpcAlarms", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SpcAlarms_Rule", "[Rule] IN ('WE1', 'WE2', 'WE3', 'WE4')");
+
+                            t.HasCheckConstraint("CK_SpcAlarms_Source", "[Source] IN ('Manual', 'Simulation')");
+
+                            t.HasCheckConstraint("CK_SpcAlarms_Status", "[Status] IN ('Open', 'Acknowledged', 'Closed')");
+                        });
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Spc.SpcLimit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("Center")
+                        .HasColumnType("float");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Rules")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<double>("Sigma")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId", "Parameter")
+                        .IsUnique();
+
+                    b.ToTable("SpcLimits", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SpcLimits_Parameter", "[Parameter] IN ('ChamberPressure', 'RfPower', 'EscTemperature', 'HeaterTemperature', 'GasFlow')");
+
+                            t.HasCheckConstraint("CK_SpcLimits_Sigma", "[Sigma] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -395,6 +592,33 @@ namespace FactoryOps.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("FactoryOps.Api.Maintenance.MaintenanceRecord", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Spc.SensorReading", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Spc.SpcAlarm", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Spc.SpcLimit", b =>
                 {
                     b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
                         .WithMany()
