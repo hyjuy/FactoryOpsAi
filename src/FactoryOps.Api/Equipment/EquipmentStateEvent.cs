@@ -1,3 +1,5 @@
+using FactoryOps.Api.Imports;
+
 namespace FactoryOps.Api.Equipment;
 
 // 설비가 StartedAt 시각부터 State 상태가 되었다는 기록입니다.
@@ -13,6 +15,12 @@ public sealed class EquipmentStateEvent
 
     public string? Note { get; set; }
     public required string RecordedBy { get; set; }
+
+    // 데이터 출처 (RecordSources.All 중 하나). 시뮬레이션으로 만든 합성 데이터를 실제 기록과 구분합니다.
+    public string Source { get; set; } = RecordSources.Manual;
+
+    // 시뮬레이션 실행 등 한 번에 가져온 묶음의 이름 (선택)
+    public string? RunId { get; set; }
 }
 
 // SEMI E10의 여섯 가지 기본 설비 상태

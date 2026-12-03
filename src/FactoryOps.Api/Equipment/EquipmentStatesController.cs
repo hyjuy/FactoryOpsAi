@@ -30,7 +30,7 @@ public sealed class EquipmentStatesController(FactoryOpsDbContext database) : Co
             query = query.Where(item => item.StartedAt < end);
 
         return await query.OrderBy(item => item.StartedAt)
-            .Select(item => new EquipmentStateResponse(item.Id, item.EquipmentId, item.State, item.StartedAt, item.Note, item.RecordedBy))
+            .Select(item => new EquipmentStateResponse(item.Id, item.EquipmentId, item.State, item.StartedAt, item.Note, item.RecordedBy, item.Source, item.RunId))
             .ToListAsync(cancellationToken);
     }
 
@@ -60,7 +60,7 @@ public sealed class EquipmentStatesController(FactoryOpsDbContext database) : Co
             return Problem(statusCode: 409, title: "A state change is already recorded for this equipment at the same time.");
         }
 
-        var response = new EquipmentStateResponse(item.Id, item.EquipmentId, item.State, item.StartedAt, item.Note, item.RecordedBy);
+        var response = new EquipmentStateResponse(item.Id, item.EquipmentId, item.State, item.StartedAt, item.Note, item.RecordedBy, item.Source, item.RunId);
         return Created($"/api/equipment/{equipmentId}/states", response);
     }
 }
@@ -71,4 +71,6 @@ public sealed record EquipmentStateRequest(
     [Required] DateTimeOffset? StartedAt,
     [StringLength(200)] string? Note = null);
 
-public sealed record EquipmentStateResponse(long Id, int EquipmentId, string State, DateTimeOffset StartedAt, string? Note, string RecordedBy);
+// Source는 Manual 또는 Simulation, RunId는 대량 가져오기 때 지정한 묶음 이름입니다.
+public sealed record EquipmentStateResponse(
+    long Id, int EquipmentId, string State, DateTimeOffset StartedAt, string? Note, string RecordedBy, string Source, string? RunId);
