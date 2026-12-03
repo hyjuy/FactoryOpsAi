@@ -123,7 +123,7 @@ def max_starts_table(grid: list[dict], params: dict, a: dict = ASSUMPTIONS) -> d
                     break
                 best = s
             res[key] = best
-        res["tested_up_to"] = max(s for s in starts if (s, name) in by)
+        res["tested_up_to"] = max((s for s in starts if (s, name) in by), default=None)
         out[name] = res
     return out
 
@@ -324,6 +324,14 @@ def main() -> None:
         sens.append({"plan": f"D (할인율 {rate:.0%})", "price_case": "기준", "margin_won": base_margin,
                      "npv_eok": r.npv_won / EOK, "payback_month": r.payback_m if r.payback_m is not None else "",
                      "breakeven_margin_won": breakeven_margin(r.orders, caps, "기준", aa)})
+    # 수요 목표 민감도: 수요가 24·25로트에서 멈추면
+    for target in (24, 25, 27):
+        aa = dict(a, target_starts=target)
+        for plan in ("B Photo만", "C Photo+Dep (Dep 6개월 뒤 발주)", "D Photo+Dep+Etch (Dep·Etch 6개월 뒤 발주)"):
+            r = simulate_plan(plan, PLANS[plan], caps, base_margin, "기준", aa)
+            sens.append({"plan": f"{plan[0]} (수요 {target}로트에서 멈춤)", "price_case": "기준", "margin_won": base_margin,
+                         "npv_eok": r.npv_won / EOK, "payback_month": r.payback_m if r.payback_m is not None else "",
+                         "breakeven_margin_won": breakeven_margin(r.orders, caps, "기준", aa)})
     write_csv(OUT / "capex_sensitivity.csv", sens)
 
     # 4. 증설하지 않을 때의 비용 (투입량별)
