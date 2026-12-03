@@ -1,0 +1,6 @@
+config,added_tools,capex_low_eok,capex_base_eok,capex_high_eok,max_starts,max_starts_xfactor,tested_up_to,throughput_per_day,cycle_time_h,qtime_violation_rate,wafers_per_month,incremental_wafers_per_month,added_depreciation_eok_per_year,fleet_cost_per_wafer_won,incremental_cost_per_incremental_wafer_won,steady_monthly_cashflow_eok,simple_payback_months_after_install
+현재,0,0.0,0.0,0.0,23,22,24,23.025,25.5531,0.0392,17489.5833,0.0,0.0,493627.159,nan,0.0,nan
+Photo+1,1,300.0,650.0,1000.0,23,23,26,23.0222,21.63,0.0353,17489.5833,0.0,130.0,580345.4437,nan,-4.3333,nan
+Photo+1·Etch+1,2,350.0,750.0,1150.0,23,23,26,22.9917,20.7579,0.0271,17489.5833,0.0,150.0,593686.7183,nan,-5.0,nan
+Photo+1·Dep+1,2,350.0,750.0,1150.0,25,25,27,25.0594,21.0334,0.0022,19010.4167,1520.8333,150.0,546191.7808,1150684.9315,17.8125,42.1053
+Photo+1·Dep+1·Etch+1,3,400.0,850.0,1300.0,27,27,27,27.0622,22.0607,0.006,20531.25,3041.6667,170.0,517097.9198,652054.7945,39.9583,21.2722
