@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# 시뮬레이션 원시 로그는 커밋하지 않는다 (요약 CSV·PNG만 커밋)
+output/raw/
