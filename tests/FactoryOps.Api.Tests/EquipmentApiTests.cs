@@ -22,21 +22,58 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
     {
         await SignIn(factory.Admin);
         var code = NewCode();
-        var created = await client.PostAsJsonAsync("/api/equipment", new { code, name = "CNC 1", type = "Cnc" });
+        var created = await client.PostAsJsonAsync("/api/equipment", new { code, name = "Scanner 1", type = "Photo", bay = "photo-01" });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var location = created.Headers.Location;
         Assert.NotNull(location);
         var initial = Assert.IsType<EquipmentItem>(await client.GetFromJsonAsync<EquipmentItem>(location));
         Assert.Equal(code.ToUpperInvariant(), initial.Code);
+        Assert.Equal("Photo", initial.Type);
+        Assert.Equal("PHOTO-01", initial.Bay);
 
-        var updated = await client.PutAsJsonAsync(location, new { code, name = "Conveyor 1", type = "Conveyor", rowVersion = initial.RowVersion});
+        var updated = await client.PutAsJsonAsync(location, new { code, name = "Etcher 1", type = "Etch", bay = "ETCH-02", rowVersion = initial.RowVersion });
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
         var saved = Assert.IsType<EquipmentItem>(await client.GetFromJsonAsync<EquipmentItem>(location));
         Assert.Equal(initial.Id, saved.Id);
-        Assert.Equal("Conveyor 1", saved.Name);
-        Assert.Equal("Conveyor", saved.Type);
+        Assert.Equal("Etcher 1", saved.Name);
+        Assert.Equal("Etch", saved.Type);
+        Assert.Equal("ETCH-02", saved.Bay);
         var list = await client.GetFromJsonAsync<EquipmentItem[]>("/api/equipment");
         Assert.Contains(list!, item => item.Id == saved.Id);
+    }
+
+    [Theory]
+    [InlineData("Clean")]
+    [InlineData("Deposition")]
+    [InlineData("Photo")]
+    [InlineData("Etch")]
+    [InlineData("Metrology")]
+    public async Task EverySemiconductorGroupCanBeRegistered(string type)
+    {
+        await SignIn(factory.Admin);
+        var response = await client.PostAsJsonAsync("/api/equipment", new { code = NewCode(), name = type, type, bay = "BAY-01" });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Cnc", "BAY-01")]
+    [InlineData("Conveyor", "BAY-01")]
+    [InlineData("photo", "BAY-01")]
+    [InlineData("Photo", "")]
+    [InlineData("Photo", "bay 1")]
+    public async Task OldTypesAndInvalidBaysAreRejected(string type, string bay)
+    {
+        await SignIn(factory.Admin);
+        var response = await client.PostAsJsonAsync("/api/equipment", new { code = NewCode(), name = "Rejected", type, bay });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MissingBayIsRejected()
+    {
+        await SignIn(factory.Admin);
+        var response = await client.PostAsJsonAsync("/api/equipment", new { code = NewCode(), name = "No bay", type = "Etch" });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -45,8 +82,8 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
         await SignIn(factory.Admin);
         var code = NewCode();
         var responses = await Task.WhenAll(
-            client.PostAsJsonAsync("/api/equipment", new { code, name = "First", type = "Cnc" }),
-            client.PostAsJsonAsync("/api/equipment", new { code = code.ToUpperInvariant(), name = "Second", type = "Cnc" }));
+            client.PostAsJsonAsync("/api/equipment", new { code, name = "First", type = "Clean", bay = "CLEAN-01" }),
+            client.PostAsJsonAsync("/api/equipment", new { code = code.ToUpperInvariant(), name = "Second", type = "Clean", bay = "CLEAN-01" }));
         Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
         Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
         var list = await client.GetFromJsonAsync<EquipmentItem[]>("/api/equipment");
@@ -57,7 +94,7 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
     public async Task InvalidInputReturnsValidationDetails()
     {
         await SignIn(factory.Admin);
-        var response = await client.PostAsJsonAsync("/api/equipment", new { code = "?", name = " ", type = "Unrecognized" });
+        var response = await client.PostAsJsonAsync("/api/equipment", new { code = "?", name = " ", type = "Unrecognized", bay = "BAY-01" });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
@@ -67,16 +104,16 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
     {
         await SignIn(factory.Admin);
         var code = NewCode();
-        var created = await client.PostAsJsonAsync("/api/equipment", new { code, name = "CNC 1", type = "Cnc" });
+        var created = await client.PostAsJsonAsync("/api/equipment", new { code, name = "CVD 1", type = "Deposition", bay = "DEPO-01" });
         var location = created.Headers.Location!;
         var original = (await client.GetFromJsonAsync<EquipmentItem>(location))!;
 
         // 첫 번째 수정은 성공하고, DB 버전이 바뀝니다.
-        var first = await client.PutAsJsonAsync(location, new { code, name = "A", type = "Cnc", rowVersion = original.RowVersion });
+        var first = await client.PutAsJsonAsync(location, new { code, name = "A", type = "Deposition", bay = "DEPO-01", rowVersion = original.RowVersion });
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
 
         // 같은 옛 버전으로 다시 수정하면 충돌입니다.
-        var second = await client.PutAsJsonAsync(location, new { code, name = "B", type = "Cnc", rowVersion = original.RowVersion });
+        var second = await client.PutAsJsonAsync(location, new { code, name = "B", type = "Deposition", bay = "DEPO-01", rowVersion = original.RowVersion });
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
 
         var saved = (await client.GetFromJsonAsync<EquipmentItem>(location))!;
@@ -102,7 +139,7 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
     {
         await SignIn(factory.Operator);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/equipment")).StatusCode);
-        var result = await client.PostAsJsonAsync("/api/equipment", new { code = NewCode(), name = "CNC 1", type = "Cnc" });
+        var result = await client.PostAsJsonAsync("/api/equipment", new { code = NewCode(), name = "CVD 1", type = "Deposition", bay = "DEPO-01" });
         Assert.Equal(HttpStatusCode.Forbidden, result.StatusCode);
     }
 
@@ -121,9 +158,9 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
     }
 
-    private static string NewCode() => $"cnc-{Guid.NewGuid():N}";
+    private static string NewCode() => $"eq-{Guid.NewGuid():N}";
 
-    private sealed record EquipmentItem(int Id, string Code, string Name, string Type, byte[] RowVersion);
+    private sealed record EquipmentItem(int Id, string Code, string Name, string Type, string Bay, byte[] RowVersion);
     private sealed record TokenResponse(string AccessToken);
 
     public sealed class ApiFactory : WebApplicationFactory<Program>

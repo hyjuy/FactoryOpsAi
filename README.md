@@ -2,7 +2,7 @@
 
 가상의 반도체 FAB 구간을 위한 생산·정비 관리 및 분석 프로젝트입니다. 목표와 로드맵은 [계획서](docs/PLAN.md)에 있습니다.
 
-현재 API는 설비 정보 등록·수정·조회와 사용자 계정 관리를 제공합니다. 설비 종류는 아직 초기 버전 값(`Cnc`, `Conveyor`)이며, 로드맵 5단계에서 반도체 설비 그룹으로 바꿉니다.
+현재 API는 설비 정보 등록·수정·조회와 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
 
 ## Windows에서 실행
 
@@ -42,14 +42,14 @@ $session = Invoke-RestMethod "$api/api/auth/login" -Method Post -ContentType 'ap
 $headers = @{ Authorization = "Bearer $($session.accessToken)" }
 
 $equipment = Invoke-RestMethod "$api/api/equipment" -Method Post -Headers $headers `
-    -ContentType 'application/json; charset=utf-8' -Body (@{ code = 'cnc-001'; name = 'CNC 1호기'; type = 'Cnc' } | ConvertTo-Json)
+    -ContentType 'application/json; charset=utf-8' -Body (@{ code = 'photo-001'; name = '노광기 1호기'; type = 'Photo'; bay = 'photo-01' } | ConvertTo-Json)
 Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Headers $headers
 
 # 수정할 때는 조회로 받은 rowVersion을 함께 보냅니다.
 $current = Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Headers $headers
 Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $headers `
     -ContentType 'application/json; charset=utf-8' `
-    -Body (@{ code = $current.code; name = 'CNC 1호기(신형)'; type = $current.type; rowVersion = $current.rowVersion } | ConvertTo-Json)
+    -Body (@{ code = $current.code; name = '노광기 1호기(EUV)'; type = $current.type; bay = $current.bay; rowVersion = $current.rowVersion } | ConvertTo-Json)
 ```
 
 | 메서드·경로 | 동작 | 접근 권한 |
@@ -58,9 +58,23 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/equipment` | 코드 순으로 설비 목록 조회 | 네 가지 업무 역할 |
 | `GET /api/equipment/{id}` | 설비 한 대 조회 | 네 가지 업무 역할 |
 | `POST /api/equipment` | 설비 등록 | 시스템 관리자 |
-| `PUT /api/equipment/{id}` | 설비 코드·이름·종류 수정 (조회로 받은 `rowVersion` 필요) | 시스템 관리자 |
+| `PUT /api/equipment/{id}` | 설비 코드·이름·그룹·베이 수정 (조회로 받은 `rowVersion` 필요) | 시스템 관리자 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
+
+### 설비 그룹과 베이
+
+설비의 `type`은 다음 다섯 그룹 중 하나입니다. 값은 대소문자를 구분합니다.
+
+| `type` | 그룹 | 예시 설비 |
+|---|---|---|
+| `Clean` | 세정 | 습식 세정 장비 |
+| `Deposition` | 증착 | CVD |
+| `Photo` | 포토 | 노광기와 트랙 |
+| `Etch` | 식각 | 건식 식각 장비 |
+| `Metrology` | 계측 | 두께·선폭 측정 |
+
+`bay`는 설비가 놓인 베이 코드입니다(필수, 20자 이하, 영문·숫자·`-`·`_`). 설비 코드처럼 대문자로 바꿔 저장하므로 `photo-01`은 `PHOTO-01`이 됩니다. 베이는 별도 목록 없이 코드 문자열로만 관리합니다.
 
 사용자 역할은 `SystemAdministrator`, `ProductionManager`, `Operator`, `MaintenanceTechnician` 중 하나입니다. 이미 있는 사용자 이름(대소문자 구분 없음)은 `409`, 비밀번호 조건 미달이나 알 수 없는 역할은 `400`입니다.
 
@@ -75,7 +89,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 
 1. `Program.cs`는 요청을 처리할 컨트롤러, 인증 방식, EF Core 연결을 등록합니다. 의존성 주입을 사용하므로 컨트롤러는 DB 연결을 직접 만들지 않고 `FactoryOpsDbContext`를 전달받습니다.
 2. `EquipmentController.cs`의 `Create`는 `EquipmentRequest`로 입력값을 받고 `EquipmentItem`으로 변환합니다. ASP.NET Core는 메서드 실행 전에 관리자 권한과 요청 형식을 확인합니다.
-3. `FactoryOpsDbContext.cs`는 C# 속성이 SQL Server의 어느 컬럼에 저장되는지 정의합니다. `SaveChangesAsync()`가 저장을 요청하면 DB의 고유 인덱스가 코드 중복을 검사합니다. `cnc-001`은 저장 전에 `CNC-001`로 변환합니다.
+3. `FactoryOpsDbContext.cs`는 C# 속성이 SQL Server의 어느 컬럼에 저장되는지 정의합니다. `SaveChangesAsync()`가 저장을 요청하면 DB의 고유 인덱스가 코드 중복을 검사합니다. `photo-001`은 저장 전에 `PHOTO-001`로 변환합니다.
 4. 목록 조회에서는 LINQ의 `OrderBy()`가 SQL 정렬로 변환됩니다. `await`를 사용하면 서버는 DB 응답을 기다리는 동안 요청을 처리하던 스레드를 다른 작업에 사용할 수 있습니다.
 
 ## 통합 시험
@@ -84,7 +98,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 docker compose run --rm --build test
 ```
 
-xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 입력 검증, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
 
 ## DB 스키마 변경 (EF Core 마이그레이션)
 
@@ -100,5 +114,15 @@ Remove-Item Env:ConnectionStrings__FactoryOps
 ```
 
 생성된 마이그레이션 코드를 검토한 뒤 `docker compose up -d --build`로 API를 다시 시작하면 개발 DB와 테스트 DB에 반영됩니다.
+
+### `SemiconductorEquipmentGroups` 마이그레이션과 기존 설비
+
+설비 종류를 `Cnc`, `Conveyor`에서 반도체 설비 그룹으로 바꾸는 마이그레이션은 `Equipment` 테이블에 행이 하나라도 있으면 다음 오류로 중단합니다. 옛 종류를 반도체 그룹으로 옮길 기준이 없고 베이 값도 없기 때문에, 행을 몰래 지우거나 임의의 그룹으로 바꾸지 않기로 했습니다. 마이그레이션은 트랜잭션 안에서 실행되므로 중단되면 DB는 이전 상태 그대로입니다.
+
+```text
+Equipment has rows with the old types (Cnc, Conveyor). Delete or re-register them ...
+```
+
+이전 버전에서 설비를 등록했거나 통합 시험을 실행했다면 개발 DB(`FactoryOps`)와 시험 DB(`FactoryOpsTests`)에 옛 설비가 남아 있습니다. 개발 데이터를 버려도 된다면 `docker compose down -v`로 볼륨을 지우고 다시 시작합니다. 남겨야 할 설비가 있다면 코드·이름을 따로 적어 두고 행을 삭제한 뒤, API로 새 그룹과 베이를 지정해 다시 등록합니다.
 
 마이그레이션 도입 전에 `EnsureCreatedAsync()`로 만든 DB에는 마이그레이션 이력이 없어 API 시작이 실패합니다. 이 경우 개발 데이터를 버려도 된다면 `docker compose down -v`로 볼륨을 지우고 다시 시작합니다.

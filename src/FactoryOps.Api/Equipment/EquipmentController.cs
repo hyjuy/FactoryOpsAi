@@ -29,7 +29,13 @@ public sealed class EquipmentController(FactoryOpsDbContext database) : Controll
     [Authorize(Roles = AccessRoles.Administrator)]
     public async Task<ActionResult<EquipmentItem>> Create(EquipmentRequest request, CancellationToken cancellationToken)
     {
-        var item = new EquipmentItem { Code = request.Code.ToUpperInvariant(), Name = request.Name.Trim(), Type = request.Type };
+        var item = new EquipmentItem
+        {
+            Code = request.Code.ToUpperInvariant(),
+            Name = request.Name.Trim(),
+            Type = request.Type,
+            Bay = request.Bay.ToUpperInvariant()
+        };
         database.Equipment.Add(item);
 
         var conflict = await SaveAsync(cancellationToken);
@@ -55,6 +61,7 @@ public sealed class EquipmentController(FactoryOpsDbContext database) : Controll
         item.Code = request.Code.ToUpperInvariant();
         item.Name = request.Name.Trim();
         item.Type = request.Type;
+        item.Bay = request.Bay.ToUpperInvariant();
 
         var conflict = await SaveAsync(cancellationToken);
         return conflict is null ? Ok(item) : Problem(statusCode: 409, title: conflict);
@@ -67,9 +74,9 @@ public sealed class EquipmentController(FactoryOpsDbContext database) : Controll
             await database.SaveChangesAsync(cancellationToken);
             return null;
         }
-        catch (DbUpdateConcurrencyException) 
+        catch (DbUpdateConcurrencyException)
         {
-            return  "Equipment was changed by another user. Reload it and try again.";
+            return "Equipment was changed by another user. Reload it and try again.";
         }
         catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 })
         {
@@ -81,5 +88,6 @@ public sealed class EquipmentController(FactoryOpsDbContext database) : Controll
 public sealed record EquipmentRequest(
     [Required, StringLength(40), RegularExpression(@"\A[A-Za-z0-9][A-Za-z0-9_-]*\z")] string Code,
     [Required, StringLength(100)] string Name,
-    [Required, AllowedValues("Cnc", "Conveyor")] string Type,
+    [Required, AllowedValues(EquipmentGroups.Clean, EquipmentGroups.Deposition, EquipmentGroups.Photo, EquipmentGroups.Etch, EquipmentGroups.Metrology)] string Type,
+    [Required, StringLength(20), RegularExpression(@"\A[A-Za-z0-9][A-Za-z0-9_-]*\z")] string Bay,
     byte[]? RowVersion = null);

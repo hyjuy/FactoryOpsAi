@@ -25,7 +25,7 @@ public sealed class UsersApiTests(EquipmentApiTests.ApiFactory factory) : IClass
         // The new account works and has reader permissions only.
         await SignIn(userName, password);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/equipment")).StatusCode);
-        var write = await client.PostAsJsonAsync("/api/equipment", new { code = $"cnc-{Guid.NewGuid():N}", name = "CNC", type = "Cnc" });
+        var write = await client.PostAsJsonAsync("/api/equipment", new { code = $"eq-{Guid.NewGuid():N}", name = "CVD", type = "Deposition", bay = "DEPO-01" });
         Assert.Equal(HttpStatusCode.Forbidden, write.StatusCode);
     }
 
