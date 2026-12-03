@@ -1,0 +1,5 @@
+component,label,hours,ci95,share
+process,가공,15.5047,0.0016,0.6974
+in_process_down,가공 중 고장,0.5439,0.0331,0.0245
+batch_forming,배치 대기,0.9767,0.0115,0.0439
+queue,설비 대기,5.2076,0.6989,0.2342
