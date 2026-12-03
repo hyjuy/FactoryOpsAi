@@ -1,0 +1,75 @@
+# 가상 FAB 구간 파라미터 (초안 — 사용자 검토 필요)
+# 값의 근거와 손계산은 docs/FAB_MODEL.md 에 있다.
+# 단위는 키 이름 끝에 붙인다: _min(분), _h(시간), _lots(로트).
+
+status: draft  # 초안 — 사용자 검토 필요
+
+lot:
+  wafers_per_lot: 25            # FOUP 1개 (SMT2020과 같음)
+
+release:
+  lots_per_day: 22              # 하루 투입 로트 수 (= 550장/일, 약 3,850장/주)
+  pattern: constant             # 일정 간격 투입 (SMT2020 Lotrelease와 같은 방식)
+
+process_time_cv: 0.0289         # 처리 시간 변동계수. SMT2020: 명목값 ±5% 균등분포 → 0.1/sqrt(12)
+
+# 설비 그룹. availability는 이 값들로 계산한다 (docs/FAB_MODEL.md §4).
+groups:
+  Clean:
+    tools: 2
+    batch:                      # 습식 세정 배치 설비
+      max_lots: 4               # 100장
+      min_lots: 3               # SMT2020 규칙: 최대 배치보다 1로트 적으면 시작 가능
+    process_min: 90             # 배치 1회 처리 시간 (로트 수와 무관)
+    mtbf_h: 168
+    mttr_h: 3.696               # SMT2020 Wet_Etch 221.76분
+    pm:
+      - {name: weekly,    interval_h: 168,  duration_h: 8.36}
+      - {name: monthly,   interval_h: 720,  duration_h: 16.71}
+      - {name: quarterly, interval_h: 2184, duration_h: 33.42}
+  Deposition:
+    tools: 4
+    process_min: 60             # 로트 1개 처리 시간
+    mtbf_h: 168
+    mttr_h: 7.56                # SMT2020 TF 453.6분
+    pm:
+      - {name: weekly,    interval_h: 168,  duration_h: 9.97}
+      - {name: monthly,   interval_h: 720,  duration_h: 19.94}
+      - {name: quarterly, interval_h: 2184, duration_h: 39.88}
+  Photo:
+    tools: 4
+    process_min: 65
+    mtbf_h: 168
+    mttr_h: 11.76               # SMT2020 Litho 705.59분
+    pm:
+      - {name: weekly,    interval_h: 168,  duration_h: 6.65}
+      - {name: monthly,   interval_h: 720,  duration_h: 13.29}
+      - {name: quarterly, interval_h: 2184, duration_h: 26.59}
+  Etch:
+    tools: 5
+    process_min: 75
+    mtbf_h: 168
+    mttr_h: 3.864               # SMT2020 Dry_Etch 231.84분
+    pm:
+      - {name: weekly,    interval_h: 168,  duration_h: 8.74}
+      - {name: monthly,   interval_h: 720,  duration_h: 17.47}
+      - {name: quarterly, interval_h: 2184, duration_h: 34.94}
+  Metrology:
+    tools: 2
+    process_min: 20
+    mtbf_h: 168
+    mttr_h: 0.588               # SMT2020 Litho_Met 35.28분
+    pm:
+      - {name: monthly,   interval_h: 720,  duration_h: 13.76}
+      - {name: quarterly, interval_h: 2184, duration_h: 27.52}
+
+# (세정 → 증착 → 포토 → 식각 → 계측) × 3층 = 15단계
+route:
+  layers: 3
+  steps_per_layer: [Clean, Deposition, Photo, Etch, Metrology]
+
+qtime:
+  - {from: Clean, to: Deposition, limit_h: 4}   # 세정 완료 → 증착 시작
+
+planning:
+  max_utilization: 0.90         # 증설 판단 기준 (가용 시간 대비 가동률 상한)
