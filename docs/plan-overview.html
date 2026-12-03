@@ -3,189 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FactoryOps AI 전체 기획 한눈에 보기</title>
+<title>FactoryOps AI 전체 구성과 계획</title>
 <style>
   :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --ink: #1c2330;
-    --muted: #5f6b7a;
-    --line: #dde2e8;
-    --blue: #2f6fdb;
-    --blue-soft: #e8f0fd;
-    --green: #1f9d6b;
-    --green-soft: #e4f6ee;
-    --amber: #c98200;
-    --amber-soft: #fff4dc;
-    --red: #d1495b;
-    --red-soft: #fde9ec;
-    --violet: #7a4fd0;
-    --violet-soft: #f0eafc;
-    --gray-soft: #eef1f4;
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1c2330; --muted: #5f6b7a; --line: #dde2e8;
+    --blue: #2f6fdb; --blue-soft: #e8f0fd; --green: #1f9d6b; --green-soft: #e4f6ee;
+    --amber: #c98200; --amber-soft: #fff4dc; --red: #d1495b; --red-soft: #fde9ec;
+    --violet: #7a4fd0; --violet-soft: #f0eafc; --teal: #0f8a9d; --teal-soft: #e2f4f6; --gray-soft: #eef1f4;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
-    line-height: 1.6;
-    font-size: 15px;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 15px;
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 40px 24px 80px; }
   header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.5px; }
   header p { margin: 0; color: var(--muted); }
   nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
-  nav.toc a {
-    text-decoration: none; color: var(--ink); background: var(--card);
-    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px;
-  }
+  nav.toc a { text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; }
   nav.toc a:hover { border-color: var(--blue); color: var(--blue); }
-
   section { margin-top: 44px; }
   section > h2 { font-size: 21px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
-  section > h2 .num {
-    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
-    background: var(--ink); color: #fff; font-size: 14px;
-  }
+  section > h2 .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+    background: var(--ink); color: #fff; font-size: 14px; }
   section > .lead { color: var(--muted); margin: 0 0 18px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  h4 { margin: 0 0 6px; font-size: 15px; }
 
-  /* 1. 큰 흐름 */
-  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; gap: 10px; }
-  .flow .step { border-radius: 14px; padding: 18px 16px; border: 2px solid; background: var(--card); }
-  .flow .step .tag { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
-  .flow .step h3 { margin: 4px 0 6px; font-size: 19px; }
-  .flow .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
-  .flow .arrow { display: grid; place-items: center; font-size: 26px; color: #a3adb9; }
-  .s-design { border-color: var(--violet); } .s-design .tag { color: var(--violet); }
-  .s-data { border-color: var(--blue); } .s-data .tag { color: var(--blue); }
-  .s-analyze { border-color: var(--green); background: var(--green-soft) !important; } .s-analyze .tag { color: var(--green); }
-  .s-decide { border-color: var(--amber); } .s-decide .tag { color: var(--amber); }
-  .callout {
-    margin-top: 14px; padding: 12px 16px; border-left: 4px solid var(--green);
-    background: var(--card); border-radius: 0 10px 10px 0; font-size: 14px;
-  }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .b-done { background: var(--green-soft); color: var(--green); }
+  .b-pr { background: var(--blue-soft); color: var(--blue); }
+  .b-next { background: var(--amber-soft); color: var(--amber); }
+  .b-plan { background: var(--gray-soft); color: var(--muted); }
+  .b-no { background: #fff; color: var(--muted); border: 1px dashed #c3cad3; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
 
-  /* 2. 진행 현황 */
-  .progress-bar { display: flex; gap: 4px; margin: 14px 0 10px; }
-  .progress-bar div { flex: 1; height: 34px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
-  .pb-done { background: var(--green); color: #fff; }
-  .pb-next { background: var(--amber); color: #fff; box-shadow: 0 0 0 3px var(--amber-soft); }
-  .pb-todo { background: var(--gray-soft); color: var(--muted); }
-  .pb-opt { background: repeating-linear-gradient(45deg, var(--gray-soft), var(--gray-soft) 5px, #fff 5px, #fff 10px); color: var(--muted); border: 1px dashed #c3cad3; }
-  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
-  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  .lg-done::before { background: var(--green); }
-  .lg-next::before { background: var(--amber); }
-  .lg-todo::before { background: var(--gray-soft); border: 1px solid #c3cad3; }
-  .lg-opt::before { background: repeating-linear-gradient(45deg, var(--gray-soft), var(--gray-soft) 3px, #fff 3px, #fff 6px); border: 1px dashed #c3cad3; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  /* 1. 흐름 */
+  .flow { display: grid; grid-template-columns: repeat(9, auto); align-items: stretch; gap: 8px; }
+  .flow .step { border-radius: 14px; padding: 14px 12px; border: 2px solid; background: var(--card); }
+  .flow .step .tag { font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px; }
+  .flow .step h3 { margin: 2px 0 4px; font-size: 17px; }
+  .flow .step p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .flow .arrow { display: grid; place-items: center; font-size: 22px; color: #a3adb9; }
+  .c1 { border-color: var(--teal); } .c1 .tag { color: var(--teal); }
+  .c2 { border-color: var(--blue); } .c2 .tag { color: var(--blue); }
+  .c3 { border-color: var(--violet); } .c3 .tag { color: var(--violet); }
+  .c4 { border-color: var(--green); background: var(--green-soft) !important; } .c4 .tag { color: var(--green); }
+  .c5 { border-color: var(--amber); } .c5 .tag { color: var(--amber); }
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .goal { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 13.5px; }
+  .goal b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .goal.main { border: 2px solid var(--ink); }
+
+  /* 2. 진행 */
+  .rounds { display: grid; gap: 12px; }
+  .round { display: grid; grid-template-columns: 150px 1fr 130px; gap: 14px; align-items: center; }
+  .round .name b { display: block; } .round .name small { color: var(--muted); font-size: 12.5px; }
+  .meter { height: 26px; background: var(--gray-soft); border-radius: 8px; overflow: hidden; display: flex; }
+  .meter span { display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: #fff; }
+  .m-done { background: var(--green); } .m-pr { background: var(--blue); } .m-wip { background: var(--amber); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
   .stat { background: var(--bg); border-radius: 10px; padding: 12px 14px; }
-  .stat b { display: block; font-size: 22px; }
-  .stat small { color: var(--muted); }
+  .stat b { display: block; font-size: 21px; } .stat small { color: var(--muted); }
 
-  /* 3. 가상 FAB */
+  /* 3. FAB */
   .fab-svg { width: 100%; height: auto; display: block; }
-  .groups { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
-  .group { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--card); font-size: 13px; }
-  .group h4 { margin: 0 0 2px; font-size: 15px; }
-  .group code { font-size: 12px; color: var(--muted); }
-  .group p { margin: 6px 0 0; color: var(--muted); }
-  .group.hot { border-color: var(--red); background: var(--red-soft); }
-  .group.batch { border-color: var(--violet); background: var(--violet-soft); }
   .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
   .fact { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
   .fact b { display: block; font-size: 14px; }
 
-  /* 4. 시스템 구성 */
-  .arch { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr auto 0.9fr; gap: 10px; align-items: center; }
-  .box { border-radius: 12px; padding: 14px; font-size: 13px; border: 2px solid var(--line); background: var(--card); height: 100%; }
-  .box h4 { margin: 0 0 6px; font-size: 15px; }
+  /* 4. 구성도 */
+  .layers { display: grid; gap: 10px; }
+  .layer { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: stretch; }
+  .layer .lname { border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13.5px; display: grid; align-content: center; color: #fff; }
+  .layer .lname small { display: block; font-weight: 400; font-size: 11.5px; opacity: .9; }
+  .boxes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .box { border-radius: 12px; padding: 12px; font-size: 13px; border: 2px solid var(--line); background: var(--card); }
+  .box h4 { font-size: 14.5px; margin-bottom: 4px; }
   .box ul { margin: 0; padding-left: 18px; color: var(--muted); }
-  .box.planned { border-style: dashed; }
-  .box.built { border-color: var(--blue); }
-  .box .badge { float: right; }
-  .inner { display: grid; gap: 8px; }
-  .inner .box { height: auto; }
-  .harrow { font-size: 22px; color: #a3adb9; text-align: center; }
-  .harrow small { display: block; font-size: 11px; line-height: 1.3; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
-  .b-done { background: var(--green-soft); color: var(--green); }
-  .b-plan { background: var(--gray-soft); color: var(--muted); }
-  .b-next { background: var(--amber-soft); color: var(--amber); }
-  .b-opt { background: #fff; color: var(--muted); border: 1px dashed #c3cad3; }
-  .roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .roles span { font-size: 11.5px; background: var(--blue-soft); color: var(--blue); padding: 2px 8px; border-radius: 6px; }
+  .box.built { border-color: var(--green); }
+  .box.pr { border-color: var(--blue); }
+  .box.plan { border-style: dashed; }
+  .down { text-align: center; color: #a3adb9; font-size: 20px; line-height: 1; margin: -2px 0; }
 
   /* 5. 로드맵 */
   .phases { display: grid; gap: 14px; }
-  .phase { display: grid; grid-template-columns: 180px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .phase { display: grid; grid-template-columns: 190px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
   .phase .ph-title b { display: block; font-size: 16px; }
   .phase .ph-title small { color: var(--muted); font-size: 12.5px; }
   .phase .ph-title .bar { height: 4px; border-radius: 2px; margin-top: 8px; }
-  .tasks { display: grid; gap: 8px; }
-  .task { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
-  .task .no { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: #fff; border: 2px solid var(--line); }
+  .tasks { display: grid; gap: 7px; }
+  .task { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+  .task .no { height: 28px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: #fff; border: 2px solid var(--line); }
   .task.done .no { background: var(--green); border-color: var(--green); color: #fff; }
-  .task.next { background: var(--amber-soft); outline: 2px solid var(--amber); }
-  .task.next .no { border-color: var(--amber); color: var(--amber); }
-  .task.opt { background: #fff; border: 1px dashed #c3cad3; }
-  .task .t { font-size: 14px; }
-  .task .t small { display: block; color: var(--muted); font-size: 12px; }
-  .sc { display: flex; gap: 4px; }
-  .sc span { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); }
+  .task.pr .no { border-color: var(--blue); color: var(--blue); }
+  .task.wip { outline: 2px solid var(--amber); background: var(--amber-soft); }
+  .task.wip .no { border-color: var(--amber); color: var(--amber); }
+  .task small { display: block; color: var(--muted); font-size: 12px; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; }
+  .k-pe { background: var(--violet-soft); color: var(--violet); }
+  .k-sf { background: var(--teal-soft); color: var(--teal); }
+  .k-op { background: var(--gray-soft); color: var(--muted); }
 
-  /* 6. 시나리오 */
-  .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  .scn { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-  .scn .hd { display: flex; align-items: center; gap: 8px; }
-  .scn .hd .n { width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
-  .scn.optional .hd .n { background: #9aa5b3; }
-  .scn h4 { margin: 0; font-size: 15px; }
-  .scn .q { font-size: 13.5px; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
-  .scn .q::before { content: "Q. "; font-weight: 700; color: var(--blue); }
-  .scn .how { font-size: 12.5px; color: var(--muted); }
-  .scn .out { font-size: 13px; border-top: 1px dashed var(--line); padding-top: 8px; margin-top: auto; }
-  .scn .out::before { content: "→ 결과물: "; font-weight: 700; color: var(--amber); }
+  /* 6. 분석 */
+  .qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+  .q .hd { display: flex; justify-content: space-between; gap: 6px; align-items: start; }
+  .q h4 { margin: 0; }
+  .q .ask { background: var(--bg); border-radius: 8px; padding: 7px 9px; }
+  .q .ask::before { content: "Q. "; font-weight: 700; color: var(--blue); }
+  .q .out { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: auto; }
+  .q .out::before { content: "→ 결정: "; font-weight: 700; color: var(--amber); }
+  .q.new { border: 2px solid var(--violet); }
 
-  table.matrix { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; background: var(--card); border-radius: 12px; overflow: hidden; }
-  table.matrix th, table.matrix td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: center; }
-  table.matrix th:first-child, table.matrix td:first-child { text-align: left; padding-left: 14px; white-space: nowrap; }
-  table.matrix thead th { background: var(--gray-soft); font-weight: 700; font-size: 12px; }
-  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--blue); }
-  .dot.all { background: #b7c6e6; }
-  .dot.opt { background: #fff; border: 2px dashed #9aa5b3; }
+  /* 7. 역량 */
+  table.cap { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+  table.cap th, table.cap td { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  table.cap thead th { background: var(--gray-soft); font-size: 12.5px; }
 
-  /* 7. 원칙 */
   .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pr { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; gap: 12px; }
-  .pr .ic { font-size: 24px; line-height: 1; }
-  .pr b { display: block; font-size: 14px; }
-  .pr span { font-size: 13px; color: var(--muted); }
-
-  /* 8. 작업 방식 */
+  .pr .ic { font-size: 22px; line-height: 1; } .pr b { display: block; font-size: 14px; } .pr span { font-size: 13px; color: var(--muted); }
   .work { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .loop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .loop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
   .loop span { background: var(--blue-soft); color: var(--blue); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
   .loop i { color: #a3adb9; font-style: normal; }
-  pre.tpl { background: #1c2330; color: #e6edf3; border-radius: 10px; padding: 14px; font-size: 13px; margin: 0; line-height: 1.7; }
-  ol.check { margin: 0; padding-left: 20px; font-size: 14px; }
-  ol.check li { margin-bottom: 4px; }
-
-  /* 9. 미결정 */
+  ul.tight { margin: 0; padding-left: 18px; font-size: 14px; } ul.tight li { margin-bottom: 4px; }
   .open { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .oq { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .oq.decided { border-left-color: var(--green); }
   .oq small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-
   footer { margin-top: 48px; color: var(--muted); font-size: 12.5px; text-align: center; }
 
-  @media (max-width: 860px) {
-    .flow, .arch { grid-template-columns: 1fr; }
-    .flow .arrow, .harrow { transform: rotate(90deg); }
-    .groups { grid-template-columns: repeat(2, 1fr); }
-    .facts, .stats, .principles, .work, .open { grid-template-columns: 1fr; }
-    .phase { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); }
+    .goals, .stats, .facts, .principles, .work, .open { grid-template-columns: 1fr; }
+    .round, .layer, .phase { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -193,423 +146,315 @@
 <div class="wrap">
 
 <header>
-  <h1>FactoryOps AI · 전체 기획 한눈에 보기</h1>
-  <p>가상 반도체 FAB 구간 하나를 설계하고, 운영 데이터를 모아 분석·시뮬레이션한 뒤 개선 결정까지 내리는 생산기술 포트폴리오 · 기준: <code>docs/PLAN.md</code> (2026-12-03 갱신)</p>
+  <h1>FactoryOps AI · 전체 구성과 계획</h1>
+  <p>가상 반도체 FAB 구간에서 <b>설비 데이터 수집 → 저장 → 실시간 모니터링·알람 → 분석 → 개선 결정</b>까지 잇는 <b>생산기술·스마트팩토리</b> 포트폴리오 · 기준: <code>docs/PLAN.md</code>, 이슈 #12(2차)·#22(3차) · 2026-12-03 갱신</p>
   <nav class="toc">
-    <a href="#flow">1. 큰 흐름</a>
-    <a href="#now">2. 지금 위치</a>
-    <a href="#fab">3. 가상 FAB</a>
-    <a href="#arch">4. 시스템 구성</a>
-    <a href="#roadmap">5. 로드맵</a>
-    <a href="#scenarios">6. 분석 시나리오</a>
-    <a href="#principles">7. 신뢰 원칙</a>
-    <a href="#work">8. 작업 방식</a>
-    <a href="#open">9. 미결정 사항</a>
+    <a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a>
+    <a href="#arch">4. 완성 시 시스템 구성</a><a href="#roadmap">5. 로드맵</a><a href="#analysis">6. 분석과 결정</a>
+    <a href="#cap">7. 역량 매핑</a><a href="#principles">8. 신뢰 원칙</a><a href="#work">9. 작업 방식</a><a href="#open">10. 결정 사항</a>
   </nav>
+  <div class="legend">
+    <span><span class="badge b-done">완료</span> master에 병합</span>
+    <span><span class="badge b-pr">PR 대기</span> PR 올림, CI 통과</span>
+    <span><span class="badge b-next">진행 중</span> 작업 중</span>
+    <span><span class="badge b-plan">계획</span> 아직 시작 전</span>
+    <span><span class="badge b-no">안 함</span> 범위 밖 (한계로 명시)</span>
+  </div>
 </header>
 
-<!-- 1. 큰 흐름 -->
+<!-- 1 -->
 <section id="flow">
-  <h2><span class="num">1</span>프로젝트의 큰 흐름</h2>
-  <p class="lead">네 칸을 끝까지 연결해서 보여주는 것이 목표입니다. 기능 개수보다 <b>시뮬레이션까지 빨리 연결</b>하는 것이 우선입니다.</p>
+  <h2><span class="num">1</span>목표와 큰 흐름</h2>
+  <p class="lead">설비가 내보내는 데이터를 모아 감시하고, 이상을 잡고, 숫자로 개선 결정을 내리는 과정을 처음부터 끝까지 보여줍니다.</p>
   <div class="flow">
-    <div class="step s-design">
-      <div class="tag">STEP 1 · 설계</div>
-      <h3>📐 FAB 설계</h3>
-      <p>설비 그룹·대수 정하기<br>Capacity 계산</p>
-    </div>
+    <div class="step c1"><div class="tag">① 수집</div><h3>📡 설비 데이터</h3><p>상태 변화, 고장·PM, 센서값<br>(설비 시뮬레이터가 보냄)</p></div>
     <div class="arrow">➜</div>
-    <div class="step s-data">
-      <div class="tag">STEP 2 · 수집</div>
-      <h3>🗄️ 운영 데이터</h3>
-      <p>FactoryOps API로<br>설비 상태·고장·PM 기록</p>
-    </div>
+    <div class="step c2"><div class="tag">② 저장</div><h3>🗄️ FactoryOps</h3><p>API + SQL Server<br>합성 데이터 출처 표시</p></div>
     <div class="arrow">➜</div>
-    <div class="step s-analyze">
-      <div class="tag">STEP 3 · 분석 ★ 핵심</div>
-      <h3>📊 분석·시뮬레이션</h3>
-      <p>SimPy 시뮬레이션<br>SQL·pandas 실적 분석</p>
-    </div>
+    <div class="step c3"><div class="tag">③ 감시</div><h3>🖥️ 모니터링·알람</h3><p>E10 상태판, OEE<br>SPC 규칙 위반 알람</p></div>
     <div class="arrow">➜</div>
-    <div class="step s-decide">
-      <div class="tag">STEP 4 · 결정</div>
-      <h3>✅ 개선 결정</h3>
-      <p>"몇 대, 얼마, 언제"<br>로 끝맺는 결론</p>
-    </div>
+    <div class="step c4"><div class="tag">④ 분석 ★</div><h3>📊 분석·시뮬레이션</h3><p>FDC/SPC, OEE 손실, 신뢰성<br>Capacity, 사이클 타임</p></div>
+    <div class="arrow">➜</div>
+    <div class="step c5"><div class="tag">⑤ 결정</div><h3>✅ 개선 결정</h3><p>PM 방식, 증설 대수<br>"몇 대, 얼마, 언제"</p></div>
   </div>
-  <div class="callout">
-    <b>포트폴리오의 중심은 분석과 시뮬레이션</b>입니다. FactoryOps(웹 API)는 그 분석에 쓸 운영 데이터를 기록·조회하는 <b>도구</b> 역할입니다.
+  <div class="goals">
+    <div class="goal main"><b>🔧 생산기술</b>설비 신뢰성(MTBF·MTTR, PM), FDC/SPC 이상 감지와 예지정비, OEE 손실 분석, 증설 투자(CAPEX·ROI) 판단</div>
+    <div class="goal main"><b>🏭 스마트팩토리</b>설비 데이터 수집 API, 실시간 모니터링 대시보드, SPC 알람과 조치 흐름, SQL·pandas 데이터 파이프라인</div>
+    <div class="goal"><b>📈 FAB 운영 이해 (보조)</b>재진입 흐름 시뮬레이션, 병목·사이클 타임, 디스패칭·Q-time, 배치 운영</div>
   </div>
 </section>
 
-<!-- 2. 지금 위치 -->
+<!-- 2 -->
 <section id="now">
-  <h2><span class="num">2</span>지금 어디까지 왔나</h2>
-  <p class="lead">0~8단계가 끝나 <b>설계 → 데이터 수집 → 시뮬레이션</b>까지 이어졌습니다. 지금은 <b>9단계(데이터 연결)·10단계(디스패칭)</b>와 시나리오 2~5 분석을 진행 중이고, 마지막으로 12단계 포트폴리오를 정리합니다.</p>
+  <h2><span class="num">2</span>진행 현황</h2>
+  <p class="lead">세 차례에 나눠 진행합니다. 1차는 끝났고, 2차는 PR 대부분이 올라와 병합을 기다리며, 3차는 2차가 끝나면 시작합니다. 담당 에이전트는 PC 메모리 때문에 <b>한 번에 2개씩</b>만 돌립니다.</p>
   <div class="card">
-    <div class="progress-bar">
-      <div class="pb-done">0</div><div class="pb-done">1</div><div class="pb-done">2</div><div class="pb-done">3</div>
-      <div class="pb-done">4</div><div class="pb-done">5</div><div class="pb-done">6</div><div class="pb-done">7</div>
-      <div class="pb-done">8</div><div class="pb-next">9 ◀</div><div class="pb-next">10 ◀</div><div class="pb-opt">11</div><div class="pb-todo">12</div>
-    </div>
-    <div class="legend">
-      <span class="lg-done">완료</span>
-      <span class="lg-next">진행 중</span>
-      <span class="lg-todo">할 일</span>
-      <span class="lg-opt">API에는 만들지 않음 (잠정)</span>
+    <div class="rounds">
+      <div class="round"><div class="name"><b>1차 · 기반과 설계</b><small>0~8단계, CI</small></div>
+        <div class="meter"><span class="m-done" style="width:100%">완료 · PR #1~#10</span></div><span class="badge b-done">완료</span></div>
+      <div class="round"><div class="name"><b>2차 · 데이터 연결과 운영 분석</b><small>9·10단계, 시나리오 1~5</small></div>
+        <div class="meter"><span class="m-done" style="width:30%">병합 3</span><span class="m-pr" style="width:60%">PR 대기 6</span><span class="m-wip" style="width:10%">1</span></div><span class="badge b-pr">마무리 중</span></div>
+      <div class="round"><div class="name"><b>3차 · 생산기술·스마트팩토리</b><small>R3-1~R3-6</small></div>
+        <div class="meter"><span style="width:100%;color:var(--muted)">계획 (이슈 #22)</span></div><span class="badge b-plan">계획</span></div>
+      <div class="round"><div class="name"><b>마무리</b><small>12단계 포트폴리오</small></div>
+        <div class="meter"><span style="width:100%;color:var(--muted)">모든 분석이 끝난 뒤</span></div><span class="badge b-plan">계획</span></div>
     </div>
     <div class="stats">
-      <div class="stat"><b>9 / 13</b><small>단계 완료 (0~8단계, 3단계 숫자는 초안)</small></div>
-      <div class="stat"><b>PR 10개 병합</b><small>CI가 모든 PR에서 API·Python 테스트 실행</small></div>
-      <div class="stat"><b>1 / 5</b><small>시나리오 결론 도출 (S1: Photo가 병목, 하루 24로트 전에 +1대) · 2~5 진행 중</small></div>
+      <div class="stat"><b>15개</b><small>병합된 PR (#1~#15 중)</small></div>
+      <div class="stat"><b>6개</b><small>PR 대기 #16~#21 · 모두 CI 통과</small></div>
+      <div class="stat"><b>1개</b><small>진행 중: 데이터 파이프라인 (9단계)</small></div>
+      <div class="stat"><b>6개</b><small>3차 작업 계획 (R3-1~R3-6)</small></div>
     </div>
   </div>
 </section>
 
-<!-- 3. 가상 FAB -->
+<!-- 3 -->
 <section id="fab">
-  <h2><span class="num">3</span>무엇을 모델링하나: 가상 FAB 구간</h2>
-  <p class="lead">실제 FAB은 수백 단계라서, 패턴 공정 5단계를 <b>3층 반복</b>하는 작은 구간(총 15단계)만 다룹니다. 같은 설비를 다시 지나는 <b>재진입(re-entrant) 흐름</b>이 핵심 특징입니다.</p>
+  <h2><span class="num">3</span>가상 FAB 구간</h2>
+  <p class="lead">패턴 공정 5단계를 <b>3층 반복</b>하는 15단계 재진입 흐름입니다. 숫자는 SMT2020 공개 데이터를 참고한 <b>초안</b>이며 사용자 확정이 필요합니다 (<code>docs/FAB_MODEL.md</code>).</p>
   <div class="card">
     <svg class="fab-svg" viewBox="0 0 1000 330" role="img" aria-label="세정, 증착, 포토, 식각, 계측을 3번 반복하는 재진입 공정 흐름도">
       <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#5f6b7a"/>
-        </marker>
-        <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#2f6fdb"/>
-        </marker>
-        <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#1f9d6b"/>
-        </marker>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f6b7a"/></marker>
+        <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fdb"/></marker>
+        <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d6b"/></marker>
       </defs>
-
-      <!-- 투입 로트 -->
       <rect x="10" y="98" width="90" height="64" rx="10" fill="#e8f0fd" stroke="#2f6fdb" stroke-width="2"/>
       <text x="55" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#2f6fdb">투입</text>
-      <text x="55" y="144" text-anchor="middle" font-size="12" fill="#2f6fdb">로트 = FOUP</text>
-      <text x="55" y="158" text-anchor="middle" font-size="11" fill="#2f6fdb">웨이퍼 25장</text>
+      <text x="55" y="144" text-anchor="middle" font-size="12" fill="#2f6fdb">하루 22로트</text>
+      <text x="55" y="158" text-anchor="middle" font-size="11" fill="#2f6fdb">FOUP 25장</text>
       <line x1="100" y1="130" x2="128" y2="130" stroke="#2f6fdb" stroke-width="2.5" marker-end="url(#ahb)"/>
-
-      <!-- 설비 그룹 -->
       <g font-size="15" font-weight="700" text-anchor="middle">
         <rect x="132" y="90" width="120" height="80" rx="12" fill="#f0eafc" stroke="#7a4fd0" stroke-width="2"/>
-        <text x="192" y="126" fill="#1c2330">🧼 세정</text>
-        <text x="192" y="148" font-size="11.5" font-weight="400" fill="#7a4fd0">Clean · 배치 설비</text>
-
+        <text x="192" y="122" fill="#1c2330">🧼 세정 ×2</text><text x="192" y="146" font-size="11.5" font-weight="400" fill="#7a4fd0">배치 90분 · 3~4로트</text>
         <rect x="302" y="90" width="120" height="80" rx="12" fill="#fff" stroke="#9aa5b3" stroke-width="2"/>
-        <text x="362" y="126" fill="#1c2330">🧪 증착</text>
-        <text x="362" y="148" font-size="11.5" font-weight="400" fill="#5f6b7a">Deposition · CVD</text>
-
+        <text x="362" y="122" fill="#1c2330">🧪 증착 ×4</text><text x="362" y="146" font-size="11.5" font-weight="400" fill="#5f6b7a">60분 · 센서 감시</text>
         <rect x="472" y="90" width="120" height="80" rx="12" fill="#fde9ec" stroke="#d1495b" stroke-width="3"/>
-        <text x="532" y="126" fill="#1c2330">💡 포토</text>
-        <text x="532" y="148" font-size="11.5" font-weight="400" fill="#d1495b">Photo · 병목 후보</text>
-
+        <text x="532" y="122" fill="#1c2330">💡 포토 ×4</text><text x="532" y="146" font-size="11.5" font-weight="400" fill="#d1495b">65분 · 병목 85.7%</text>
         <rect x="642" y="90" width="120" height="80" rx="12" fill="#fff" stroke="#9aa5b3" stroke-width="2"/>
-        <text x="702" y="126" fill="#1c2330">⚡ 식각</text>
-        <text x="702" y="148" font-size="11.5" font-weight="400" fill="#5f6b7a">Etch · 건식 식각</text>
-
+        <text x="702" y="122" fill="#1c2330">⚡ 식각 ×5</text><text x="702" y="146" font-size="11.5" font-weight="400" fill="#5f6b7a">75분 · 센서 감시</text>
         <rect x="812" y="90" width="120" height="80" rx="12" fill="#fff" stroke="#9aa5b3" stroke-width="2"/>
-        <text x="872" y="126" fill="#1c2330">📏 계측</text>
-        <text x="872" y="148" font-size="11.5" font-weight="400" fill="#5f6b7a">Metrology</text>
+        <text x="872" y="122" fill="#1c2330">📏 계측 ×2</text><text x="872" y="146" font-size="11.5" font-weight="400" fill="#5f6b7a">20분 · 불량 판정</text>
       </g>
-
-      <!-- 정방향 화살표 -->
       <g stroke="#5f6b7a" stroke-width="2.5" marker-end="url(#ah)">
-        <line x1="252" y1="130" x2="298" y2="130"/>
-        <line x1="422" y1="130" x2="468" y2="130"/>
-        <line x1="592" y1="130" x2="638" y2="130"/>
-        <line x1="762" y1="130" x2="808" y2="130"/>
+        <line x1="252" y1="130" x2="298" y2="130"/><line x1="422" y1="130" x2="468" y2="130"/>
+        <line x1="592" y1="130" x2="638" y2="130"/><line x1="762" y1="130" x2="808" y2="130"/>
       </g>
-
-      <!-- Q-time -->
       <path d="M192 84 L192 58 L362 58 L362 84" fill="none" stroke="#c98200" stroke-width="2" stroke-dasharray="5 4"/>
-      <rect x="212" y="34" width="130" height="24" rx="12" fill="#fff4dc"/>
-      <text x="277" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c98200">⏱ Q-time 제약</text>
-
-      <!-- 재진입 루프 -->
+      <rect x="202" y="34" width="150" height="24" rx="12" fill="#fff4dc"/>
+      <text x="277" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c98200">⏱ Q-time 4h 제약</text>
       <path d="M872 170 L872 238 Q872 258 852 258 L212 258 Q192 258 192 238 L192 174" fill="none" stroke="#2f6fdb" stroke-width="3" marker-end="url(#ahb)"/>
       <rect x="352" y="244" width="300" height="28" rx="14" fill="#e8f0fd"/>
       <text x="502" y="263" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2f6fdb">🔁 다음 층으로 재진입 · 1층 → 2층 → 3층</text>
-
-      <!-- 완료 -->
       <path d="M932 130 L960 130 L960 300 L880 300" fill="none" stroke="#1f9d6b" stroke-width="2.5" marker-end="url(#ahg)"/>
       <rect x="700" y="286" width="176" height="28" rx="14" fill="#e4f6ee"/>
       <text x="788" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#1f9d6b">3층 끝나면 완료 (15단계)</text>
-
-      <!-- OHT -->
-      <text x="40" y="300" font-size="12" fill="#5f6b7a">🚝 베이 사이 반송: OHT (상세 모델링은 후순위)</text>
+      <text x="30" y="300" font-size="12" fill="#5f6b7a">🚝 OHT 반송: 모델링하지 않음 (한계로 명시)</text>
     </svg>
-
-    <div class="groups">
-      <div class="group batch"><h4>🧼 세정</h4><code>Clean</code><p>여러 로트를 한 번에 처리하는 <b>배치 설비</b> → 시나리오 5</p></div>
-      <div class="group"><h4>🧪 증착</h4><code>Deposition</code><p>CVD. 세정 후 <b>Q-time</b> 안에 들어가야 함 → 시나리오 4</p></div>
-      <div class="group hot"><h4>💡 포토</h4><code>Photo</code><p>노광기·트랙. 대수가 적고 비싸서 <b>병목 후보</b> → 시나리오 1</p></div>
-      <div class="group"><h4>⚡ 식각</h4><code>Etch</code><p>건식 식각 장비</p></div>
-      <div class="group"><h4>📏 계측</h4><code>Metrology</code><p>두께·선폭 측정</p></div>
-    </div>
-
-    <h4 style="margin:22px 0 4px">정한 숫자 <span class="badge b-next">초안 · 사용자 확정 필요</span></h4>
     <div class="facts">
-      <div class="fact"><b>그룹별 설비 대수</b>Clean 2 · Dep 4 · Photo 4 · Etch 5 · Metro 2</div>
-      <div class="fact"><b>단계별 처리 시간</b>세정 배치 90분, 증착 60 · 포토 65 · 식각 75 · 계측 20분</div>
-      <div class="fact"><b>하루 투입 로트 수</b>22로트 → Photo 가동률 85.7%</div>
       <div class="fact"><b>MTBF · MTTR</b>168h · 0.6~11.8h (SMT2020)</div>
-      <div class="fact"><b>PM 주기·소요 시간</b>주간·월간·분기 (SMT2020)</div>
-      <div class="fact"><b>Q-time (세정→증착)</b>4h (가정)</div>
-      <div class="fact" style="grid-column: span 2"><b>데이터셋</b>SMT2020·MIMAC 다운로드 가능, 명시된 라이선스 없음 → 원본은 커밋하지 않고 숫자만 인용</div>
+      <div class="fact"><b>PM</b>주간·월간·분기 (SMT2020)</div>
+      <div class="fact"><b>센서 (3차)</b>식각·증착의 챔버 압력, RF 전력, 온도 (합성)</div>
+      <div class="fact"><b>데이터 출처</b>모두 시뮬레이션이 만든 <b>합성 데이터</b></div>
     </div>
   </div>
 </section>
 
-<!-- 4. 시스템 구성 -->
+<!-- 4 -->
 <section id="arch">
-  <h2><span class="num">4</span>시스템 구성: 데이터가 어떻게 흐르나</h2>
-  <p class="lead">실선 상자는 이미 만들어진 부분, 점선 상자는 앞으로 만들 부분입니다. 운영 데이터는 시뮬레이션이 만든 <b>합성 데이터</b>입니다.</p>
-  <div class="card">
-    <div class="arch">
-      <div class="box built">
-        <span class="badge b-done">완료</span>
-        <h4>🎲 SimPy 시뮬레이션</h4>
-        <ul>
-          <li>재진입 흐름</li>
-          <li>고장·PM 발생</li>
-          <li>디스패칭 규칙 (10단계, 진행 중)</li>
-        </ul>
+  <h2><span class="num">4</span>완성 시 시스템 구성</h2>
+  <p class="lead">다섯 층으로 이뤄집니다. 실선 초록은 완료, 실선 파랑은 PR 대기, 점선은 3차 계획입니다.</p>
+  <div class="layers">
+    <div class="layer">
+      <div class="lname" style="background:var(--teal)">① 데이터원<small>설비 역할</small></div>
+      <div class="boxes">
+        <div class="box built"><span class="badge b-done">완료</span><h4>🎲 SimPy FAB 시뮬레이션</h4><ul><li>재진입 15단계, 고장·PM, 배치 세정</li><li>디스패칭(FIFO·EDD·CR), Q-time</li><li>E10·고장·PM·로트 로그 CSV</li></ul></div>
+        <div class="box plan"><span class="badge b-plan">R3-3</span><h4>📈 합성 센서 데이터</h4><ul><li>로트별 챔버 압력, RF 전력, 온도</li><li>고장 전 서서히 변함(drift)</li></ul></div>
+        <div class="box plan"><span class="badge b-plan">R3-6</span><h4>📡 실시간 설비 시뮬레이터</h4><ul><li>가속 시간으로 상태·센서값을 API에 실시간 전송</li><li>SECS/GEM 같은 설비 통신 개념은 문서로 정리</li></ul></div>
       </div>
-      <div class="harrow">➜<small>합성 운영<br>데이터 기록</small></div>
-      <div class="inner">
-        <div class="box built">
-          <span class="badge b-done">완료</span>
-          <h4>🗄️ FactoryOps API</h4>
-          <ul>
-            <li>.NET · EF Core · SQL Server</li>
-            <li>Docker Compose로 실행</li>
-            <li>설비 등록·수정·조회 (RowVersion)</li>
-            <li>로그인 · 사용자 계정 생성</li>
-          </ul>
-          <div class="roles">
-            <span>시스템 관리자</span><span>생산관리자</span><span>현장 작업자</span><span>정비 담당자</span>
-          </div>
-        </div>
-        <div class="box built">
-          <span class="badge b-done">5~7단계 완료</span>
-          <h4>➕ 추가한 기록</h4>
-          <ul>
-            <li>반도체 설비 그룹·베이 정보 (5)</li>
-            <li>E10 기준 설비 상태 (6)</li>
-            <li>고장·PM 기록, MTBF·MTTR (7)</li>
-            <li style="list-style:'◌ '">대량 가져오기·상태 요약 API (진행 중)</li>
-          </ul>
-        </div>
+    </div>
+    <div class="down">▼</div>
+    <div class="layer">
+      <div class="lname" style="background:var(--blue)">② 수집 API<small>FactoryOps (.NET)</small></div>
+      <div class="boxes">
+        <div class="box built"><span class="badge b-done">완료</span><h4>🧾 기준 정보·권한</h4><ul><li>로그인, 사용자 4개 역할</li><li>설비 5개 그룹과 베이</li></ul></div>
+        <div class="box built"><span class="badge b-done">완료</span><h4>🛠️ 설비 이력</h4><ul><li>E10 상태 기록</li><li>고장·PM 기록, MTBF·MTTR·원인 파레토</li><li>대량 가져오기, Source·RunId</li></ul></div>
+        <div class="box pr"><span class="badge b-pr">PR #21</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
+        <div class="box plan"><span class="badge b-plan">R3-4</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·조치 (정비 담당자)</li></ul></div>
       </div>
-      <div class="harrow">➜<small>SQL로<br>조회</small></div>
-      <div class="box planned">
-        <span class="badge b-next">4단계 완료 · 9단계 진행 중</span>
-        <h4>📊 분석</h4>
-        <ul>
-          <li>Capacity · Operating Curve (엑셀/Python)</li>
-          <li>SQL · pandas 실적 분석</li>
-          <li>반복 실행 · 신뢰구간 · 민감도</li>
-        </ul>
+    </div>
+    <div class="down">▼</div>
+    <div class="layer">
+      <div class="lname" style="background:#47546a">③ 저장<small>SQL Server</small></div>
+      <div class="boxes">
+        <div class="box built"><span class="badge b-done">완료</span><h4>🗄️ SQL Server (Docker)</h4><ul><li>EF Core 마이그레이션</li><li>CI에서 매번 빈 DB로 통합 테스트</li></ul></div>
+        <div class="box plan"><span class="badge b-plan">R3-4</span><h4>⏱️ 시계열 테이블</h4><ul><li>센서 측정값, 알람 이력</li></ul></div>
       </div>
-      <div class="harrow">➜</div>
-      <div class="box planned">
-        <span class="badge b-plan">12단계</span>
-        <h4>📁 포트폴리오</h4>
-        <ul>
-          <li>문제</li>
-          <li>가정</li>
-          <li>분석</li>
-          <li>결정</li>
-        </ul>
+    </div>
+    <div class="down">▼</div>
+    <div class="layer">
+      <div class="lname" style="background:var(--violet)">④ 감시·분석<small>사람이 보는 곳</small></div>
+      <div class="boxes">
+        <div class="box plan"><span class="badge b-plan">R3-5</span><h4>🖥️ 실시간 모니터링 대시보드</h4><ul><li>설비별 E10 상태판, OEE</li><li>진행 중 알람, 관리도</li></ul></div>
+        <div class="box" style="border-color:var(--amber)"><span class="badge b-next">9단계 진행 중</span><h4>🔗 데이터 파이프라인</h4><ul><li>시뮬레이션 → API 적재</li><li>SQL·pandas 분석</li><li>시뮬레이션·DB·API 숫자 대조</li></ul></div>
+        <div class="box pr"><span class="badge b-pr">PR #16~#20</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
+        <div class="box plan"><span class="badge b-plan">R3-1·2·3</span><h4>🔧 생산기술 분석</h4><ul><li>CAPEX·ROI, OEE 손실 트리</li><li>FDC/SPC, 예지정비 비교</li></ul></div>
+      </div>
+    </div>
+    <div class="down">▼</div>
+    <div class="layer">
+      <div class="lname" style="background:var(--amber)">⑤ 결과물<small>포트폴리오</small></div>
+      <div class="boxes">
+        <div class="box plan"><span class="badge b-plan">12단계</span><h4>📁 포트폴리오 문서</h4><ul><li>문제 → 가정 → 분석 → 결정</li><li>시나리오별 결정 요약, 한계 명시</li></ul></div>
+        <div class="box built"><span class="badge b-done">완료</span><h4>⚙️ GitHub CI</h4><ul><li>모든 PR에서 API·Python 테스트</li></ul></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5. 로드맵 -->
+<!-- 5 -->
 <section id="roadmap">
-  <h2><span class="num">5</span>로드맵: 단계별로 무엇을 하나</h2>
-  <p class="lead">파란 태그(S1~S5)는 그 단계가 도움을 주는 분석 시나리오 번호입니다.</p>
+  <h2><span class="num">5</span>로드맵</h2>
+  <p class="lead">태그는 보여주는 역량입니다: <span class="chip k-pe">생산기술</span> <span class="chip k-sf">스마트팩토리</span> <span class="chip k-op">FAB 운영</span></p>
   <div class="phases">
-
     <div class="phase">
-      <div class="ph-title"><b>🧱 기반 공사</b><small>웹 API와 개발 환경</small><div class="bar" style="background:var(--green)"></div></div>
+      <div class="ph-title"><b>1차 · 기반과 설계</b><small>PR #1~#10</small><div class="bar" style="background:var(--green)"></div></div>
       <div class="tasks">
-        <div class="task done"><div class="no">0</div><div class="t">설비 API, 로그인과 역할 · EF Core 마이그레이션 · 동시 수정 방지 · 사용자 계정 생성 API</div><span class="badge b-done">완료</span></div>
-        <div class="task done"><div class="no">1</div><div class="t">Git 시작과 첫 커밋</div><span class="badge b-done">완료</span></div>
+        <div class="task done"><div class="no">0~1</div><div>설비 API, 로그인·역할, 마이그레이션, Git·CI</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">2</div><div>기초 학습 가이드<small>docs/STUDY_GUIDE.md</small></div><div class="chips"><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">3</div><div>가상 FAB 숫자와 공개 데이터셋 조사<small>초안 · 사용자 확정 필요</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">4</div><div>Capacity 계산과 Operating Curve</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">5~7</div><div>설비 그룹·베이, E10 상태 기록, 고장·PM과 MTBF·MTTR</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">8</div><div>SimPy 기본 시뮬레이션 (재진입, 고장, PM)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
       </div>
     </div>
-
     <div class="phase">
-      <div class="ph-title"><b>📚 준비</b><small>도메인 공부와 숫자 확정</small><div class="bar" style="background:var(--green)"></div></div>
+      <div class="ph-title"><b>2차 · 데이터 연결과 운영 분석</b><small>이슈 #12 · PR #13~#21</small><div class="bar" style="background:var(--blue)"></div></div>
       <div class="tasks">
-        <div class="task done"><div class="no">2</div><div class="t">기초 학습<small>8대 공정, FAB 구조, WIP·사이클 타임·OEE, SEMI E10</small></div><div class="sc"><span class="badge b-done">완료</span><span>전체</span></div></div>
-        <div class="task"><div class="no">3</div><div class="t">가상 FAB 숫자 확정<small>공개 데이터셋(SMT2020, MIMAC) 조사 포함 · docs/FAB_MODEL.md</small></div><div class="sc"><span class="badge b-next">초안 · 확정 필요</span><span>전체</span></div></div>
+        <div class="task done"><div class="no">A1</div><div>대량 가져오기 API, 합성 데이터 출처 표시 (#14)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">S1</div><div>시뮬레이션 로그 출력과 실험 설정 (#15)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
+        <div class="task pr"><div class="no">A2</div><div>E10 상태 요약 API, 고장·PM 동시 저장 버그 수정 (#21)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task wip"><div class="no">9</div><div>시뮬레이션 결과를 DB에 적재하고 SQL·pandas로 분석</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">진행 중</span></div></div>
+        <div class="task pr"><div class="no">S1</div><div>시나리오 1: Capacity 결론 보완과 민감도 분석 (#16)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task pr"><div class="no">S2</div><div>시나리오 2: 사이클 타임 분해 (#20)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task pr"><div class="no">S3</div><div>시나리오 3: 고장·PM 영향과 PM 일정 결정 (#18)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task pr"><div class="no">10</div><div>시나리오 4: 디스패칭 규칙과 Q-time 투입 제어 (#17)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task pr"><div class="no">S5</div><div>시나리오 5: 세정 최소 배치 크기 (#19)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task"><div class="no">11</div><div>로트·공정 경로 기록<small>API로 만들지 않고 시뮬레이션 로그와 SQL에서만 다룸</small></div><div class="chips"><span class="badge b-no">안 함</span></div></div>
       </div>
     </div>
-
     <div class="phase">
-      <div class="ph-title"><b>🧮 첫 분석</b><small>시뮬레이션 전 손계산</small><div class="bar" style="background:var(--violet)"></div></div>
+      <div class="ph-title"><b>3차 · 생산기술·스마트팩토리</b><small>이슈 #22 · 2개씩 진행</small><div class="bar" style="background:var(--violet)"></div></div>
       <div class="tasks">
-        <div class="task done"><div class="no">4</div><div class="t">Capacity 계산과 Operating Curve<small>엑셀 또는 Python</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span></div></div>
+        <div class="task"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
+        <div class="task"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
+        <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>합성 센서 drift, X-bar·EWMA·Western Electric 규칙, 시간 기준 PM과 상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 2순위</span></div></div>
+        <div class="task"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·조치</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 2순위</span></div></div>
+        <div class="task"><div class="no">R3-5</div><div>실시간 설비 모니터링 대시보드 (E10 상태판, OEE, 알람, 관리도)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
+        <div class="task"><div class="no">R3-6</div><div>실시간 설비 시뮬레이터 (가속 시간으로 상태·센서값 전송)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
       </div>
     </div>
-
     <div class="phase">
-      <div class="ph-title"><b>🗄️ 데이터 기록 확장</b><small>FactoryOps API 기능 추가</small><div class="bar" style="background:var(--blue)"></div></div>
+      <div class="ph-title"><b>마무리</b><small>모든 분석이 끝난 뒤</small><div class="bar" style="background:var(--ink)"></div></div>
       <div class="tasks">
-        <div class="task done"><div class="no">5</div><div class="t">설비 종류를 반도체 설비 그룹으로 변경, 베이 정보 추가<small>Cnc·Conveyor → Clean·Deposition·Photo·Etch·Metrology</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span></div></div>
-        <div class="task done"><div class="no">6</div><div class="t">설비 상태 기록 (SEMI E10 기준)</div><div class="sc"><span class="badge b-done">완료</span><span>S3</span></div></div>
-        <div class="task done"><div class="no">7</div><div class="t">고장·PM 기록, MTBF·MTTR 계산</div><div class="sc"><span class="badge b-done">완료</span><span>S3</span></div></div>
+        <div class="task"><div class="no">12</div><div>포트폴리오 정리: 문제 → 가정 → 분석 → 결정, 한계 명시<small>docs/PORTFOLIO.md, 이 페이지 최종 갱신</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획</span></div></div>
       </div>
     </div>
-
-    <div class="phase">
-      <div class="ph-title"><b>🎲 시뮬레이션 &amp; 분석</b><small>포트폴리오의 핵심 구간</small><div class="bar" style="background:var(--green)"></div></div>
-      <div class="tasks">
-        <div class="task done"><div class="no">8</div><div class="t">SimPy 기본 시뮬레이션<small>재진입 흐름, 고장, PM</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span><span>S2</span><span>S3</span></div></div>
-        <div class="task next"><div class="no">9</div><div class="t">시뮬레이션 결과를 FactoryOps에 기록하고 SQL·pandas로 분석</div><div class="sc"><span>S2</span><span>S3</span></div></div>
-        <div class="task next"><div class="no">10</div><div class="t">디스패칭 규칙과 Q-time 비교</div><div class="sc"><span>S4</span></div></div>
-        <div class="task opt"><div class="no">11</div><div class="t">로트와 공정 경로, 투입·완료 기록 <span class="badge b-opt">API에는 만들지 않음 (잠정)</span><small>시뮬레이션 lot_log와 SQL 분석에서만 다룸</small></div><div class="sc"><span>S2</span></div></div>
-      </div>
-    </div>
-
-    <div class="phase">
-      <div class="ph-title"><b>📁 마무리</b><small>결과를 이야기로</small><div class="bar" style="background:var(--ink)"></div></div>
-      <div class="tasks">
-        <div class="task"><div class="no">12</div><div class="t">포트폴리오 정리: 문제 → 가정 → 분석 → 결정</div><div class="sc"><span>전체</span></div></div>
-      </div>
-    </div>
-
   </div>
 </section>
 
-<!-- 6. 분석 시나리오 -->
-<section id="scenarios">
-  <h2><span class="num">6</span>분석 시나리오: 답하려는 5가지 질문</h2>
-  <p class="lead">각 시나리오는 질문 하나로 시작해서 구체적인 결과물로 끝납니다.</p>
-  <div class="scenarios">
-    <div class="scn">
-      <div class="hd"><div class="n">1</div><h4>Capacity 계획</h4></div>
-      <div class="q">투입량을 늘리면 어느 그룹이 먼저 막히고, 몇 대를 더 사야 하나?</div>
-      <div class="how">그룹별 필요 대수 계산, Operating Curve (가동률 ↔ 사이클 타임)</div>
-      <div class="out">증설 대수, 증설 안 할 때의 사이클 타임</div>
-    </div>
-    <div class="scn">
-      <div class="hd"><div class="n">2</div><h4>사이클 타임 분해</h4></div>
-      <div class="q">FAB에 머무는 시간 중 가공과 대기는 각각 얼마인가?</div>
-      <div class="how">X-factor, 단계별 대기 시간, Little's Law 검증</div>
-      <div class="out">대기가 가장 많이 생기는 단계</div>
-    </div>
-    <div class="scn">
-      <div class="hd"><div class="n">3</div><h4>고장과 PM 영향</h4></div>
-      <div class="q">고장 양상과 PM 일정이 재공(WIP)에 어떤 영향을 주나?</div>
-      <div class="how">E10 상태별 시간, 가용률, MTBF·MTTR, 정지 원인 파레토, PM 일정별 시뮬레이션</div>
-      <div class="out">PM 일정 개선안과 재공 감소 효과</div>
-    </div>
-    <div class="scn">
-      <div class="hd"><div class="n">4</div><h4>디스패칭과 Q-time</h4></div>
-      <div class="q">어떤 로트를 먼저 넣어야 Q-time 위반과 처리량 손실이 적은가?</div>
-      <div class="how">FIFO, 납기 우선, Critical Ratio 등 규칙별 시뮬레이션</div>
-      <div class="out">규칙별 Q-time 위반 건수·처리량 비교</div>
-    </div>
-    <div class="scn optional">
-      <div class="hd"><div class="n">5</div><h4>배치 설비 운영 <span class="badge b-opt">선택</span></h4></div>
-      <div class="q">세정 설비는 로트가 얼마나 찼을 때 돌려야 하나?</div>
-      <div class="how">최소 배치 크기별 시뮬레이션</div>
-      <div class="out">처리량과 대기 시간의 균형점</div>
-    </div>
+<!-- 6 -->
+<section id="analysis">
+  <h2><span class="num">6</span>분석 질문과 결정</h2>
+  <p class="lead">모든 분석은 질문 하나로 시작해 구체적인 결정으로 끝납니다. 보라색 테두리는 3차에서 추가하는 생산기술 분석입니다.</p>
+  <div class="qs">
+    <div class="q"><div class="hd"><h4>S1 Capacity 계획</h4><span class="badge b-pr">#16</span></div><div class="ask">투입을 늘리면 어디가 먼저 막히고, 몇 대를 언제 더 사야 하나?</div><div>병목 Photo(85.7%). 시뮬레이션 사이클 타임 22.3h, 7개 가정 × 270회 민감도 분석</div><div class="out">지금(22로트)은 증설 불필요. 24로트 전 Photo +1·Deposition +1 (Q-time 위반 7.5%→0.1%), 26로트 전 Etch +1. 민감도 14개 조건에서 모두 유지</div></div>
+    <div class="q"><div class="hd"><h4>S2 사이클 타임 분해</h4><span class="badge b-pr">#20</span></div><div class="ask">FAB에 머무는 시간 중 가공과 대기는 각각 얼마인가?</div><div>X-factor, 단계별 대기, Little's Law 검증</div><div class="out">대기의 86%가 Photo·Clean·Deposition, 비가공 시간의 90%가 설비 정지 탓 → Photo 수리 시간 단축부터</div></div>
+    <div class="q"><div class="hd"><h4>S3 고장과 PM 영향</h4><span class="badge b-pr">#18</span></div><div class="ask">PM 일정을 어떻게 바꾸면 재공과 사이클 타임이 줄어드나?</div><div>E10 상태 시간, 가용률, 고장 원인 파레토, PM 일정 비교</div><div class="out">PM 엇갈림을 표준으로 유지(없애면 +8.6h), 개선 노력은 Photo 수리 시간 단축(11.8h→8.8h)에</div></div>
+    <div class="q"><div class="hd"><h4>S4 디스패칭과 Q-time</h4><span class="badge b-pr">#17</span></div><div class="ask">어떤 규칙이 Q-time 위반과 처리량 손실을 줄이나?</div><div>FIFO·EDD·CR × Q-time 투입 제어</div><div class="out">상황별로 쓸 규칙</div></div>
+    <div class="q"><div class="hd"><h4>S5 배치 운영</h4><span class="badge b-pr">#19</span></div><div class="ask">세정 설비는 로트가 몇 개 찼을 때 돌려야 하나?</div><div>최소 배치 크기 × 부하</div><div class="out">처리량과 대기의 균형점</div></div>
+    <div class="q new"><div class="hd"><h4>R3-1 증설 투자</h4><span class="badge b-plan">3차</span></div><div class="ask">증설에 얼마가 들고, 언제 회수되나?</div><div>CAPEX, 웨이퍼당 원가, 투자 회수 기간</div><div class="out">"몇 대, 얼마, 언제"</div></div>
+    <div class="q new"><div class="hd"><h4>R3-2 OEE 손실</h4><span class="badge b-plan">3차</span></div><div class="ask">설비 효율 손실은 어디서 가장 크게 생기나?</div><div>가용·성능·품질 손실 트리</div><div class="out">개선 과제 우선순위</div></div>
+    <div class="q new"><div class="hd"><h4>R3-3 FDC/SPC와 예지정비</h4><span class="badge b-plan">3차</span></div><div class="ask">센서로 고장을 미리 잡으면 정해진 주기의 PM보다 나은가?</div><div>관리도, 감지 시간, 오경보율, 상태 기준 PM 시뮬레이션</div><div class="out">설비 그룹별 PM 방식</div></div>
   </div>
+</section>
 
-  <table class="matrix" aria-label="로드맵 단계와 시나리오의 관계">
-    <thead>
-      <tr><th>시나리오 \ 로드맵 단계</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr>
-    </thead>
+<!-- 7 -->
+<section id="cap">
+  <h2><span class="num">7</span>역량 매핑: 무엇을 보여주나</h2>
+  <table class="cap">
+    <thead><tr><th>역량</th><th>근거가 되는 결과물</th><th>면접에서 할 수 있는 이야기</th></tr></thead>
     <tbody>
-      <tr><td>S1 Capacity 계획</td><td><span class="dot all"></span></td><td><span class="dot all"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td></td><td><span class="dot"></span></td><td></td><td></td><td></td><td><span class="dot all"></span></td></tr>
-      <tr><td>S2 사이클 타임 분해</td><td><span class="dot all"></span></td><td><span class="dot all"></span></td><td></td><td></td><td></td><td></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td><span class="dot opt"></span></td><td><span class="dot all"></span></td></tr>
-      <tr><td>S3 고장과 PM 영향</td><td><span class="dot all"></span></td><td><span class="dot all"></span></td><td></td><td></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td></td><td><span class="dot all"></span></td></tr>
-      <tr><td>S4 디스패칭과 Q-time</td><td><span class="dot all"></span></td><td><span class="dot all"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="dot"></span></td><td></td><td><span class="dot all"></span></td></tr>
-      <tr><td>S5 배치 설비 (선택)</td><td><span class="dot all"></span></td><td><span class="dot all"></span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="dot all"></span></td></tr>
+      <tr><td><b>🔧 설비 신뢰성·정비</b></td><td>E10 상태, MTBF·MTTR, 고장 원인 파레토, PM 일정(S3), 예지정비(R3-3)</td><td>"PM 시점을 바꿔 재공을 줄였고, 센서 이상 감지로 상태 기준 PM을 검토했다"</td></tr>
+      <tr><td><b>🔧 설비 효율·생산성</b></td><td>OEE 손실 트리(R3-2), 병목·가동률(S1), 사이클 타임 분해(S2)</td><td>"손실을 가용·성능·품질로 나눠 개선 과제 순서를 정했다"</td></tr>
+      <tr><td><b>🔧 투자·라인 설계</b></td><td>Capacity, 민감도(S1), CAPEX·ROI(R3-1)</td><td>"투입 증가 시점과 증설 대수, 투자비와 회수 기간을 근거와 함께 제시했다"</td></tr>
+      <tr><td><b>🏭 데이터 수집·저장</b></td><td>설비 이력 API, 대량 가져오기, 센서 수집(R3-4), 데이터 파이프라인(9단계)</td><td>"설비 데이터를 표준 상태(E10)로 수집해 DB에 쌓고, 세 출처의 숫자를 대조해 검증했다"</td></tr>
+      <tr><td><b>🏭 모니터링·알람</b></td><td>SPC 알람과 조치(R3-4), 대시보드(R3-5), 실시간 시뮬레이터(R3-6)</td><td>"규칙 위반을 서버에서 판정해 알람을 띄우고, 정비 담당자가 조치하는 흐름을 만들었다"</td></tr>
+      <tr><td><b>📈 FAB 운영 이해</b></td><td>재진입 시뮬레이션, 디스패칭·Q-time(S4), 배치(S5)</td><td>"재진입 FAB의 병목과 Q-time 문제를 이해하고 운영 규칙을 비교했다"</td></tr>
+      <tr><td><b>⚙️ 개발 품질</b></td><td>통합 테스트, CI, 권한·동시성 처리, 마이그레이션</td><td>"모든 변경을 PR과 CI로 검증했다"</td></tr>
     </tbody>
   </table>
-  <div class="legend" style="margin-top:8px">
-    <span><i class="dot" style="width:10px;height:10px;vertical-align:-1px"></i> 직접 관련</span>
-    <span><i class="dot all" style="width:10px;height:10px;vertical-align:-1px"></i> 전체 공통 단계</span>
-    <span><i class="dot opt" style="width:10px;height:10px;vertical-align:-1px"></i> 선택 단계</span>
-  </div>
 </section>
 
-<!-- 7. 원칙 -->
+<!-- 8 -->
 <section id="principles">
-  <h2><span class="num">7</span>분석 결과를 믿을 수 있게 하는 6가지 원칙</h2>
-  <p class="lead">"그럴듯한 그래프"가 아니라 "검증된 결론"을 보여주기 위한 규칙입니다.</p>
+  <h2><span class="num">8</span>분석 결과를 믿을 수 있게 하는 원칙</h2>
   <div class="principles">
     <div class="pr"><div class="ic">📝</div><div><b>가정에는 근거를</b><span>가정값마다 출처와 이유를 적는다.</span></div></div>
-    <div class="pr"><div class="ic">🔍</div><div><b>시뮬레이션 검증</b><span>손계산 가동률, Little's Law, Operating Curve 모양과 비교한다.</span></div></div>
-    <div class="pr"><div class="ic">🔁</div><div><b>여러 번 반복</b><span>평균과 신뢰구간으로 보고하고 warm-up 구간은 뺀다.</span></div></div>
+    <div class="pr"><div class="ic">🔍</div><div><b>시뮬레이션 검증</b><span>손계산 가동률, Little's Law, Operating Curve와 비교한다.</span></div></div>
+    <div class="pr"><div class="ic">🔁</div><div><b>여러 번 반복</b><span>평균과 95% 신뢰구간, warm-up 구간 제외</span></div></div>
     <div class="pr"><div class="ic">🎚️</div><div><b>민감도 분석</b><span>주요 가정을 바꿔도 결론이 유지되는지 확인한다.</span></div></div>
-    <div class="pr"><div class="ic">🎯</div><div><b>결정으로 끝맺기</b><span>"몇 대, 얼마, 언제"처럼 행동 가능한 결론을 낸다.</span></div></div>
-    <div class="pr"><div class="ic">🏷️</div><div><b>합성 데이터 명시</b><span>운영 데이터가 시뮬레이션으로 만든 것임을 밝힌다.</span></div></div>
+    <div class="pr"><div class="ic">🎯</div><div><b>결정으로 끝맺기</b><span>"몇 대, 얼마, 언제"처럼 행동할 수 있는 결론</span></div></div>
+    <div class="pr"><div class="ic">🏷️</div><div><b>합성 데이터 명시</b><span>DB에도 <code>Source=Simulation</code>으로 표시한다.</span></div></div>
   </div>
 </section>
 
-<!-- 8. 작업 방식 -->
+<!-- 9 -->
 <section id="work">
-  <h2><span class="num">8</span>작업 방식: 기능 하나를 만드는 순서</h2>
-  <p class="lead">AI와 함께 개발하되, 결과는 직접 확인하고 설명할 수 있어야 합니다.</p>
+  <h2><span class="num">9</span>작업 방식</h2>
   <div class="card">
     <div class="loop">
-      <span>① git status 깨끗한지</span><i>→</i>
-      <span>② 테스트 전부 통과</span><i>→</i>
-      <span>③ 기능 명세 작성</span><i>→</i>
-      <span>④ 구현</span><i>→</i>
-      <span>⑤ 7가지 직접 확인</span><i>→</i>
-      <span>⑥ 기능 하나 = 커밋 하나</span>
+      <span>총괄이 계획·규약을 이슈로 공개</span><i>→</i><span>담당 2개씩 배정 (파일 소유 분리)</span><i>→</i>
+      <span>기능 하나 = 브랜치 하나 = PR 하나</span><i>→</i><span>PR 직전에만 테스트</span><i>→</i><span>CI 통과 확인</span><i>→</i><span>사용자가 병합</span>
     </div>
     <div class="work">
-      <div>
-        <h4 style="margin:0 0 8px">③ 시작 전에 적는 명세</h4>
-<pre class="tpl">목표:
-데이터:
-권한:
-규칙/예외:
-완료 기준:
-이번에 안 할 것:</pre>
-        <p style="font-size:13px;color:var(--muted);margin:8px 0 0">테스트 실행: <code>docker compose run --rm --build test</code></p>
+      <div><h4>규칙</h4>
+        <ul class="tight">
+          <li>PR의 base는 항상 master. 의존하는 PR에는 "#N 먼저 병합"을 적는다.</li>
+          <li>담당끼리 같은 파일을 고치지 않는다. 계획서와 이 페이지는 총괄만 고친다.</li>
+          <li>담당이 함께 쓰는 이름(E10 상태, 설비 그룹, CSV 형식, API)은 이슈에 먼저 정한다.</li>
+          <li>PC 메모리 때문에 담당 에이전트는 한 번에 2개까지만 돌린다.</li>
+        </ul>
       </div>
-      <div>
-        <h4 style="margin:0 0 8px">⑤ AI가 만든 결과를 직접 확인하는 것</h4>
-        <ol class="check">
-          <li>요구사항과 맞는가</li>
-          <li>테스트가 실제로 검사하는가 (코드를 망가뜨리면 실패하나)</li>
-          <li>API를 직접 실행해 보았는가</li>
-          <li>권한과 응답에 민감한 값이 없는가</li>
-          <li>마이그레이션에 의도치 않은 삭제가 없는가</li>
+      <div><h4>AI로 만든 결과를 직접 확인하는 것</h4>
+        <ul class="tight">
+          <li>요구사항과 맞는가, 테스트가 실제로 그것을 검사하는가</li>
+          <li>API를 직접 실행해 보았는가, 권한과 응답에 민감한 값이 없는가</li>
+          <li>마이그레이션에 의도하지 않은 삭제가 없는가</li>
           <li>모든 줄을 설명할 수 있는가</li>
-          <li>기능 하나마다 커밋했는가</li>
-        </ol>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 9. 미결정 -->
+<!-- 10 -->
 <section id="open">
-  <h2><span class="num">9</span>아직 정하지 않은 것</h2>
-  <p class="lead">진행하면서 결정해야 할 항목입니다.</p>
+  <h2><span class="num">10</span>결정 사항</h2>
+  <p class="lead">주황은 사용자가 정할 것, 초록은 잠정으로 정한 것입니다.</p>
   <div class="open">
-    <div class="oq">가상 FAB 숫자 초안 확정<small>하루 22로트, 세정 배치 90분·3~4로트, 식각 75분, Q-time 4h → FAB_MODEL.md 8장</small></div>
-    <div class="oq">SMT2020 · MIMAC 원본 처리<small>원본은 커밋하지 않고 숫자만 인용 중 · MIMAC 이용을 담당자에게 이메일로 알릴지</small></div>
-    <div class="oq">OHT 반송 <span class="badge b-next">잠정: 모델링 안 함</span><small>포트폴리오의 한계로 명시</small></div>
-    <div class="oq">로트·공정 경로 기록(11단계) <span class="badge b-next">잠정: API에는 만들지 않음</span><small>시뮬레이션 lot_log와 SQL 분석에서만 다룸</small></div>
+    <div class="oq">가상 FAB 숫자 초안 확정<small>하루 22로트, 세정 배치 90분·3~4로트, 식각 75분, Q-time 4h (FAB_MODEL.md 8장)</small></div>
+    <div class="oq">SMT2020·MIMAC 원본 처리<small>원본은 커밋하지 않고 숫자만 인용 중. MIMAC 이용을 담당자에게 이메일로 알릴지</small></div>
+    <div class="oq">MTBF 정의<small>고장·PM 기록 기준. E10의 MTBFp(생산 시간 기준)와 다르다</small></div>
+    <div class="oq">3차 설비 단가와 웨이퍼 가격 가정<small>R3-1에서 공개 자료를 근거로 초안을 만든 뒤 확인</small></div>
+    <div class="oq decided">포트폴리오 방향: 생산기술 + 스마트팩토리<small>FAB 운영 분석은 보조 역량으로 유지</small></div>
+    <div class="oq decided">11단계는 API로 만들지 않음<small>로트·공정 경로는 시뮬레이션 로그와 SQL에서만 다룬다</small></div>
+    <div class="oq decided">OHT·수율 상세 모델링은 하지 않음<small>포트폴리오에 한계로 적는다</small></div>
+    <div class="oq decided">설비 통신 프로토콜(SECS/GEM, OPC UA)은 구현하지 않음<small>개념과 메시지 구조만 문서로 정리하고, 실시간 시뮬레이터가 그 역할을 흉내 낸다</small></div>
   </div>
 </section>
 
-<footer>FactoryOps AI · docs/PLAN.md 내용을 시각화한 문서입니다. 계획서가 바뀌면 이 페이지도 함께 갱신하세요.</footer>
-
+<footer>FactoryOps AI · docs/PLAN.md와 이슈 #12·#22를 시각화한 문서입니다. 계획이 바뀌면 이 페이지도 함께 갱신합니다.</footer>
 </div>
 </body>
 </html>
