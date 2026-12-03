@@ -13,6 +13,13 @@
   고장 원인은 fab_params.yaml의 failure_causes 가중치로 뽑는다 (별도 난수열이라 다른 결과를 바꾸지 않는다).
 - PM: 달력 기준 주기. 진행 중인 가공을 끝낸 뒤 시작한다. PM 동안에는 고장 시계가 멈춘다.
 - 처리 시간: 명목값 × U(1 − √3·cv, 1 + √3·cv) (cv=0.0289이면 ±5%).
+- (선택) 품질 모델(SimConfig.quality): 층마다 계측 단계에서 불량을 판정한다. 불량 로트는 재작업 횟수가 남아 있으면
+  rework_share 확률로 같은 층의 식각 단계부터 다시 하고(추가 식각 → 다시 계측), 아니면 폐기한다. fab_params.yaml의 quality.
+- (선택) 짧은 정지(SimConfig.minor_stops): 가공 중 몇 분 멈췄다 다시 도는 정지(경보 확인, 반송 재시도). 가공 시간에 더해지고
+  E10 상태는 Productive로 남는다(실제 설비도 짧은 정지는 정지 기록 없이 가동 시간에 묻힌다). fab_params.yaml의 minor_stops.
+- (선택) CONWIP 투입(SimConfig.conwip_lots): 재공을 정해진 로트 수로 유지한다(로트가 끝나거나 폐기되면 바로 새 로트 투입).
+  처리 능력(최대 처리량)을 재는 실험용이다.
+  이 세 가지는 각자 별도 난수열을 쓰고, 꺼져 있으면(기본) 이전 결과를 그대로 재현한다.
 
 SimConfig의 새 손잡이는 모두 기본값에서 이전(8단계) 결과를 그대로 재현한다.
 """
@@ -42,6 +49,8 @@ STATE_LOG_FIELDS = ["tool_id", "group", "state", "start_time", "end_time", "dura
 MAINTENANCE_LOG_FIELDS = ["tool_id", "group", "kind", "cause", "pm_name", "start_time", "end_time", "duration_h"]
 LOT_LOG_FIELDS = ["lot_id", "step", "layer", "group", "tool_id", "release_time", "arrive_time", "start_time",
                   "end_time", "batch_id", "due_time"]
+QUALITY_LOG_FIELDS = ["lot_id", "step", "layer", "tool_id", "time", "result"]
+QUALITY_RESULTS = ("Pass", "Rework", "Scrap")
 
 DISPATCH_RULES = ("FIFO", "EDD", "CR")
 FAILURE = "Failure"
@@ -73,6 +82,13 @@ class SimConfig:
     tool_overrides: dict = field(default_factory=dict)  # 그룹 이름 → 설비 대수
     log_lots: bool = False                    # 로트 단계별 기록 (lot_log.csv)
     log_maintenance: bool = False             # 고장·PM 기록 (maintenance_log.csv)
+    # ---- R3-2 손잡이 (기본값 = 꺼짐, 이전 결과 그대로) ----
+    quality: bool = False                     # 계측 불량 판정 → 재작업·폐기 (fab_params.yaml의 quality)
+    quality_overrides: dict = field(default_factory=dict)   # quality 값 덮어쓰기. 예: {"defect_rate_per_layer": 0.01}
+    minor_stops: bool = False                 # 가공 중 짧은 정지 (fab_params.yaml의 minor_stops)
+    minor_stop_scale: dict = field(default_factory=dict)    # 그룹 → 짧은 정지 확률 배율. 예: {"Photo": 0.5}
+    conwip_lots: int | None = None            # CONWIP 투입: 재공을 이 로트 수로 유지. None이면 일정 간격 투입
+    log_quality: bool = False                 # 계측 판정 기록 (quality_log.csv)
 
     def __post_init__(self):
         if self.dispatch_rule not in DISPATCH_RULES:
@@ -81,6 +97,8 @@ class SimConfig:
             raise ValueError("clean_min_batch는 1 이상")
         if self.lots_per_day is not None and self.lots_per_day <= 0:
             raise ValueError("lots_per_day는 0보다 커야 한다")
+        if self.conwip_lots is not None and self.conwip_lots < 1:
+            raise ValueError("conwip_lots는 1 이상")
 
     @property
     def end_min(self) -> float:
@@ -100,6 +118,8 @@ class Lot:
     due: float = math.inf         # 납기 (분)
     last_done: dict = field(default_factory=dict)  # 그룹 이름 → 그 그룹에서 마지막으로 끝난 시각
     finish: float | None = None
+    scrapped: bool = False        # 품질 모델에서 폐기된 로트 (finish = 폐기 시각)
+    reworks: dict = field(default_factory=dict)    # 층(0부터) → 재작업 횟수
 
 
 class Fab:
@@ -123,6 +143,13 @@ class Fab:
         # 고장 원인은 별도 난수열로 뽑는다 (기본 결과를 바꾸지 않도록)
         self.cause_rng = np.random.default_rng([cfg.seed, 7919])
         self.cause_weights = _cause_weights(params)
+        # R3-2: 품질 모델과 짧은 정지 (각자 별도 난수열이라 꺼져 있으면 다른 결과를 바꾸지 않는다)
+        self.quality = _quality_params(params, cfg) if cfg.quality else None
+        self.quality_rng = np.random.default_rng([cfg.seed, 104729])
+        self.minor = _minor_stop_params(params, cfg) if cfg.minor_stops else {}
+        self.minor_rng = np.random.default_rng([cfg.seed, 1299709])
+        self.quality_log: list[tuple] = []       # (lot, 단계 0~14, tool_id, 시각, 결과)
+        self.rework_times: list[float] = []
 
         self.groups = {name: Group(self, name, spec) for name, spec in params["groups"].items()}
         for (src, dst), limit in self.qtime.items():
@@ -151,16 +178,27 @@ class Fab:
         self._wip_t = now
         self.wip += delta
 
+    def _new_lot(self) -> None:
+        lot = Lot(id=len(self.lots), release=self.env.now, due=self.env.now + self.due_offset)
+        self.lots.append(lot)
+        self._change_wip(+1)
+        self.arrive(lot)
+
     def _release(self):
         interval = 1440.0 / self.lots_per_day
         i = 0
         while True:
-            lot = Lot(id=i, release=self.env.now, due=self.env.now + self.due_offset)
-            self.lots.append(lot)
-            self._change_wip(+1)
-            self.arrive(lot)
+            if self.cfg.conwip_lots is not None and i >= self.cfg.conwip_lots:
+                return      # CONWIP: 처음 N로트만 일정 간격으로 넣고, 그 뒤로는 로트가 나갈 때마다 넣는다
+            self._new_lot()
             i += 1
             yield self.env.timeout(interval)
+
+    def _leave(self, lot: Lot) -> None:
+        lot.finish = self.env.now
+        self._change_wip(-1)
+        if self.cfg.conwip_lots is not None:
+            self._new_lot()
 
     def arrive(self, lot: Lot) -> None:
         lot.arrived = self.env.now
@@ -176,14 +214,60 @@ class Fab:
             if limit is not None:
                 self.qtime_checks.append((now, now - lot.last_done[prev], limit))
 
-    def finished(self, lot: Lot) -> None:
+    def finished(self, lot: Lot, tool_id: str = "") -> None:
         lot.last_done[self.route[lot.step]] = self.env.now
+        if self.quality is not None and self.route[lot.step] == self.quality["inspect_group"]:
+            result = self._inspect(lot)
+            if self.cfg.log_quality:
+                self.quality_log.append((lot, lot.step, tool_id, self.env.now, result))
+            if result == "Scrap":
+                lot.scrapped = True
+                self._leave(lot)
+                return
+            if result == "Rework":
+                lot.step = self._rework_step(lot.step)
+                self.arrive(lot)
+                return
         lot.step += 1
         if lot.step == len(self.route):
-            lot.finish = self.env.now
-            self._change_wip(-1)
+            self._leave(lot)
         else:
             self.arrive(lot)
+
+    def _inspect(self, lot: Lot) -> str:
+        """계측 판정. 불량이면 재작업 횟수가 남았을 때 rework_share 확률로 재작업, 아니면 폐기."""
+        q = self.quality
+        layer = lot.step // self.steps_per_layer
+        rates = q["defect_rate_per_layer"]
+        p = rates[layer] if isinstance(rates, (list, tuple)) else rates
+        if self.quality_rng.random() >= p:
+            return "Pass"
+        u = self.quality_rng.random()
+        if lot.reworks.get(layer, 0) < q["max_rework"] and u < q["rework_share"]:
+            lot.reworks[layer] = lot.reworks.get(layer, 0) + 1
+            self.rework_times.append(self.env.now)
+            return "Rework"
+        return "Scrap"
+
+    def _rework_step(self, step: int) -> int:
+        """재작업으로 돌아갈 단계: 같은 층의 rework_group 단계 (계측 앞)."""
+        layer_start = step - step % self.steps_per_layer
+        for i in range(layer_start, step):
+            if self.route[i] == self.quality["rework_group"]:
+                return i
+        raise ValueError(f"{self.quality['rework_group']} 단계가 같은 층의 계측 앞에 없다")
+
+    def reworks_in_window(self) -> int:
+        return sum(1 for t in self.rework_times if self.cfg.warmup_min <= t <= self.cfg.end_min)
+
+    def minor_stop(self, group: str) -> float:
+        """이번 가공에 더해질 짧은 정지 시간(분). 꺼져 있으면 0."""
+        spec = self.minor.get(group)
+        if not spec or spec["prob_per_lot"] <= 0:
+            return 0.0
+        if self.minor_rng.random() >= spec["prob_per_lot"]:
+            return 0.0
+        return float(self.minor_rng.exponential(spec["mean_min"]))
 
     def priority(self, lot: Lot) -> float:
         """작을수록 먼저. EDD: 납기. CR: (납기 − 현재) ÷ 남은 순수 가공 시간."""
@@ -302,6 +386,7 @@ class Tool:
         self.since = 0.0
         self._last_log = None
         self.time_in = {s: 0.0 for s in E10_STATES}   # warm-up 이후 상태별 시간
+        self.minor_stop_min = 0.0                      # warm-up 이후 시작한 가공의 짧은 정지 합 (검증용)
         self.set_state(STANDBY)
         self.env.process(self.run())
 
@@ -380,6 +465,11 @@ class Tool:
         self.group.in_process += len(job)
         self.set_state(PRODUCTIVE)
         remaining = self.fab.process_time(self.group.spec["process_min"])
+        if self.fab.minor:
+            stop = self.fab.minor_stop(self.group.name)
+            remaining += stop
+            if stop > 0 and env.now >= self.fab.cfg.warmup_min:
+                self.minor_stop_min += stop
         while remaining > 1e-9:
             to_fail = self.next_fail - env.now
             if to_fail >= remaining:
@@ -396,7 +486,7 @@ class Tool:
                 self.fab.lot_log.append((lot, lot.step, self.group.name, self.id, lot.arrived, start, env.now,
                                          batch_id))
         for lot in job:
-            self.fab.finished(lot)
+            self.fab.finished(lot, self.id)
 
     def _repair(self):
         self.set_state(UNSCHEDULED_DOWN)
@@ -437,6 +527,8 @@ class RunResult:
     on_time_rate: float = math.nan          # 측정 구간에 끝난 로트 중 납기 안에 끝난 비율
     mean_tardiness_h: float = math.nan      # 평균 납기 지연 (늦지 않은 로트는 0)
     cycle_time_std_h: float = math.nan      # 로트별 사이클 타임 표준편차
+    lots_scrapped: int = 0                  # 측정 구간에 폐기된 로트 (품질 모델)
+    reworks: int = 0                        # 측정 구간의 재작업 판정 수 (품질 모델)
 
     @property
     def qtime_violation_rate(self) -> float:
@@ -447,7 +539,8 @@ def summarize(fab: Fab) -> RunResult:
     cfg = fab.cfg
     w0, w1 = cfg.warmup_min, cfg.end_min
     window = w1 - w0
-    done = [l for l in fab.lots if l.finish is not None and w0 <= l.finish <= w1]
+    left = [l for l in fab.lots if l.finish is not None and w0 <= l.finish <= w1]
+    done = [l for l in left if not l.scrapped]     # 처리량·사이클 타임은 정상 완료 로트만
     th = len(done) / (window / 1440.0)
     ct = float(np.mean([l.finish - l.release for l in done])) / 60.0 if done else math.nan
     ct_std = float(np.std([l.finish - l.release for l in done], ddof=1)) / 60.0 if len(done) > 1 else math.nan
@@ -478,6 +571,7 @@ def summarize(fab: Fab) -> RunResult:
         mean_wait_h_by_group=mean_wait, mean_batch_size=float(np.mean(bs)) if bs else math.nan,
         qtime_checks=len(qc), qtime_violations=sum(1 for w, lim in qc if w > lim), lots_completed=len(done),
         on_time_rate=on_time, mean_tardiness_h=tardy, cycle_time_std_h=ct_std,
+        lots_scrapped=len(left) - len(done), reworks=fab.reworks_in_window(),
     )
 
 
@@ -499,6 +593,46 @@ def _cause_weights(params: dict) -> dict[str, tuple[list[str], np.ndarray]]:
         out[key] = (causes, np.cumsum(w / w.sum()))
     if "default" not in out:
         raise ValueError("failure_causes에 default가 필요하다")
+    return out
+
+
+QUALITY_DEFAULTS = {"inspect_group": "Metrology", "rework_group": "Etch", "defect_rate_per_layer": 0.0,
+                    "rework_share": 0.0, "max_rework": 1}
+
+
+def _quality_params(params: dict, cfg: SimConfig) -> dict:
+    """fab_params.yaml의 quality + SimConfig.quality_overrides. 확률은 0~1."""
+    q = dict(QUALITY_DEFAULTS)
+    q.update(params.get("quality") or {})
+    q.update(cfg.quality_overrides)
+    rates = q["defect_rate_per_layer"]
+    for r in (rates if isinstance(rates, (list, tuple)) else [rates]):
+        if not 0.0 <= r <= 1.0:
+            raise ValueError(f"defect_rate_per_layer는 0~1: {r}")
+    if isinstance(rates, (list, tuple)) and len(rates) != params["route"]["layers"]:
+        raise ValueError("defect_rate_per_layer 목록 길이는 층 수와 같아야 한다")
+    if not 0.0 <= q["rework_share"] <= 1.0:
+        raise ValueError(f"rework_share는 0~1: {q['rework_share']}")
+    if q["max_rework"] < 0:
+        raise ValueError("max_rework는 0 이상")
+    steps = params["route"]["steps_per_layer"]
+    if q["inspect_group"] not in steps or q["rework_group"] not in steps:
+        raise ValueError("inspect_group, rework_group은 공정 경로의 그룹이어야 한다")
+    return q
+
+
+def _minor_stop_params(params: dict, cfg: SimConfig) -> dict[str, dict]:
+    """그룹별 짧은 정지 {prob_per_lot, mean_min}. 그룹 항목이 없으면 default. minor_stop_scale로 확률을 곱한다."""
+    table = params.get("minor_stops") or {}
+    default = table.get("default", {"prob_per_lot": 0.0, "mean_min": 0.0})
+    out = {}
+    for g in params["groups"]:
+        spec = dict(default)
+        spec.update(table.get(g, {}))
+        spec["prob_per_lot"] = min(1.0, spec["prob_per_lot"] * cfg.minor_stop_scale.get(g, 1.0))
+        if spec["prob_per_lot"] < 0 or spec["mean_min"] < 0:
+            raise ValueError(f"minor_stops 값은 0 이상: {g}")
+        out[g] = spec
     return out
 
 
@@ -599,4 +733,29 @@ def write_logs(fab: Fab, out_dir: str | Path, from_h: float = 0.0, until_h: floa
         n["maintenance_log"] = write_maintenance_log(fab, out / f"maintenance_log{suffix}.csv", from_h, until_h)
     if fab.cfg.log_lots:
         n["lot_log"] = write_lot_log(fab, out / f"lot_log{suffix}.csv", from_h, until_h)
+    if fab.cfg.log_quality:
+        n["quality_log"] = write_quality_log(fab, out / f"quality_log{suffix}.csv", from_h, until_h)
     return n
+
+
+def write_quality_log(fab: Fab, path: str | Path, from_h: float = 0.0, until_h: float | None = None) -> int:
+    """계측 판정마다 한 줄 (SimConfig(quality=True, log_quality=True) 필요). result는 Pass, Rework, Scrap.
+
+    판정 시각이 [from_h, until_h) 안인 줄만 쓴다. step은 계측 단계 번호(1~15), layer는 1~3.
+    재작업한 로트는 lot_log.csv에 같은 (lot_id, step) 줄이 두 번 나온다 (식각·계측을 다시 하므로).
+    """
+    if not fab.cfg.log_quality:
+        raise ValueError("SimConfig(log_quality=True)로 실행해야 한다")
+    lo = from_h * 60.0
+    hi = math.inf if until_h is None else until_h * 60.0
+    spl = fab.steps_per_layer
+    rows = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(QUALITY_LOG_FIELDS)
+        for lot, step, tool_id, t, result in sorted(fab.quality_log, key=lambda r: (r[3], r[0].id)):
+            if not lo <= t < hi:
+                continue
+            w.writerow([lot_id(lot), step + 1, step // spl + 1, tool_id, _iso(fab, t), result])
+            rows += 1
+    return rows
