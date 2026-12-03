@@ -73,6 +73,43 @@ public sealed class MaintenanceApiTests(EquipmentApiTests.ApiFactory factory) : 
     }
 
     [Fact]
+    public async Task ConcurrentOverlappingRecordsSaveExactlyOne()
+    {
+        var equipmentId = await CreateEquipment("Photo");
+        await SignIn(factory.Admin);
+        // 모두 서로 겹치는 구간을 동시에 보냅니다. 설비 잠금이 없으면 여러 요청이 겹침 검사를 함께 통과해 저장될 수 있습니다.
+        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(i =>
+            client.PostAsJsonAsync($"/api/equipment/{equipmentId}/failures",
+                new { cause = "Mechanical", startedAt = $"2026-12-01T00:{i:00}:00Z", endedAt = "2026-12-01T02:00:00Z" })));
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        Assert.Equal(7, responses.Count(response => response.StatusCode == HttpStatusCode.Conflict));
+        Assert.Single((await client.GetFromJsonAsync<RecordResponse[]>($"/api/equipment/{equipmentId}/failures"))!);
+    }
+
+    [Fact]
+    public async Task ConcurrentOverlappingImportAndRecordSaveOnlyOne()
+    {
+        var equipmentId = await CreateEquipment("Etch");
+        await SignIn(factory.Admin);
+        var code = (await client.GetFromJsonAsync<CodeResponse>($"/api/equipment/{equipmentId}"))!.Code;
+        // 앞쪽 2,000건은 겹치지 않고 마지막 기록만 한 건 API의 구간과 겹칩니다.
+        var start = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var records = Enumerable.Range(0, 2000)
+            .Select(i => new { equipmentCode = code, kind = "PreventiveMaintenance", startedAt = start.AddHours(i * 2), endedAt = start.AddHours(i * 2 + 1) })
+            .Append(new { equipmentCode = code, kind = "PreventiveMaintenance", startedAt = start.AddHours(-10), endedAt = start.AddHours(-8) })
+            .ToArray();
+        var responses = await Task.WhenAll(
+            client.PostAsJsonAsync("/api/imports/maintenance-records", new { records }),
+            client.PostAsJsonAsync($"/api/equipment/{equipmentId}/preventive-maintenance", new { startedAt = start.AddHours(-9), endedAt = start.AddHours(-7) }));
+
+        var importSaved = responses[0].StatusCode == HttpStatusCode.OK;
+        var recordSaved = responses[1].StatusCode == HttpStatusCode.Created;
+        Assert.True(importSaved ^ recordSaved, $"import {responses[0].StatusCode}, record {responses[1].StatusCode}");
+        var saved = (await client.GetFromJsonAsync<RecordResponse[]>($"/api/equipment/{equipmentId}/preventive-maintenance"))!;
+        Assert.Equal(importSaved ? 2001 : 1, saved.Length);
+    }
+
+    [Fact]
     public async Task OperatorAndProductionManagerCanReadButCannotRecord()
     {
         var equipmentId = await CreateEquipment("Clean");
@@ -212,5 +249,6 @@ public sealed class MaintenanceApiTests(EquipmentApiTests.ApiFactory factory) : 
         double PeriodHours, double OperatingHours, double FailureDowntimeHours, double PmHours,
         int FailureCount, double RepairHours, double? MtbfHours, double? MttrHours, CauseSummary[] FailuresByCause);
     private sealed record IdResponse(int Id);
+    private sealed record CodeResponse(string Code);
     private sealed record TokenResponse(string AccessToken);
 }

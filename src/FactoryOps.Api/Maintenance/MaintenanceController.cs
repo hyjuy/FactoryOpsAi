@@ -64,6 +64,17 @@ public sealed class MaintenanceController(FactoryOpsDbContext database) : Contro
             return NotFound();
 
         // 같은 설비의 고장·PM 시간이 겹치면 정지 시간이 두 번 계산되므로 거절합니다.
+        // 검사와 저장 사이에 같은 설비의 다른 기록이 끼어들지 않도록 설비 잠금을 잡은 트랜잭션 안에서 처리합니다.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await MaintenanceLock.AcquireAsync(database, [equipmentId], cancellationToken);
+        }
+        catch (Exception error) when (MaintenanceLock.IsTimeout(error))
+        {
+            return Problem(statusCode: 503, title: "Another failure or PM record of this equipment is being saved. Try again.");
+        }
+
         var overlaps = await database.MaintenanceRecords.AnyAsync(
             item => item.EquipmentId == equipmentId && item.StartedAt < endedAt && startedAt < item.EndedAt, cancellationToken);
         if (overlaps)
@@ -81,6 +92,7 @@ public sealed class MaintenanceController(FactoryOpsDbContext database) : Contro
         };
         database.MaintenanceRecords.Add(record);
         await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return Created($"/api/equipment/{equipmentId}/{route}", MaintenanceResponse.From(record));
     }
