@@ -168,6 +168,8 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
         private readonly string suffix = Guid.NewGuid().ToString("N");
         public string Admin => $"admin-{suffix}";
         public string Operator => $"operator-{suffix}";
+        public string Manager => $"manager-{suffix}";
+        public string Technician => $"technician-{suffix}";
         public string Password { get; } = $"Test!a1{Guid.NewGuid():N}";
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -183,7 +185,13 @@ public sealed class EquipmentApiTests : IClassFixture<EquipmentApiTests.ApiFacto
                 ["BootstrapUsers:0:Role"] = "SystemAdministrator",
                 ["BootstrapUsers:1:UserName"] = Operator,
                 ["BootstrapUsers:1:Password"] = Password,
-                ["BootstrapUsers:1:Role"] = "Operator"
+                ["BootstrapUsers:1:Role"] = "Operator",
+                ["BootstrapUsers:2:UserName"] = Manager,
+                ["BootstrapUsers:2:Password"] = Password,
+                ["BootstrapUsers:2:Role"] = "ProductionManager",
+                ["BootstrapUsers:3:UserName"] = Technician,
+                ["BootstrapUsers:3:Password"] = Password,
+                ["BootstrapUsers:3:Role"] = "MaintenanceTechnician"
             }));
         }
     }
