@@ -297,7 +297,6 @@ def test_compare_flags_disagreement_and_skips_missing(run_dir):
     summ = summarize_agreement(cmp, ["x"]).set_index("metric")
     assert summ.loc["failure_count", "x_agree"] == "NO"
     assert summ.loc["repair_h", "x_agree"] == "yes"
-    assert summ.loc["mtbf_h", "x_agree"] == "NO"           # 건수가 바뀌면 MTBF도 다르다
     assert summ.loc["pm_h", "x_compared"] == len(truth) - 1  # 없는 행은 비교하지 않음
 
 

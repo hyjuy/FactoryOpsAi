@@ -10,7 +10,7 @@
 |---|---|
 | 시뮬레이션 (정답) | 시뮬레이션 CSV를 pandas로 직접 계산 (`pipeline/metrics.py`) |
 | SQL | SQL Server에서 `analysis/sql/*.sql` 실행 (`pipeline/analyze_db.py`) |
-| API | FactoryOps의 MTBF·MTTR API(`reliability`), E10 상태 요약 API(`state-summary`) |
+| API | FactoryOps의 MTBF·MTTR API(`reliability`), E10 상태 요약 API(`state-summary`, #21) |
 
 ## 2. 구조
 
@@ -113,9 +113,9 @@ python analysis/pipeline/analyze_db.py runs/base-seed1 --run-id base-seed1
 |---|---|
 | 상태 구간 (CSV) | 62,366행 → 상태 기록 62,362건 (길이 0 구간 2건 제외, 같은 상태 2건 합침) |
 | 고장·PM 기록 | 923건 (고장 402, PM 521) |
-| 요청 | 상태 13묶음(5,000건씩), 고장·PM 1묶음, 약 54초 |
-| 다시 실행 | 이미 있음 62,362 / 923건, 적재 0건 |
-| 다른 runId로 같은 기간 적재 | 다른 출처 기록이 있어 멈춤 |
+| 요청 | 상태 13묶음(5,000건씩), 고장·PM 1묶음, 16~89초 (PC 부하에 따라) |
+| 다시 실행 | 이미 있음 62,362 / 923건, 적재 0건 (3초) |
+| 다른 runId로 같은 기간 적재 | 다른 출처 기록 63,285건이 있어 멈춤 (종료 코드 1) |
 
 ### 세 출처 비교 (`output/pipeline/agreement_summary.csv`)
 
@@ -123,7 +123,7 @@ python analysis/pipeline/analyze_db.py runs/base-seed1 --run-id base-seed1
 
 | 표 | 지표 | SQL 대 정답 | API 대 정답 |
 |---|---|---|---|
-| E10 상태 | 상태별 시간 6개, 전체 시간, 가용률, 가동률 | 22행 모두 일치 (최대 차이 1.8e-12h) | STATE_SUMMARY_RESULT |
+| E10 상태 | 상태별 시간 6개, 전체 시간, 가용률, 가동률 | 22행 모두 일치 (최대 차이 1.8e-12h) | 22행 모두 일치 (최대 1.5e-11h). 설비 행은 `GET /api/equipment/state-summary?type=&from=&to=&runId=` 값 그대로, 그룹 행은 API의 설비별 시간을 더해 같은 공식으로 계산 |
 | MTBF·MTTR | 기간 시간, 고장·PM 시간, 가동 시간, 고장 건수, 수리 시간, MTBF, MTTR | 22행 모두 일치 (최대 3.6e-12h) | 22행 모두 일치 (설비별 `GET /api/equipment/{id}/reliability`, 그룹별 `GET /api/equipment/reliability`) |
 | 정지 파레토 | 원인별 건수, 시간 | 44행 모두 일치 | 고장 원인 31행 모두 일치 (그룹별 `failuresByCause`, PM은 API에 없음) |
 
@@ -131,15 +131,16 @@ python analysis/pipeline/analyze_db.py runs/base-seed1 --run-id base-seed1
 
 ### 그룹별 지표 (SQL)
 
-| 그룹 | 가용률 | 가동률 | 고장 건수 | MTBF (h) | MTTR (h) | 설정값 MTBF / MTTR |
-|---|---|---|---|---|---|---|
-| Clean | 0.894 | 0.732 | 57 | 135.6 | 2.68 | 168 / 3.70 |
-| Deposition | 0.857 | 0.802 | 88 | 168.4 | 7.25 | 168 / 7.56 |
-| Photo | 0.867 | 0.858 | 93 | 161.3 | 11.44 | 168 / 11.76 |
-| Etch | 0.886 | 0.775 | 117 | 163.7 | 4.09 | 168 / 3.86 |
-| Metrology | 0.965 | 0.475 | 47 | 177.4 | 0.62 | 168 / 0.59 |
+| 그룹 | 가용률 | 가동률 (E10) | 가용 시간 대비 가동률 | 고장 건수 | MTBF (h) | MTTR (h) | 설정값 MTBF / MTTR |
+|---|---|---|---|---|---|---|---|
+| Clean | 0.894 | 0.655 | 0.732 | 57 | 135.6 | 2.68 | 168 / 3.70 |
+| Deposition | 0.857 | 0.687 | 0.802 | 88 | 168.4 | 7.25 | 168 / 7.56 |
+| Photo | 0.867 | 0.744 | 0.858 | 93 | 161.3 | 11.44 | 168 / 11.76 |
+| Etch | 0.886 | 0.687 | 0.775 | 117 | 163.7 | 4.09 | 168 / 3.86 |
+| Metrology | 0.965 | 0.458 | 0.475 | 47 | 177.4 | 0.62 | 168 / 0.59 |
 
-- 가용률·가동률은 `analysis/README.md` 4장의 시뮬레이션 값(Photo 가용률 0.868, 가동률 0.859)과 같은 수준이다. 이번 값은 시드 1 한 번이다.
+- **가동률이 두 가지다.** SEMI E10 가동률(state-summary API와 같음)은 생산 시간 ÷ 운영 시간(전체 − NonScheduled)이고, `analysis/README.md`의 시뮬레이션 "가동률"은 생산 시간 ÷ (생산 + 대기)다. Capacity 계산의 부하 비교에는 뒤의 것을, 설비가 실제로 생산에 쓰인 비율에는 앞의 것을 쓴다. 가용률은 둘 다 (생산 + 대기 + 엔지니어링) ÷ 운영 시간이다.
+- 가용률과 가용 시간 대비 가동률은 `analysis/README.md` 4장의 시뮬레이션 값(Photo 가용률 0.868, 가동률 0.859)과 같은 수준이다. 이번 값은 시드 1 한 번이다.
 - MTBF·MTTR은 설정값의 표본 추정이다. 고장이 그룹당 50~120건이라 ±15~25%는 우연 변동이다 (Clean MTBF 135.6h는 57건으로 추정한 값).
 - 시뮬레이션의 고장 시계는 PM 동안 멈추므로, API 정의(기간 − 고장 − PM 시간 ÷ 건수)가 설정값 MTBF와 같은 기준이다.
 
@@ -171,6 +172,7 @@ python analysis/pipeline/analyze_db.py runs/base-seed1 --run-id base-seed1
 
 - **합성 데이터:** 고장 간격·수리 시간 분포, 원인 비율은 모두 가정이다. 실제 설비 로그의 잡음(누락, 지연 기록, 시각 오류)은 없다.
 - **한 DB에 한 기간 한 run:** 상태 기록은 설비·시각이 같으면 하나뿐이고 고장·PM은 겹칠 수 없으므로, 같은 기간의 여러 run(시드, 시나리오)은 한 DB에 함께 넣지 못한다. 여러 run을 비교하려면 DB를 나누거나 run마다 기간을 옮겨야 한다.
+- **state-summary API는 `runId`를 줘야 한다:** `runId`를 빼면 RunId가 없는 기록(수작업)만 센다. `analyze_db.py`는 항상 `runId`를 준다.
 - **API MTBF는 runId를 거르지 않는다:** 그룹 MTBF API는 그 그룹에 등록된 모든 설비와 기록을 쓴다. DB에 시뮬레이션 설비·기록만 있을 때만 SQL(runId로 거름)과 같다.
 - **로트 기록(lot_log.csv):** 11단계 결정대로 FactoryOps에는 넣지 않는다. 사이클 타임 분해(시나리오 2)는 CSV로 한다.
 - 상태 기록 조회 API에 페이지 나누기가 없어, 멱등성 검사가 설비당 상태 기록(약 3,700건)을 한 번에 받는다. 기간이 훨씬 길어지면 나눠 조회해야 한다.
