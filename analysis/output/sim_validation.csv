@@ -1,0 +1,22 @@
+metric,hand_or_approx,sim_mean,sim_ci95,note
+throughput_per_day,22.0000,22.0161,0.0300,투입 = 산출
+utilization_Clean,0.7330,0.7334,0.0021,관측 평균 배치 3.15로트로 계산
+utilization_Deposition,0.8030,0.8032,0.0036,
+utilization_Photo,0.8571,0.8587,0.0063,
+utilization_Etch,0.7748,0.7746,0.0014,
+utilization_Metrology,0.4750,0.4752,0.0004,
+availability_Clean,0.8921,0.8920,0.0032,
+availability_Deposition,0.8562,0.8562,0.0038,
+availability_Photo,0.8690,0.8678,0.0064,
+availability_Etch,0.8873,0.8879,0.0017,
+availability_Metrology,0.9649,0.9649,0.0005,
+wip_lots (Little: TH×CT),,20.3904,0.6511,
+th_x_ct_lots,,20.4112,0.6484,WIP와 같아야 함
+cycle_time_h,39.2196,22.2507,0.7093,근사식(Kingman) 대비
+x_factor,2.5303,1.4355,0.0458,
+wait_h_Clean,1.0785,0.5720,0.0271,방문 1회 평균 대기
+wait_h_Deposition,1.9992,0.4943,0.0488,방문 1회 평균 대기
+wait_h_Photo,3.0175,0.7125,0.1762,방문 1회 평균 대기
+wait_h_Etch,0.9530,0.2351,0.0289,방문 1회 평균 대기
+wait_h_Metrology,0.1746,0.0468,0.0060,방문 1회 평균 대기
+qtime_violation_rate,,0.0177,0.0058,Clean→Deposition 4h 초과 비율
