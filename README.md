@@ -2,7 +2,7 @@
 
 가상의 반도체 FAB 구간을 위한 생산·정비 관리 및 분석 프로젝트입니다. 목표와 로드맵은 [계획서](docs/PLAN.md)에 있습니다.
 
-현재 API는 설비 정보 등록·수정·조회, 설비 상태(SEMI E10) 기록, 고장·PM 기록과 MTBF·MTTR 계산, 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
+현재 API는 설비 정보 등록·수정·조회, 설비 상태(SEMI E10) 기록, 고장·PM 기록과 MTBF·MTTR 계산, 시뮬레이션 결과 대량 가져오기, 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
 
 ## Windows에서 실행
 
@@ -67,6 +67,8 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `POST /api/equipment/{id}/preventive-maintenance` | PM 기록 (시작·종료 시각) | 시스템 관리자, 정비 담당자 |
 | `GET /api/equipment/{id}/reliability` | 설비 한 대의 기간별 MTBF·MTTR (`from`, `to` 필수) | 네 가지 업무 역할 |
 | `GET /api/equipment/reliability` | 설비 그룹의 기간별 MTBF·MTTR (`type`, `from`, `to` 필수) | 네 가지 업무 역할 |
+| `POST /api/imports/equipment-states` | 설비 상태 기록 대량 가져오기 (최대 5,000건) | 시스템 관리자 |
+| `POST /api/imports/maintenance-records` | 고장·PM 기록 대량 가져오기 (최대 5,000건) | 시스템 관리자 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
@@ -157,6 +159,51 @@ Invoke-RestMethod "$api/api/equipment/reliability?type=Photo&from=2026-12-01T00:
 
 고장·PM 기록 권한은 정비 담당자와 시스템 관리자에게 주고, 현장 작업자와 생산관리자는 조회와 MTBF·MTTR 계산만 합니다.
 
+### 데이터 출처 (`source`, `runId`)
+
+상태 기록과 고장·PM 기록에는 출처가 있습니다. 조회 응답에도 두 값이 들어 있습니다.
+
+| 필드 | 의미 |
+|---|---|
+| `source` | `Manual`(사람이 API로 한 건씩 기록, 기본값) 또는 `Simulation`(시뮬레이션 결과를 가져온 합성 데이터) |
+| `runId` | 대량 가져오기 때 지정한 묶음 이름 (예: 시뮬레이션 실행 이름). 없으면 `null` |
+
+한 건씩 기록하는 API는 항상 `Manual`, `runId` 없음으로 저장합니다. 이 열을 추가하기 전에 있던 기록도 모두 `Manual`입니다. 분석할 때 실제 기록과 합성 데이터를 섞지 않도록 `source`와 `runId`로 구분합니다.
+
+### 대량 가져오기
+
+시뮬레이션의 `e10_state_log.csv`, `maintenance_log.csv`처럼 많은 기록을 한 번에 넣습니다. 시스템 관리자만 쓸 수 있습니다.
+
+```powershell
+$body = @{
+    source = 'Simulation'
+    runId = 'baseline-seed1'
+    records = @(
+        @{ equipmentCode = 'Photo-01'; state = 'Productive'; startedAt = '2026-01-01T00:00:00Z' },
+        @{ equipmentCode = 'Photo-01'; state = 'Standby'; startedAt = '2026-01-01T00:42:00Z'; note = 'no lot' }
+    )
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod "$api/api/imports/equipment-states" -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body
+
+$body = @{
+    source = 'Simulation'
+    runId = 'baseline-seed1'
+    records = @(
+        @{ equipmentCode = 'Photo-01'; kind = 'Failure'; cause = 'Vacuum'; startedAt = '2026-01-02T03:00:00Z'; endedAt = '2026-01-02T05:30:00Z' },
+        @{ equipmentCode = 'Photo-01'; kind = 'PreventiveMaintenance'; cause = ''; startedAt = '2026-01-07T00:00:00Z'; endedAt = '2026-01-07T04:00:00Z'; note = 'weekly' }
+    )
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod "$api/api/imports/maintenance-records" -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+- 본문은 `source`(`Manual` 또는 `Simulation`, 생략하면 `Manual`), `runId`(선택, 64자 이하), `records`(1~5,000건)입니다. 더 많은 기록은 5,000건씩 나눠 보냅니다.
+- 상태 기록 한 건은 `equipmentCode`, `state`, `startedAt`, `note`(선택)이고, 고장·PM 기록 한 건은 `equipmentCode`, `kind`(`Failure` 또는 `PreventiveMaintenance`), `cause`, `startedAt`, `endedAt`, `note`(선택)입니다.
+- `equipmentCode`는 등록된 설비 코드입니다. 대소문자를 구분하지 않으므로 시뮬레이션의 `tool_id`(`Photo-01`)를 그대로 쓸 수 있습니다. 설비는 미리 등록해 둡니다.
+- 검사 규칙은 한 건씩 기록하는 API와 같습니다. E10 상태 이름, 고장 원인 분류(PM은 원인 없음, 빈 문자열은 없음으로 봄), `endedAt` > `startedAt`, 같은 설비·같은 시각 상태 중복, 같은 설비 고장·PM 구간 겹침을 검사합니다. 중복과 겹침은 DB의 기존 기록뿐 아니라 같은 요청 안의 기록끼리도 검사합니다.
+- 요청 하나는 한 트랜잭션입니다. 한 건이라도 틀리면 아무것도 저장하지 않고 `400`을 반환합니다. 응답의 `index`는 틀린 기록의 위치(0부터)이고 `detail`에 이유가 있습니다. 같은 요청의 두 기록이 겹치면 요청에서 뒤에 있는 기록을 알립니다. 이미 가져온 기록을 다시 보내도 중복·겹침으로 `400`이 됩니다.
+- 성공하면 `200`과 `{ "imported": n }`을 반환합니다.
+- 요청 크기와 관계없이 DB 조회는 설비 코드 조회 1번, 기존 기록 조회 1번이고, 저장은 EF Core가 여러 행씩 묶어서 보냅니다.
+
 사용자 역할은 `SystemAdministrator`, `ProductionManager`, `Operator`, `MaintenanceTechnician` 중 하나입니다. 이미 있는 사용자 이름(대소문자 구분 없음)은 `409`, 비밀번호 조건 미달이나 알 수 없는 역할은 `400`입니다.
 
 ```powershell
@@ -179,7 +226,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 docker compose run --rm --build test
 ```
 
-xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 대량 가져오기와 데이터 출처, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
 
 ## DB 스키마 변경 (EF Core 마이그레이션)
 

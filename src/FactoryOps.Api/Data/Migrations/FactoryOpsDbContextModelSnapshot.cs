@@ -90,6 +90,18 @@ namespace FactoryOps.Api.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("RunId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Manual");
+
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -106,6 +118,8 @@ namespace FactoryOps.Api.Data.Migrations
 
                     b.ToTable("EquipmentStateEvents", null, t =>
                         {
+                            t.HasCheckConstraint("CK_EquipmentStateEvents_Source", "[Source] IN ('Manual', 'Simulation')");
+
                             t.HasCheckConstraint("CK_EquipmentStateEvents_State", "[State] IN ('Productive', 'Standby', 'Engineering', 'ScheduledDowntime', 'UnscheduledDowntime', 'NonScheduled')");
                         });
                 });
@@ -144,6 +158,18 @@ namespace FactoryOps.Api.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("RunId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Manual");
+
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -156,6 +182,8 @@ namespace FactoryOps.Api.Data.Migrations
                             t.HasCheckConstraint("CK_MaintenanceRecords_KindCause", "([Kind] = 'Failure' AND [Cause] IS NOT NULL AND [Cause] IN ('Mechanical', 'Electrical', 'Vacuum', 'Process', 'Transfer', 'Software', 'Other')) OR ([Kind] = 'PreventiveMaintenance' AND [Cause] IS NULL)");
 
                             t.HasCheckConstraint("CK_MaintenanceRecords_Period", "[EndedAt] > [StartedAt]");
+
+                            t.HasCheckConstraint("CK_MaintenanceRecords_Source", "[Source] IN ('Manual', 'Simulation')");
                         });
                 });
 

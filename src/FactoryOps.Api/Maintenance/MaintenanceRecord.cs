@@ -1,3 +1,5 @@
+using FactoryOps.Api.Imports;
+
 namespace FactoryOps.Api.Maintenance;
 
 // 고장 또는 PM(예방 정비) 한 건. 설비가 StartedAt부터 EndedAt까지 멈춰 있었다는 기록입니다.
@@ -16,6 +18,10 @@ public sealed class MaintenanceRecord
 
     public string? Note { get; set; }
     public required string RecordedBy { get; set; }
+
+    // 데이터 출처 (RecordSources.All 중 하나)와 가져온 묶음의 이름 (선택)
+    public string Source { get; set; } = RecordSources.Manual;
+    public string? RunId { get; set; }
 }
 
 public static class MaintenanceKinds

@@ -100,9 +100,9 @@ public sealed record PreventiveMaintenanceRequest(
 
 public sealed record MaintenanceResponse(
     long Id, int EquipmentId, string Kind, string? Cause, DateTimeOffset StartedAt, DateTimeOffset EndedAt,
-    double DurationHours, string? Note, string RecordedBy)
+    double DurationHours, string? Note, string RecordedBy, string Source, string? RunId)
 {
     public static MaintenanceResponse From(MaintenanceRecord item) => new(
         item.Id, item.EquipmentId, item.Kind, item.Cause, item.StartedAt, item.EndedAt,
-        (item.EndedAt - item.StartedAt).TotalHours, item.Note, item.RecordedBy);
+        (item.EndedAt - item.StartedAt).TotalHours, item.Note, item.RecordedBy, item.Source, item.RunId);
 }
