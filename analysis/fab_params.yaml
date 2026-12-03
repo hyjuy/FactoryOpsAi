@@ -89,3 +89,19 @@ failure_causes:
 
 planning:
   max_utilization: 0.90         # 증설 판단 기준 (가용 시간 대비 가동률 상한)
+
+# ---- R3-2 (가정, docs/FAB_MODEL.md §4.6, §4.7). SimConfig(quality=True), SimConfig(minor_stops=True)일 때만 쓴다 ----
+# 품질: 층마다 계측에서 불량을 판정한다. 불량 중 rework_share는 추가 식각으로 재작업(식각 → 계측을 다시),
+# 나머지(과식각·패턴 손상처럼 되돌릴 수 없는 불량)와 재작업 뒤 다시 불량인 로트는 폐기한다.
+quality:
+  inspect_group: Metrology
+  rework_group: Etch
+  defect_rate_per_layer: 0.02   # 층당 불량 판정 확률 (숫자 하나 또는 층별 목록)
+  rework_share: 0.75            # 불량 중 재작업 가능한 비율
+  max_rework: 1                 # 층마다 재작업은 한 번까지
+
+# 짧은 정지: 가공 중 prob_per_lot 확률로 평균 mean_min분(지수분포) 멈췄다 다시 돈다. E10 상태는 Productive로 남는다.
+minor_stops:
+  default:   {prob_per_lot: 0.05, mean_min: 5}
+  Photo:     {prob_per_lot: 0.15, mean_min: 8}    # 정렬 재시도, 레티클·웨이퍼 반송 경보
+  Metrology: {prob_per_lot: 0.10, mean_min: 3}    # 측정 재시도 (패턴 인식 실패)

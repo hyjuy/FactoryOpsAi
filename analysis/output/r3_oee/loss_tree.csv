@@ -1,0 +1,91 @@
+group,loss,hours,share
+Clean,PM,763.6841,0.0884
+Clean,고장,171.5755,0.0199
+Clean,대기,2067.8356,0.2393
+Clean,속도: 배치 덜 참,1187.85,0.1375
+Clean,속도: 짧은 정지·변동,17.3048,0.002
+Clean,품질: 재작업,0.0,0.0
+Clean,품질: 폐기,47.25,0.0055
+Clean,OEE,4384.5,0.5075
+Clean,고장: Electrical,21.1312,0.0024
+Clean,고장: Mechanical,66.9488,0.0077
+Clean,고장: Other,5.7424,0.0007
+Clean,고장: Process,47.8458,0.0055
+Clean,고장: Software,8.4238,0.001
+Clean,고장: Transfer,21.4835,0.0025
+Clean,고장: Vacuum,0.0,0.0
+Clean,PM: monthly,201.3528,0.0233
+Clean,PM: quarterly,134.2352,0.0155
+Clean,PM: weekly,428.0961,0.0495
+Deposition,PM,1824.51,0.1056
+Deposition,고장,675.7677,0.0391
+Deposition,대기,2910.3409,0.1684
+Deposition,속도: 배치 덜 참,0.0,0.0
+Deposition,속도: 짧은 정지·변동,50.5815,0.0029
+Deposition,품질: 재작업,0.0,0.0
+Deposition,품질: 폐기,126.0,0.0073
+Deposition,OEE,11692.8,0.6767
+Deposition,고장: Electrical,135.3735,0.0078
+Deposition,고장: Mechanical,112.0912,0.0065
+Deposition,고장: Other,35.2004,0.002
+Deposition,고장: Process,127.8951,0.0074
+Deposition,고장: Software,0.0,0.0
+Deposition,고장: Transfer,50.2649,0.0029
+Deposition,고장: Vacuum,214.9426,0.0124
+Deposition,PM: monthly,478.56,0.0277
+Deposition,PM: quarterly,319.04,0.0185
+Deposition,PM: weekly,1026.91,0.0594
+Etch,PM,1982.7798,0.0918
+Etch,고장,447.8591,0.0207
+Etch,대기,4118.7343,0.1907
+Etch,속도: 배치 덜 참,0.0,0.0
+Etch,속도: 짧은 정지·변동,55.3769,0.0026
+Etch,품질: 재작업,215.5,0.01
+Etch,품질: 폐기,161.75,0.0075
+Etch,OEE,14618.0,0.6768
+Etch,고장: Electrical,132.7791,0.0061
+Etch,고장: Mechanical,59.3513,0.0027
+Etch,고장: Other,25.5328,0.0012
+Etch,고장: Process,87.678,0.0041
+Etch,고장: Software,0.0,0.0
+Etch,고장: Transfer,36.5894,0.0017
+Etch,고장: Vacuum,105.9285,0.0049
+Etch,PM: monthly,528.8868,0.0245
+Etch,PM: quarterly,316.0556,0.0146
+Etch,PM: weekly,1137.8374,0.0527
+Metrology,PM,275.2,0.0319
+Metrology,고장,30.2275,0.0035
+Metrology,대기,4276.0209,0.4949
+Metrology,속도: 배치 덜 참,0.0,0.0
+Metrology,속도: 짧은 정지·변동,58.7516,0.0068
+Metrology,품질: 재작업,57.4667,0.0067
+Metrology,품질: 폐기,43.1333,0.005
+Metrology,OEE,3899.2,0.4513
+Metrology,고장: Electrical,3.2557,0.0004
+Metrology,고장: Mechanical,4.0245,0.0005
+Metrology,고장: Other,2.5831,0.0003
+Metrology,고장: Process,0.0,0.0
+Metrology,고장: Software,12.0259,0.0014
+Metrology,고장: Transfer,6.3095,0.0007
+Metrology,고장: Vacuum,2.0287,0.0002
+Metrology,PM: monthly,165.12,0.0191
+Metrology,PM: quarterly,110.08,0.0127
+Metrology,PM: weekly,0.0,0.0
+Photo,PM,1216.63,0.0704
+Photo,고장,1113.3153,0.0644
+Photo,대기,1901.2841,0.11
+Photo,속도: 배치 덜 참,0.0,0.0
+Photo,속도: 짧은 정지·변동,245.7206,0.0142
+Photo,품질: 재작업,0.0,0.0
+Photo,품질: 폐기,136.5,0.0079
+Photo,OEE,12666.55,0.733
+Photo,고장: Electrical,89.0584,0.0052
+Photo,고장: Mechanical,175.1829,0.0101
+Photo,고장: Other,31.7176,0.0018
+Photo,고장: Process,174.0381,0.0101
+Photo,고장: Software,286.6313,0.0166
+Photo,고장: Transfer,294.9117,0.0171
+Photo,고장: Vacuum,61.7753,0.0036
+Photo,PM: monthly,318.96,0.0185
+Photo,PM: quarterly,212.72,0.0123
+Photo,PM: weekly,684.95,0.0396
