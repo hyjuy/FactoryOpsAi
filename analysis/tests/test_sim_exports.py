@@ -107,6 +107,17 @@ def test_dispatch_order_batch_clean(rule, batch, rest):
     assert [l.id for l in fab.groups["Clean"].queue] == rest   # 남은 로트는 도착 순서 유지
 
 
+def test_dispatch_overrides_per_group():
+    fab = Fab(BASE, SimConfig(dispatch_rule="CR", dispatch_overrides={"Deposition": "FIFO"}, **NO_RANDOM))
+    assert fab.groups["Deposition"].rule == "FIFO" and fab.groups["Photo"].rule == "CR"
+    for g in ("Deposition", "Photo"):
+        fab.groups[g].queue = list(three_lots())
+    assert [fab.groups["Deposition"].take()[0].id for _ in range(3)] == [1, 2, 3]
+    assert [fab.groups["Photo"].take()[0].id for _ in range(3)] == [3, 2, 1]
+    with pytest.raises(ValueError):
+        SimConfig(dispatch_overrides={"Photo": "LIFO"})
+
+
 def test_batch_respects_min_lots_under_edd():
     lots = [Lot(id=i, release=0.0, step=0, due=100.0 - i) for i in range(2)]
     fab = fab_with_queue("EDD", "Clean", lots)

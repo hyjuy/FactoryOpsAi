@@ -5,7 +5,7 @@
 모델 규칙 (docs/FAB_MODEL.md):
 - 로트는 일정 간격으로 투입되고 15단계 경로를 따른다. 로트마다 납기(due)가 있다:
   투입 시각 + 목표 X-factor × 순수 가공 시간 (fab_params.yaml의 due_date).
-- 그룹마다 대기열 하나. 설비는 디스패칭 규칙(SimConfig.dispatch_rule)으로 다음 로트를 고른다.
+- 그룹마다 대기열 하나. 설비는 디스패칭 규칙(SimConfig.dispatch_rule, 그룹별 dispatch_overrides)으로 다음 로트를 고른다.
   FIFO(기본): 대기열에 먼저 들어온 로트. EDD: 납기가 빠른 로트. CR: (납기 − 현재) ÷ 남은 순수 가공 시간이 작은 로트.
 - Clean은 배치 설비: 대기 로트가 min_lots 이상이면 규칙 순서대로 max_lots까지 묶어서 처리한다. 층이 달라도 섞는다.
 - Q-time 투입 제어(qtime_gating): 다음 그룹(증착) 대기열이 길어 이번 배치가 한도를 넘길 것으로 보이면 세정 시작을 늦춘다.
@@ -63,6 +63,7 @@ class SimConfig:
     start_time: datetime = datetime(2026, 1, 1)
     # ---- 실험 손잡이 (기본값 = 8단계 동작) ----
     dispatch_rule: str = "FIFO"               # FIFO, EDD, CR
+    dispatch_overrides: dict = field(default_factory=dict)  # 그룹 이름 → 규칙. 예: {"Deposition": "FIFO"}
     qtime_limit_h: float | None = None        # Q-time 한도 덮어쓰기. None이면 fab_params.yaml 값
     qtime_gating: bool = False                # 증착 대기열이 길면 세정 투입을 늦춘다
     qtime_gate_ratio: float = 1.0             # 예상 대기 > 비율 × 한도이면 세정을 멈춘다
@@ -77,6 +78,9 @@ class SimConfig:
     def __post_init__(self):
         if self.dispatch_rule not in DISPATCH_RULES:
             raise ValueError(f"dispatch_rule은 {DISPATCH_RULES} 중 하나: {self.dispatch_rule!r}")
+        for g, rule in self.dispatch_overrides.items():
+            if rule not in DISPATCH_RULES:
+                raise ValueError(f"dispatch_overrides[{g!r}]는 {DISPATCH_RULES} 중 하나: {rule!r}")
         if self.clean_min_batch is not None and self.clean_min_batch < 1:
             raise ValueError("clean_min_batch는 1 이상")
         if self.lots_per_day is not None and self.lots_per_day <= 0:
@@ -185,13 +189,14 @@ class Fab:
         else:
             self.arrive(lot)
 
-    def priority(self, lot: Lot) -> float:
+    def priority(self, lot: Lot, rule: str | None = None) -> float:
         """작을수록 먼저. EDD: 납기. CR: (납기 − 현재) ÷ 남은 순수 가공 시간."""
-        if self.cfg.dispatch_rule == "EDD":
+        rule = rule or self.cfg.dispatch_rule
+        if rule == "EDD":
             return lot.due
-        if self.cfg.dispatch_rule == "CR":
+        if rule == "CR":
             return (lot.due - self.env.now) / self.remaining_rpt[lot.step]
-        raise ValueError(self.cfg.dispatch_rule)
+        raise ValueError(rule)
 
     def sample_cause(self, group: str) -> str:
         causes, cum = self.cause_weights.get(group, self.cause_weights["default"])
@@ -226,6 +231,7 @@ class Group:
             if fab.cfg.clean_min_batch > self.max_lots:
                 raise ValueError(f"clean_min_batch({fab.cfg.clean_min_batch})가 max_lots({self.max_lots})보다 크다")
             self.min_lots = fab.cfg.clean_min_batch
+        self.rule = fab.cfg.dispatch_overrides.get(name, fab.cfg.dispatch_rule)
         self.in_process = 0                     # 이 그룹 설비가 지금 가공 중인 로트 수
         self.gate: tuple[Group, float] | None = None   # (Q-time 다음 그룹, 한도 분)
         n = fab.cfg.tool_overrides.get(name, spec["tools"])
@@ -245,11 +251,11 @@ class Group:
         """
         if len(self.queue) < self.min_lots:
             return None
-        if self.fab.cfg.dispatch_rule == "FIFO":
+        if self.rule == "FIFO":
             job, self.queue = self.queue[: self.max_lots], self.queue[self.max_lots:]
             return job
-        key = self.fab.priority
-        order = sorted(range(len(self.queue)), key=lambda i: (key(self.queue[i]), i))[: self.max_lots]
+        key, rule = self.fab.priority, self.rule
+        order = sorted(range(len(self.queue)), key=lambda i: (key(self.queue[i], rule), i))[: self.max_lots]
         chosen = set(order)
         job = [self.queue[i] for i in order]
         self.queue = [lot for i, lot in enumerate(self.queue) if i not in chosen]
