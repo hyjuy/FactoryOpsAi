@@ -1,0 +1,6 @@
+group,Productive_frac,Productive_frac_ci95,Standby_frac,Standby_frac_ci95,Engineering_frac,Engineering_frac_ci95,ScheduledDowntime_frac,ScheduledDowntime_frac_ci95,UnscheduledDowntime_frac,UnscheduledDowntime_frac_ci95,NonScheduled_frac,NonScheduled_frac_ci95,availability,availability_ci95,utilization,utilization_ci95
+Clean,0.6542,0.001,0.2378,0.0027,0.0,0.0,0.0884,0.0001,0.0197,0.0032,0.0,0.0,0.892,0.0032,0.7334,0.0021
+Deposition,0.6877,0.0003,0.1685,0.0038,0.0,0.0,0.1056,0.0,0.0382,0.0038,0.0,0.0,0.8562,0.0038,0.8032,0.0036
+Photo,0.7451,0.0006,0.1227,0.0063,0.0,0.0,0.0704,0.0,0.0618,0.0064,0.0,0.0,0.8678,0.0064,0.8587,0.0063
+Etch,0.6878,0.0005,0.2001,0.0016,0.0,0.0,0.0918,0.0,0.0204,0.0017,0.0,0.0,0.8879,0.0017,0.7746,0.0014
+Metrology,0.4585,0.0004,0.5064,0.0006,0.0,0.0,0.0319,0.0,0.0033,0.0005,0.0,0.0,0.9649,0.0005,0.4752,0.0004
