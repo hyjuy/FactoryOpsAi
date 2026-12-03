@@ -1,0 +1,5 @@
+factor,label,photo_first_until
+photo_pt,Photo 처리 시간,0.9369
+mttr,MTTR (전 그룹),
+mtbf,MTBF (전 그룹),
+clean_pt,Clean 배치 시간,1.4829
