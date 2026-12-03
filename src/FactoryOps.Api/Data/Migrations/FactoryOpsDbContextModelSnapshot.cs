@@ -110,6 +110,55 @@ namespace FactoryOps.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FactoryOps.Api.Maintenance.MaintenanceRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Cause")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId", "StartedAt");
+
+                    b.ToTable("MaintenanceRecords", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MaintenanceRecords_KindCause", "([Kind] = 'Failure' AND [Cause] IS NOT NULL AND [Cause] IN ('Mechanical', 'Electrical', 'Vacuum', 'Process', 'Transfer', 'Software', 'Other')) OR ([Kind] = 'PreventiveMaintenance' AND [Cause] IS NULL)");
+
+                            t.HasCheckConstraint("CK_MaintenanceRecords_Period", "[EndedAt] > [StartedAt]");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -309,6 +358,15 @@ namespace FactoryOps.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("FactoryOps.Api.Equipment.EquipmentStateEvent", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Maintenance.MaintenanceRecord", b =>
                 {
                     b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
                         .WithMany()
