@@ -335,6 +335,7 @@ def plot(rows, steps: pd.DataFrame, cf: pd.DataFrame, params: dict) -> None:
     ax1.set_xticklabels([f"{s}\n{g[:5]}" for s, g in zip(steps["step"], steps["group"])], fontsize=8)
     ax1.set_ylabel("단계당 평균 시간 (h)")
     ax1.set_title("단계별 사이클 타임 구성 (기준 22로트/일, 반복 평균)", color=TEXT, loc="left", fontsize=11)
+    ax1.set_ylim(0, bottom.max() * 1.18)
     ax1.legend(frameon=False, labelcolor=TEXT, fontsize=9, ncol=4, loc="upper left")
     ax1.grid(True, axis="y", color=GRID, lw=0.8)
     ax1.set_axisbelow(True)
