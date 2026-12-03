@@ -71,5 +71,21 @@ route:
 qtime:
   - {from: Clean, to: Deposition, limit_h: 4}   # 세정 완료 → 증착 시작
 
+# 로트 납기 (가정, docs/FAB_MODEL.md §4.5): 납기 = 투입 시각 + target_xfactor × 순수 가공 시간(15.5h)
+# 1.8 × 15.5h = 27.9h. 기준 부하(22로트/일, FIFO) 시뮬레이션 사이클 타임의 약 90번째 백분위수
+due_date:
+  target_xfactor: 1.8
+
+# 고장 원인 가중치 (가정, docs/FAB_MODEL.md §4.2.1). 고장마다 이 비율로 원인 하나를 뽑는다.
+# 공개 데이터셋(SMT2020, MIMAC)에 원인 정보가 없어 설비 종류별 일반적인 고장 양상으로 정했다.
+# 그룹 항목이 없으면 default를 쓴다. 원인 이름은 백엔드와 공유한다 (철자를 바꾸지 않는다).
+failure_causes:
+  default:    {Mechanical: 30, Electrical: 15, Vacuum: 10, Process: 15, Transfer: 15, Software: 10, Other: 5}
+  Clean:      {Mechanical: 35, Electrical: 10, Vacuum: 0,  Process: 30, Transfer: 15, Software: 5,  Other: 5}
+  Deposition: {Mechanical: 15, Electrical: 20, Vacuum: 30, Process: 20, Transfer: 10, Software: 0,  Other: 5}
+  Photo:      {Mechanical: 15, Electrical: 10, Vacuum: 5,  Process: 15, Transfer: 25, Software: 25, Other: 5}
+  Etch:       {Mechanical: 15, Electrical: 25, Vacuum: 25, Process: 20, Transfer: 10, Software: 0,  Other: 5}
+  Metrology:  {Mechanical: 10, Electrical: 10, Vacuum: 10, Process: 0,  Transfer: 25, Software: 35, Other: 10}
+
 planning:
   max_utilization: 0.90         # 증설 판단 기준 (가용 시간 대비 가동률 상한)

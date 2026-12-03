@@ -2,7 +2,7 @@
 
 실행 (저장소 루트에서): python analysis/run_sim.py [--reps 10] [--curve-reps 5] [--quick]
 결과: analysis/output/ 의 sim_*.csv, e10_*.csv, sim_vs_approx.png
-       (전체 상태 로그는 analysis/output/raw/ 에 쓰고 커밋하지 않는다)
+       (시드 1의 전체 로그 e10_state_log, maintenance_log, lot_log는 analysis/output/raw/ 에 쓰고 커밋하지 않는다)
 """
 from __future__ import annotations
 
@@ -23,15 +23,17 @@ from capacity import capacity_table, utilization  # noqa: E402
 from opcurve import estimate, with_starts  # noqa: E402
 from params import availability, load_params  # noqa: E402
 from run_capacity import GRID, SERIES, TEXT, TEXT_2, korean_font  # noqa: E402
-from sim import E10_STATES, SimConfig, mean_ci, simulate, write_state_log  # noqa: E402
+from sim import E10_STATES, SimConfig, mean_ci, simulate, write_logs, write_state_log  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "output"
 
 
 def replicate(params: dict, reps: int, base_seed: int, **cfg_kw):
     results, first_fab = [], None
+    log_first = cfg_kw.pop("log_first", False)
     for i in range(reps):
-        cfg = SimConfig(seed=base_seed + i, log_states=(i == 0 and cfg_kw.pop("log_first", False)), **cfg_kw)
+        log = i == 0 and log_first
+        cfg = SimConfig(seed=base_seed + i, log_states=log, log_lots=log, log_maintenance=log, **cfg_kw)
         r, fab = simulate(params, cfg)
         results.append(r)
         if i == 0:
@@ -119,8 +121,9 @@ def main() -> None:
                 w.writerow([g, s, f"{m:.4f}", f"{h:.4f}"])
     wu = run_kw["warmup_h"]
     n_sample = write_state_log(fab, OUT / "e10_state_log_sample.csv", from_h=wu, until_h=wu + 7 * 24)
-    n_all = write_state_log(fab, OUT / "raw" / "e10_state_log_seed1.csv", from_h=wu)
-    print(f"\nE10 상태 로그: 샘플 7일 {n_sample}행, 전체 {n_all}행 (raw/)")
+    n_all = write_logs(fab, OUT / "raw", from_h=wu, suffix="_seed1")
+    print(f"\nE10 상태 로그: 샘플 7일 {n_sample}행. 전체 로그 (raw/): "
+          + ", ".join(f"{k} {v}행" for k, v in n_all.items()))
 
     # 투입량별 시뮬레이션 사이클 타임 대 근사식
     curve = []
