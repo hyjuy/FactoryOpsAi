@@ -149,7 +149,7 @@
   <h1>FactoryOps AI · 전체 구성과 계획</h1>
   <p>가상 반도체 FAB 구간에서 <b>설비 데이터 수집 → 저장 → 실시간 모니터링·알람 → 분석 → 개선 결정</b>까지 잇는 <b>생산기술·스마트팩토리</b> 포트폴리오 · 기준: <code>docs/PLAN.md</code>, 이슈 #12(2차)·#22(3차) · 2026-12-03 갱신</p>
   <nav class="toc">
-    <a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a><a href="#scale">3+. 규모와 공간</a>
+    <a href="#big">0. 완성 모습</a><a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a><a href="#scale">3+. 규모와 공간</a>
     <a href="#arch">4. 완성 시 시스템 구성</a><a href="#roadmap">5. 로드맵</a><a href="#analysis">6. 분석과 결정</a>
     <a href="#cap">7. 역량 매핑</a><a href="#principles">8. 신뢰 원칙</a><a href="#work">9. 작업 방식</a><a href="#open">10. 결정 사항</a>
   </nav>
@@ -161,6 +161,194 @@
     <span><span class="badge b-no">안 함</span> 범위 밖 (한계로 명시)</span>
   </div>
 </header>
+
+<!-- 0 -->
+<section id="big">
+  <h2><span class="num">0</span>한 장으로 보는 완성 모습</h2>
+  <p class="lead">왼쪽의 <b>가상 공장</b>에서 나온 설비 데이터가 가운데 <b>FactoryOps 서버</b>에 쌓이고, 오른쪽에서 <b>실시간 모니터링·알람</b>과 <b>분석</b>을 거쳐 <b>개선 결정</b>으로 끝납니다. 아래 배지는 지금 상태입니다.</p>
+  <div class="card">
+    <svg class="fab-svg" viewBox="0 0 1100 700" role="img" aria-label="완성 구조: 가상 FAB 클린룸에서 설비 데이터가 FactoryOps 서버와 DB로 수집되고, 모니터링 대시보드와 분석을 거쳐 개선 결정으로 이어지는 그림">
+      <defs>
+        <marker id="hA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f8a9d"/></marker>
+        <marker id="hB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fd0"/></marker>
+        <marker id="hC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c98200"/></marker>
+      </defs>
+
+      <!-- 단계 머리글 -->
+      <g font-size="13" font-weight="700">
+        <rect x="20" y="10" width="330" height="30" rx="15" fill="#e2f4f6"/><text x="185" y="30" text-anchor="middle" fill="#0f8a9d">① 가상 공장 (데이터가 생기는 곳)</text>
+        <rect x="390" y="10" width="260" height="30" rx="15" fill="#e8f0fd"/><text x="520" y="30" text-anchor="middle" fill="#2f6fdb">② 수집·저장 (FactoryOps)</text>
+        <rect x="690" y="10" width="390" height="30" rx="15" fill="#f0eafc"/><text x="885" y="30" text-anchor="middle" fill="#7a4fd0">③ 감시·분석 → ④ 결정</text>
+      </g>
+
+      <!-- ① 클린룸 -->
+      <rect x="20" y="55" width="330" height="430" rx="14" fill="#fff" stroke="#0f8a9d" stroke-width="2"/>
+      <text x="36" y="80" font-size="14" font-weight="700" fill="#1c2330">🏭 가상 FAB 구간 (클린룸)</text>
+      <text x="36" y="98" font-size="11.5" fill="#5f6b7a">약 1,400㎡ · 설비 17대 · 15단계 · 월 약 1.65만 장</text>
+      <!-- 미니 배치 -->
+      <rect x="36" y="110" width="298" height="70" fill="#fde9ec" stroke="#d1495b"/>
+      <text x="44" y="126" font-size="11" font-weight="700" fill="#d1495b">포토 ×4 (병목)</text>
+      <g fill="#fff" stroke="#d1495b"><rect x="44" y="134" width="50" height="34" rx="3"/><rect x="104" y="134" width="50" height="34" rx="3"/><rect x="164" y="134" width="50" height="34" rx="3"/><rect x="224" y="134" width="50" height="34" rx="3"/></g>
+      <rect x="282" y="110" width="52" height="70" fill="#eef1f4" stroke="#5f6b7a"/><text x="308" y="126" font-size="10.5" text-anchor="middle" font-weight="700">계측 ×2</text>
+      <g fill="#fff" stroke="#5f6b7a"><rect x="288" y="136" width="18" height="18" rx="2"/><rect x="310" y="136" width="18" height="18" rx="2"/></g>
+      <rect x="36" y="180" width="298" height="24" fill="#e8f0fd" stroke="#2f6fdb"/>
+      <rect x="44" y="186" width="282" height="12" rx="6" fill="none" stroke="#2f6fdb" stroke-dasharray="5 3"/>
+      <text x="185" y="196" font-size="9.5" text-anchor="middle" fill="#2f6fdb">interbay 통로 · OHT</text>
+      <rect x="36" y="204" width="60" height="70" fill="#f0eafc" stroke="#7a4fd0"/><text x="66" y="220" font-size="10.5" text-anchor="middle" font-weight="700" fill="#7a4fd0">세정 ×2</text>
+      <g fill="#fff" stroke="#7a4fd0"><rect x="42" y="228" width="48" height="14" rx="2"/><rect x="42" y="250" width="48" height="14" rx="2"/></g>
+      <rect x="96" y="204" width="100" height="70" fill="#fff" stroke="#9aa5b3"/><text x="146" y="220" font-size="10.5" text-anchor="middle" font-weight="700">증착 ×4</text>
+      <g fill="#fff" stroke="#5f6b7a"><rect x="104" y="226" width="38" height="20" rx="2"/><rect x="150" y="226" width="38" height="20" rx="2"/><rect x="104" y="250" width="38" height="20" rx="2"/><rect x="150" y="250" width="38" height="20" rx="2"/></g>
+      <rect x="196" y="204" width="126" height="70" fill="#fff" stroke="#9aa5b3"/><text x="259" y="220" font-size="10.5" text-anchor="middle" font-weight="700">식각 ×5</text>
+      <g fill="#fff" stroke="#5f6b7a"><rect x="202" y="226" width="34" height="20" rx="2"/><rect x="242" y="226" width="34" height="20" rx="2"/><rect x="282" y="226" width="34" height="20" rx="2"/><rect x="222" y="250" width="34" height="20" rx="2"/><rect x="262" y="250" width="34" height="20" rx="2"/></g>
+      <rect x="322" y="204" width="12" height="70" fill="#fff4dc" stroke="#c98200"/>
+      <!-- 센서 표시 -->
+      <g fill="none" stroke="#0f8a9d" stroke-width="1.6">
+        <path d="M110 288 q6 -10 12 0 t12 0 t12 0"/><path d="M230 288 q6 -10 12 0 t12 0 t12 0"/>
+      </g>
+      <text x="185" y="306" font-size="10.5" text-anchor="middle" fill="#0f8a9d">증착·식각 센서: 압력, RF 전력, 온도 (R3-3)</text>
+      <!-- 흐름 요약 -->
+      <rect x="36" y="320" width="298" height="56" rx="8" fill="#f6f7f9"/>
+      <text x="48" y="340" font-size="11.5" fill="#1c2330">로트(웨이퍼 25장) → 세정 → 증착 → 포토 → 식각</text>
+      <text x="48" y="358" font-size="11.5" fill="#1c2330">→ 계측 을 3번 반복 (재진입) · 하루 22로트 투입</text>
+      <!-- 시뮬레이터 -->
+      <rect x="36" y="388" width="140" height="84" rx="8" fill="#e4f6ee" stroke="#1f9d6b"/>
+      <text x="106" y="408" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1f9d6b">🎲 SimPy 시뮬레이션</text>
+      <text x="106" y="426" font-size="10.5" text-anchor="middle" fill="#1c2330">고장·PM·배치·디스패칭</text>
+      <text x="106" y="442" font-size="10.5" text-anchor="middle" fill="#1c2330">로그 CSV → 일괄 적재</text>
+      <text x="106" y="462" font-size="10" text-anchor="middle" fill="#1f9d6b" font-weight="700">완료</text>
+      <rect x="194" y="388" width="140" height="84" rx="8" fill="#fff" stroke="#9aa5b3" stroke-dasharray="5 3"/>
+      <text x="264" y="408" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1c2330">📡 실시간 설비 시뮬레이터</text>
+      <text x="264" y="426" font-size="10.5" text-anchor="middle" fill="#1c2330">상태·센서값을</text>
+      <text x="264" y="442" font-size="10.5" text-anchor="middle" fill="#1c2330">설비처럼 실시간 전송</text>
+      <text x="264" y="462" font-size="10" text-anchor="middle" fill="#5f6b7a" font-weight="700">계획 (R3-6)</text>
+
+      <!-- ①→② 화살표 -->
+      <line x1="352" y1="250" x2="398" y2="250" stroke="#0f8a9d" stroke-width="3" marker-end="url(#hA)"/>
+      <text x="372" y="238" font-size="10.5" text-anchor="middle" fill="#0f8a9d">상태</text>
+      <text x="372" y="270" font-size="10.5" text-anchor="middle" fill="#0f8a9d">고장·PM</text>
+      <text x="372" y="284" font-size="10.5" text-anchor="middle" fill="#0f8a9d">센서값</text>
+
+      <!-- ② 서버 -->
+      <rect x="400" y="55" width="240" height="430" rx="14" fill="#fff" stroke="#2f6fdb" stroke-width="2"/>
+      <text x="416" y="80" font-size="14" font-weight="700" fill="#1c2330">🖧 FactoryOps 서버</text>
+      <text x="416" y="98" font-size="11.5" fill="#5f6b7a">ASP.NET Core API · 역할 4개 · CI</text>
+      <g font-size="11.5">
+        <rect x="414" y="110" width="212" height="34" rx="7" fill="#e4f6ee"/><text x="424" y="131">🧾 설비·사용자·권한</text><text x="616" y="131" text-anchor="end" font-size="10" font-weight="700" fill="#1f9d6b">완료</text>
+        <rect x="414" y="150" width="212" height="34" rx="7" fill="#e4f6ee"/><text x="424" y="171">🛠️ E10 상태·고장·PM 기록</text><text x="616" y="171" text-anchor="end" font-size="10" font-weight="700" fill="#1f9d6b">완료</text>
+        <rect x="414" y="190" width="212" height="34" rx="7" fill="#e4f6ee"/><text x="424" y="211">📥 대량 가져오기</text><text x="616" y="211" text-anchor="end" font-size="10" font-weight="700" fill="#1f9d6b">완료</text>
+        <rect x="414" y="230" width="212" height="34" rx="7" fill="#e4f6ee"/><text x="424" y="251">📋 상태 요약·MTBF·MTTR</text><text x="616" y="251" text-anchor="end" font-size="10" font-weight="700" fill="#1f9d6b">완료</text>
+        <rect x="414" y="270" width="212" height="34" rx="7" fill="#fff" stroke="#9aa5b3" stroke-dasharray="4 3"/><text x="424" y="291">📈 센서 수집</text><text x="616" y="291" text-anchor="end" font-size="10" font-weight="700" fill="#c98200">진행 중</text>
+        <rect x="414" y="310" width="212" height="34" rx="7" fill="#fff" stroke="#9aa5b3" stroke-dasharray="4 3"/><text x="424" y="331">🚨 SPC 규칙 판정 → 알람</text><text x="616" y="331" text-anchor="end" font-size="10" font-weight="700" fill="#c98200">진행 중</text>
+      </g>
+      <!-- DB 실린더 -->
+      <g>
+        <ellipse cx="520" cy="372" rx="78" ry="12" fill="#dfe6f0" stroke="#47546a"/>
+        <rect x="442" y="372" width="156" height="70" fill="#dfe6f0"/>
+        <line x1="442" y1="372" x2="442" y2="442" stroke="#47546a"/><line x1="598" y1="372" x2="598" y2="442" stroke="#47546a"/>
+        <ellipse cx="520" cy="442" rx="78" ry="12" fill="#dfe6f0" stroke="#47546a"/>
+        <text x="520" y="396" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1c2330">🗄️ SQL Server</text>
+        <text x="520" y="412" font-size="10.5" text-anchor="middle" fill="#47546a">이력·센서 시계열·알람</text>
+        <text x="520" y="427" font-size="10.5" text-anchor="middle" fill="#47546a">Source=Simulation 표시</text>
+      </g>
+      <text x="520" y="474" font-size="10.5" text-anchor="middle" fill="#5f6b7a">6.2만 건 적재 · 세 출처 숫자 일치 (9단계)</text>
+
+      <!-- ②→③ 화살표 -->
+      <line x1="642" y1="160" x2="698" y2="160" stroke="#7a4fd0" stroke-width="3" marker-end="url(#hB)"/>
+      <text x="670" y="150" font-size="10.5" text-anchor="middle" fill="#7a4fd0">실시간</text>
+      <line x1="642" y1="390" x2="698" y2="390" stroke="#7a4fd0" stroke-width="3" marker-end="url(#hB)"/>
+      <text x="670" y="380" font-size="10.5" text-anchor="middle" fill="#7a4fd0">SQL</text>
+
+      <!-- ③ 대시보드 -->
+      <rect x="700" y="55" width="380" height="225" rx="14" fill="#1c2330"/>
+      <text x="716" y="80" font-size="13.5" font-weight="700" fill="#fff">🖥️ 설비 모니터링 대시보드</text>
+      <text x="1064" y="80" font-size="10" text-anchor="end" fill="#c9d1db">계획 (R3-5)</text>
+      <!-- 상태 타일 -->
+      <g font-size="8.5" text-anchor="middle" fill="#fff">
+        <rect x="716" y="92" width="34" height="22" rx="3" fill="#1f9d6b"/><text x="733" y="106">PH1</text>
+        <rect x="754" y="92" width="34" height="22" rx="3" fill="#1f9d6b"/><text x="771" y="106">PH2</text>
+        <rect x="792" y="92" width="34" height="22" rx="3" fill="#d1495b"/><text x="809" y="106">PH3</text>
+        <rect x="830" y="92" width="34" height="22" rx="3" fill="#1f9d6b"/><text x="847" y="106">PH4</text>
+        <rect x="716" y="118" width="34" height="22" rx="3" fill="#c98200"/><text x="733" y="132">DEP1</text>
+        <rect x="754" y="118" width="34" height="22" rx="3" fill="#1f9d6b"/><text x="771" y="132">DEP2</text>
+        <rect x="792" y="118" width="34" height="22" rx="3" fill="#5f6b7a"/><text x="809" y="132">DEP3</text>
+        <rect x="830" y="118" width="34" height="22" rx="3" fill="#1f9d6b"/><text x="847" y="132">DEP4</text>
+      </g>
+      <g font-size="9" fill="#c9d1db"><rect x="716" y="148" width="8" height="8" fill="#1f9d6b"/><text x="728" y="156">생산</text><rect x="756" y="148" width="8" height="8" fill="#5f6b7a"/><text x="768" y="156">대기</text><rect x="796" y="148" width="8" height="8" fill="#c98200"/><text x="808" y="156">PM</text><rect x="830" y="148" width="8" height="8" fill="#d1495b"/><text x="842" y="156">고장</text></g>
+      <!-- OEE 게이지 -->
+      <path d="M890 140 A38 38 0 0 1 966 140" fill="none" stroke="#3a4558" stroke-width="10"/>
+      <path d="M890 140 A38 38 0 0 1 952 113" fill="none" stroke="#1f9d6b" stroke-width="10"/>
+      <text x="928" y="138" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">OEE</text>
+      <text x="928" y="156" font-size="9.5" text-anchor="middle" fill="#c9d1db">설비별 손실</text>
+      <!-- 알람 목록 -->
+      <rect x="980" y="92" width="88" height="66" rx="5" fill="#2a3446"/>
+      <text x="988" y="107" font-size="9.5" font-weight="700" fill="#ffb4bd">🚨 알람 2</text>
+      <text x="988" y="123" font-size="8.5" fill="#fff">ETCH-03 WE2</text>
+      <text x="988" y="137" font-size="8.5" fill="#fff">DEP-01 WE4</text>
+      <text x="988" y="151" font-size="8.5" fill="#c9d1db">정비 담당 확인</text>
+      <!-- 관리도 -->
+      <rect x="716" y="168" width="352" height="100" rx="6" fill="#2a3446"/>
+      <text x="726" y="184" font-size="9.5" fill="#c9d1db">관리도 · ETCH-03 챔버 압력</text>
+      <line x1="726" y1="198" x2="1058" y2="198" stroke="#d1495b" stroke-dasharray="4 3"/><text x="730" y="195" font-size="8" fill="#ffb4bd">UCL</text>
+      <line x1="726" y1="226" x2="1058" y2="226" stroke="#c9d1db" stroke-dasharray="2 3"/>
+      <line x1="726" y1="254" x2="1058" y2="254" stroke="#d1495b" stroke-dasharray="4 3"/><text x="730" y="264" font-size="8" fill="#ffb4bd">LCL</text>
+      <polyline points="730,230 750,222 770,231 790,224 810,228 830,220 850,229 870,223 890,226 910,219 930,215 950,212 970,208 990,205 1010,203 1030,196 1050,192" fill="none" stroke="#7fd3e0" stroke-width="2"/>
+      <circle cx="1050" cy="192" r="4" fill="#d1495b"/>
+      <text x="736" y="246" font-size="9" fill="#7fd3e0">고장 전 drift 감지 → PM 앞당김</text>
+
+      <!-- 분석 -->
+      <rect x="700" y="292" width="380" height="193" rx="14" fill="#fff" stroke="#7a4fd0" stroke-width="2"/>
+      <text x="716" y="316" font-size="13.5" font-weight="700" fill="#1c2330">📊 분석 (Python · SQL · pandas)</text>
+      <!-- 미니 차트: operating curve -->
+      <rect x="716" y="328" width="110" height="80" rx="6" fill="#f6f7f9"/>
+      <path d="M724 398 Q780 392 800 370 T818 336" fill="none" stroke="#2f6fdb" stroke-width="2"/>
+      <text x="771" y="420" font-size="9.5" text-anchor="middle" fill="#5f6b7a">Operating Curve</text>
+      <!-- 파레토 -->
+      <rect x="836" y="328" width="110" height="80" rx="6" fill="#f6f7f9"/>
+      <g fill="#7a4fd0"><rect x="846" y="344" width="14" height="56"/><rect x="864" y="360" width="14" height="40"/><rect x="882" y="372" width="14" height="28"/><rect x="900" y="382" width="14" height="18"/><rect x="918" y="390" width="14" height="10"/></g>
+      <text x="891" y="420" font-size="9.5" text-anchor="middle" fill="#5f6b7a">고장 원인 파레토</text>
+      <!-- OEE 손실 트리 -->
+      <rect x="956" y="328" width="110" height="80" rx="6" fill="#f6f7f9"/>
+      <g stroke="#0f8a9d" fill="#e2f4f6"><rect x="992" y="336" width="38" height="14" rx="3"/><rect x="964" y="366" width="28" height="12" rx="3"/><rect x="997" y="366" width="28" height="12" rx="3"/><rect x="1030" y="366" width="28" height="12" rx="3"/></g>
+      <g stroke="#0f8a9d"><line x1="1011" y1="350" x2="978" y2="366"/><line x1="1011" y1="350" x2="1011" y2="366"/><line x1="1011" y1="350" x2="1044" y2="366"/></g>
+      <text x="1011" y="398" font-size="8.5" text-anchor="middle" fill="#1c2330">가용·성능·품질</text>
+      <text x="1011" y="420" font-size="9.5" text-anchor="middle" fill="#5f6b7a">OEE 손실 트리</text>
+      <text x="716" y="446" font-size="11" fill="#1c2330">Capacity·민감도 · 사이클 타임 분해 · PM 일정 · 디스패칭</text>
+      <text x="716" y="464" font-size="11" fill="#1c2330">FDC/SPC·예지정비 · CAPEX·ROI · 시뮬레이션 반복 + 95% 신뢰구간</text>
+
+      <!-- ④ 결정 -->
+      <line x1="550" y1="490" x2="550" y2="528" stroke="#c98200" stroke-width="3" marker-end="url(#hC)"/>
+      <line x1="890" y1="490" x2="890" y2="528" stroke="#c98200" stroke-width="3" marker-end="url(#hC)"/>
+      <rect x="20" y="530" width="1060" height="150" rx="14" fill="#fff4dc" stroke="#c98200" stroke-width="2"/>
+      <text x="36" y="556" font-size="14" font-weight="700" fill="#1c2330">✅ ④ 개선 결정: "몇 대, 얼마, 언제"</text>
+      <g font-size="11.5">
+        <rect x="36" y="568" width="250" height="96" rx="10" fill="#fff"/>
+        <text x="48" y="590" font-weight="700" fill="#d1495b">증설 (S1 · R3-1)</text>
+        <text x="48" y="610">하루 24로트 전 Photo +1, Dep +1</text>
+        <text x="48" y="628">26로트 전 Etch +1</text>
+        <text x="48" y="648" fill="#5f6b7a">투자비·NPV·발주 시점: PR #25</text>
+        <rect x="298" y="568" width="250" height="96" rx="10" fill="#fff"/>
+        <text x="310" y="590" font-weight="700" fill="#7a4fd0">정비 (S3 · R3-3)</text>
+        <text x="310" y="610">PM 엇갈림 유지 (없애면 +8.6h)</text>
+        <text x="310" y="628">Photo 수리 11.8h → 8.8h 목표</text>
+        <text x="310" y="648" fill="#5f6b7a">상태 기준 PM 도입 여부는 R3-3</text>
+        <rect x="560" y="568" width="250" height="96" rx="10" fill="#fff"/>
+        <text x="572" y="590" font-weight="700" fill="#0f8a9d">설비 효율 (S2 · R3-2)</text>
+        <text x="572" y="610">대기의 86%: Photo·Clean·Dep</text>
+        <text x="572" y="628">비가공 시간의 90%가 설비 정지</text>
+        <text x="572" y="648" fill="#5f6b7a">OEE 손실 순위는 R3-2</text>
+        <rect x="822" y="568" width="244" height="96" rx="10" fill="#fff"/>
+        <text x="834" y="590" font-weight="700" fill="#2f6fdb">운영 (S4 · S5)</text>
+        <text x="834" y="610">디스패칭 규칙·Q-time 투입 제어</text>
+        <text x="834" y="628">세정 최소 배치 크기</text>
+        <text x="834" y="648" fill="#5f6b7a">상세는 docs/scenarios/</text>
+      </g>
+    </svg>
+    <div class="legend" style="margin-top:6px">
+      <span>그림 속 상태: <b style="color:var(--green)">완료</b> · <b style="color:var(--amber)">진행 중</b> · 점선 = 계획</span>
+      <span>대시보드와 관리도는 완성 모습을 보여주는 예시 화면입니다 (아직 구현 전).</span>
+    </div>
+  </div>
+</section>
 
 <!-- 1 -->
 <section id="flow">
@@ -187,23 +375,23 @@
 <!-- 2 -->
 <section id="now">
   <h2><span class="num">2</span>진행 현황</h2>
-  <p class="lead">세 차례에 나눠 진행합니다. 1차는 끝났고, 2차는 PR 대부분이 올라와 병합을 기다리며, 3차는 2차가 끝나면 시작합니다. 담당 에이전트는 PC 메모리 때문에 <b>한 번에 2개씩</b>만 돌립니다.</p>
+  <p class="lead">세 차례에 나눠 진행합니다. 1차와 2차는 끝났고, 지금은 3차를 진행하고 있습니다. 담당 에이전트는 PC 메모리 때문에 <b>한 번에 2개씩</b>만 돌립니다.</p>
   <div class="card">
     <div class="rounds">
       <div class="round"><div class="name"><b>1차 · 기반과 설계</b><small>0~8단계, CI</small></div>
         <div class="meter"><span class="m-done" style="width:100%">완료 · PR #1~#10</span></div><span class="badge b-done">완료</span></div>
       <div class="round"><div class="name"><b>2차 · 데이터 연결과 운영 분석</b><small>9·10단계, 시나리오 1~5</small></div>
-        <div class="meter"><span class="m-done" style="width:30%">병합 3</span><span class="m-pr" style="width:60%">PR 대기 6</span><span class="m-wip" style="width:10%">1</span></div><span class="badge b-pr">마무리 중</span></div>
+        <div class="meter"><span class="m-done" style="width:100%">완료 · PR #13~#24</span></div><span class="badge b-done">완료</span></div>
       <div class="round"><div class="name"><b>3차 · 생산기술·스마트팩토리</b><small>R3-1~R3-6</small></div>
-        <div class="meter"><span style="width:100%;color:var(--muted)">계획 (이슈 #22)</span></div><span class="badge b-plan">계획</span></div>
+        <div class="meter"><span class="m-pr" style="width:14%">PR #25</span><span class="m-wip" style="width:28%">진행 중 2</span><span style="width:58%;color:var(--muted)">계획 4</span></div><span class="badge b-next">진행 중</span></div>
       <div class="round"><div class="name"><b>마무리</b><small>12단계 포트폴리오</small></div>
         <div class="meter"><span style="width:100%;color:var(--muted)">모든 분석이 끝난 뒤</span></div><span class="badge b-plan">계획</span></div>
     </div>
     <div class="stats">
-      <div class="stat"><b>15개</b><small>병합된 PR (#1~#15 중)</small></div>
-      <div class="stat"><b>6개</b><small>PR 대기 #16~#21 · 모두 CI 통과</small></div>
-      <div class="stat"><b>1개</b><small>진행 중: 데이터 파이프라인 (9단계)</small></div>
-      <div class="stat"><b>6개</b><small>3차 작업 계획 (R3-1~R3-6)</small></div>
+      <div class="stat"><b>23개</b><small>병합된 PR (#1~#24)</small></div>
+      <div class="stat"><b>1개</b><small>PR 대기: #25 R3-1 투자 판단</small></div>
+      <div class="stat"><b>2개</b><small>진행 중: R3-2 OEE 손실, R3-4 센서·SPC 알람</small></div>
+      <div class="stat"><b>4개</b><small>남은 3차 작업: R3-0, R3-3, R3-5, R3-6</small></div>
     </div>
   </div>
 </section>
@@ -357,7 +545,7 @@
 <!-- 4 -->
 <section id="arch">
   <h2><span class="num">4</span>완성 시 시스템 구성</h2>
-  <p class="lead">다섯 층으로 이뤄집니다. 실선 초록은 완료, 실선 파랑은 PR 대기, 점선은 3차 계획입니다.</p>
+  <p class="lead">다섯 층으로 이뤄집니다. 실선 초록은 완료, 주황은 진행 중, 점선은 3차 계획입니다.</p>
   <div class="layers">
     <div class="layer">
       <div class="lname" style="background:var(--teal)">① 데이터원<small>설비 역할</small></div>
@@ -373,8 +561,8 @@
       <div class="boxes">
         <div class="box built"><span class="badge b-done">완료</span><h4>🧾 기준 정보·권한</h4><ul><li>로그인, 사용자 4개 역할</li><li>설비 5개 그룹과 베이</li></ul></div>
         <div class="box built"><span class="badge b-done">완료</span><h4>🛠️ 설비 이력</h4><ul><li>E10 상태 기록</li><li>고장·PM 기록, MTBF·MTTR·원인 파레토</li><li>대량 가져오기, Source·RunId</li></ul></div>
-        <div class="box inpr"><span class="badge b-pr">PR #21</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
-        <div class="box plan"><span class="badge b-plan">R3-4</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·조치 (정비 담당자)</li></ul></div>
+        <div class="box built"><span class="badge b-done">완료</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
+        <div class="box" style="border-color:var(--amber)"><span class="badge b-next">R3-4 진행 중</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·조치 (정비 담당자)</li></ul></div>
       </div>
     </div>
     <div class="down">▼</div>
@@ -390,8 +578,8 @@
       <div class="lname" style="background:var(--violet)">④ 감시·분석<small>사람이 보는 곳</small></div>
       <div class="boxes">
         <div class="box plan"><span class="badge b-plan">R3-5</span><h4>🖥️ 실시간 모니터링 대시보드</h4><ul><li>설비별 E10 상태판, OEE</li><li>진행 중 알람, 관리도</li></ul></div>
-        <div class="box" style="border-color:var(--amber)"><span class="badge b-next">9단계 진행 중</span><h4>🔗 데이터 파이프라인</h4><ul><li>시뮬레이션 → API 적재</li><li>SQL·pandas 분석</li><li>시뮬레이션·DB·API 숫자 대조</li></ul></div>
-        <div class="box inpr"><span class="badge b-pr">PR #16~#20</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
+        <div class="box built"><span class="badge b-done">9단계 완료</span><h4>🔗 데이터 파이프라인</h4><ul><li>시뮬레이션 → API 적재</li><li>SQL·pandas 분석</li><li>시뮬레이션·DB·API 숫자 대조</li></ul></div>
+        <div class="box built"><span class="badge b-done">완료</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
         <div class="box plan"><span class="badge b-plan">R3-1·2·3</span><h4>🔧 생산기술 분석</h4><ul><li>CAPEX·ROI, OEE 손실 트리</li><li>FDC/SPC, 예지정비 비교</li></ul></div>
       </div>
     </div>
@@ -423,17 +611,17 @@
       </div>
     </div>
     <div class="phase">
-      <div class="ph-title"><b>2차 · 데이터 연결과 운영 분석</b><small>이슈 #12 · PR #13~#21</small><div class="bar" style="background:var(--blue)"></div></div>
+      <div class="ph-title"><b>2차 · 데이터 연결과 운영 분석</b><small>이슈 #12 · PR #13~#24</small><div class="bar" style="background:var(--blue)"></div></div>
       <div class="tasks">
         <div class="task done"><div class="no">A1</div><div>대량 가져오기 API, 합성 데이터 출처 표시 (#14)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
         <div class="task done"><div class="no">S1</div><div>시뮬레이션 로그 출력과 실험 설정 (#15)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
-        <div class="task inpr"><div class="no">A2</div><div>E10 상태 요약 API, 고장·PM 동시 저장 버그 수정 (#21)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task wip"><div class="no">9</div><div>시뮬레이션 결과를 DB에 적재하고 SQL·pandas로 분석</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">진행 중</span></div></div>
-        <div class="task inpr"><div class="no">S1</div><div>시나리오 1: Capacity 결론 보완과 민감도 분석 (#16)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task inpr"><div class="no">S2</div><div>시나리오 2: 사이클 타임 분해 (#20)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task inpr"><div class="no">S3</div><div>시나리오 3: 고장·PM 영향과 PM 일정 결정 (#18)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task inpr"><div class="no">10</div><div>시나리오 4: 디스패칭 규칙과 Q-time 투입 제어 (#17)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task inpr"><div class="no">S5</div><div>시나리오 5: 세정 최소 배치 크기 (#19)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task done"><div class="no">A2</div><div>E10 상태 요약 API, 고장·PM 동시 저장 버그 수정 (#21)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">9</div><div>시뮬레이션 결과를 DB에 적재하고 SQL·pandas로 분석</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">S1</div><div>시나리오 1: Capacity 결론 보완과 민감도 분석 (#16)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">S2</div><div>시나리오 2: 사이클 타임 분해 (#20)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">S3</div><div>시나리오 3: 고장·PM 영향과 PM 일정 결정 (#18)</div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">10</div><div>시나리오 4: 디스패칭 규칙과 Q-time 투입 제어 (#17)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">S5</div><div>시나리오 5: 세정 최소 배치 크기 (#19)</div><div class="chips"><span class="chip k-op">FAB 운영</span><span class="badge b-done">완료</span></div></div>
         <div class="task"><div class="no">11</div><div>로트·공정 경로 기록<small>API로 만들지 않고 시뮬레이션 로그와 SQL에서만 다룸</small></div><div class="chips"><span class="badge b-no">안 함</span></div></div>
       </div>
     </div>
@@ -441,10 +629,10 @@
       <div class="ph-title"><b>3차 · 생산기술·스마트팩토리</b><small>이슈 #22 · 2개씩 진행</small><div class="bar" style="background:var(--violet)"></div></div>
       <div class="tasks">
         <div class="task"><div class="no">R3-0</div><div>규모와 공간 가정 근거 보강<small>설비 크기·정비 공간·베이 면적의 공개 자료 근거, 증설 시 공간 여유 확인 (FAB_MODEL.md)</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
-        <div class="task"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
-        <div class="task"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
+        <div class="task wip"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성 · PR #25</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
+        <div class="task wip"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-next">진행 중</span></div></div>
         <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>합성 센서 drift, X-bar·EWMA·Western Electric 규칙, 시간 기준 PM과 상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 2순위</span></div></div>
-        <div class="task"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·조치</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 2순위</span></div></div>
+        <div class="task wip"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·조치</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">진행 중</span></div></div>
         <div class="task"><div class="no">R3-5</div><div>실시간 설비 모니터링 대시보드 (E10 상태판, OEE, 알람, 관리도)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
         <div class="task"><div class="no">R3-6</div><div>실시간 설비 시뮬레이터 (가속 시간으로 상태·센서값 전송)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
       </div>
@@ -463,11 +651,11 @@
   <h2><span class="num">6</span>분석 질문과 결정</h2>
   <p class="lead">모든 분석은 질문 하나로 시작해 구체적인 결정으로 끝납니다. 보라색 테두리는 3차에서 추가하는 생산기술 분석입니다.</p>
   <div class="qs">
-    <div class="q"><div class="hd"><h4>S1 Capacity 계획</h4><span class="badge b-pr">#16</span></div><div class="ask">투입을 늘리면 어디가 먼저 막히고, 몇 대를 언제 더 사야 하나?</div><div>병목 Photo(85.7%). 시뮬레이션 사이클 타임 22.3h, 7개 가정 × 270회 민감도 분석</div><div class="out">지금(22로트)은 증설 불필요. 24로트 전 Photo +1·Deposition +1 (Q-time 위반 7.5%→0.1%), 26로트 전 Etch +1. 민감도 14개 조건에서 모두 유지</div></div>
-    <div class="q"><div class="hd"><h4>S2 사이클 타임 분해</h4><span class="badge b-pr">#20</span></div><div class="ask">FAB에 머무는 시간 중 가공과 대기는 각각 얼마인가?</div><div>X-factor, 단계별 대기, Little's Law 검증</div><div class="out">대기의 86%가 Photo·Clean·Deposition, 비가공 시간의 90%가 설비 정지 탓 → Photo 수리 시간 단축부터</div></div>
-    <div class="q"><div class="hd"><h4>S3 고장과 PM 영향</h4><span class="badge b-pr">#18</span></div><div class="ask">PM 일정을 어떻게 바꾸면 재공과 사이클 타임이 줄어드나?</div><div>E10 상태 시간, 가용률, 고장 원인 파레토, PM 일정 비교</div><div class="out">PM 엇갈림을 표준으로 유지(없애면 +8.6h), 개선 노력은 Photo 수리 시간 단축(11.8h→8.8h)에</div></div>
-    <div class="q"><div class="hd"><h4>S4 디스패칭과 Q-time</h4><span class="badge b-pr">#17</span></div><div class="ask">어떤 규칙이 Q-time 위반과 처리량 손실을 줄이나?</div><div>FIFO·EDD·CR × Q-time 투입 제어</div><div class="out">상황별로 쓸 규칙</div></div>
-    <div class="q"><div class="hd"><h4>S5 배치 운영</h4><span class="badge b-pr">#19</span></div><div class="ask">세정 설비는 로트가 몇 개 찼을 때 돌려야 하나?</div><div>최소 배치 크기 × 부하</div><div class="out">처리량과 대기의 균형점</div></div>
+    <div class="q"><div class="hd"><h4>S1 Capacity 계획</h4><span class="badge b-done">완료</span></div><div class="ask">투입을 늘리면 어디가 먼저 막히고, 몇 대를 언제 더 사야 하나?</div><div>병목 Photo(85.7%). 시뮬레이션 사이클 타임 22.3h, 7개 가정 × 270회 민감도 분석</div><div class="out">지금(22로트)은 증설 불필요. 24로트 전 Photo +1·Deposition +1 (Q-time 위반 7.5%→0.1%), 26로트 전 Etch +1. 민감도 14개 조건에서 모두 유지</div></div>
+    <div class="q"><div class="hd"><h4>S2 사이클 타임 분해</h4><span class="badge b-done">완료</span></div><div class="ask">FAB에 머무는 시간 중 가공과 대기는 각각 얼마인가?</div><div>X-factor, 단계별 대기, Little's Law 검증</div><div class="out">대기의 86%가 Photo·Clean·Deposition, 비가공 시간의 90%가 설비 정지 탓 → Photo 수리 시간 단축부터</div></div>
+    <div class="q"><div class="hd"><h4>S3 고장과 PM 영향</h4><span class="badge b-done">완료</span></div><div class="ask">PM 일정을 어떻게 바꾸면 재공과 사이클 타임이 줄어드나?</div><div>E10 상태 시간, 가용률, 고장 원인 파레토, PM 일정 비교</div><div class="out">PM 엇갈림을 표준으로 유지(없애면 +8.6h), 개선 노력은 Photo 수리 시간 단축(11.8h→8.8h)에</div></div>
+    <div class="q"><div class="hd"><h4>S4 디스패칭과 Q-time</h4><span class="badge b-done">완료</span></div><div class="ask">어떤 규칙이 Q-time 위반과 처리량 손실을 줄이나?</div><div>FIFO·EDD·CR × Q-time 투입 제어</div><div class="out">상황별로 쓸 규칙</div></div>
+    <div class="q"><div class="hd"><h4>S5 배치 운영</h4><span class="badge b-done">완료</span></div><div class="ask">세정 설비는 로트가 몇 개 찼을 때 돌려야 하나?</div><div>최소 배치 크기 × 부하</div><div class="out">처리량과 대기의 균형점</div></div>
     <div class="q new"><div class="hd"><h4>R3-1 증설 투자</h4><span class="badge b-plan">3차</span></div><div class="ask">증설에 얼마가 들고, 언제 회수되나?</div><div>CAPEX, 웨이퍼당 원가, 투자 회수 기간</div><div class="out">"몇 대, 얼마, 언제"</div></div>
     <div class="q new"><div class="hd"><h4>R3-2 OEE 손실</h4><span class="badge b-plan">3차</span></div><div class="ask">설비 효율 손실은 어디서 가장 크게 생기나?</div><div>가용·성능·품질 손실 트리</div><div class="out">개선 과제 우선순위</div></div>
     <div class="q new"><div class="hd"><h4>R3-3 FDC/SPC와 예지정비</h4><span class="badge b-plan">3차</span></div><div class="ask">센서로 고장을 미리 잡으면 정해진 주기의 PM보다 나은가?</div><div>관리도, 감지 시간, 오경보율, 상태 기준 PM 시뮬레이션</div><div class="out">설비 그룹별 PM 방식</div></div>
