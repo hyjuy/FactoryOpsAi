@@ -1,0 +1,16 @@
+factor,label,level,value,ct_current_h,ct_current_ci95,ct_photo1_h,ct_photo1_ci95,photo1_effect_h,photo1_effect_ci95,next_bottleneck_sim,next_bottleneck_util,photo_util_current,hand_order,photo_limit_starts,ok_order,ok_effect,ok_next
+base,기준,base,,30.6655,1.4829,24.0622,0.7232,6.6033,1.4546,Deposition,0.8769,0.938,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+starts,하루 투입량,low,23,25.5531,1.4625,21.63,0.2453,3.9231,1.4362,Deposition,0.8384,0.8991,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+starts,하루 투입량,high,25,inf,nan,27.4197,0.7708,inf,nan,Deposition,0.9095,nan,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+photo_pt,Photo 처리 시간,low,0.9,25.0509,0.6856,23.0104,0.4988,2.0406,0.4674,Deposition,0.8783,0.8438,Deposition@25 → Photo@26 → Etch@26,25.6676,False,True,True
+photo_pt,Photo 처리 시간,high,1.1,inf,nan,24.6428,0.4202,inf,nan,Deposition,0.8732,nan,Photo@22 → Deposition@25 → Etch@26,21.0008,True,True,True
+mttr,MTTR (전 그룹),low,0.5,22.5848,0.3827,21.039,0.1565,1.5458,0.4686,Deposition,0.8592,0.9053,Photo@24 → Deposition@26 → Etch@26,23.8821,True,False,True
+mttr,MTTR (전 그룹),high,1.5,49.904,5.6794,28.994,1.8022,20.91,5.9712,Deposition,0.899,0.9642,Photo@23 → Deposition@25 → Etch@26,22.3692,True,True,True
+mtbf,MTBF (전 그룹),low,0.5,inf,nan,32.1744,1.9104,inf,nan,Deposition,0.9154,nan,Photo@22 → Deposition@24 → Etch@25,21.6824,True,True,True
+mtbf,MTBF (전 그룹),high,1.5,25.5858,0.8223,22.0646,0.4068,3.5212,0.9421,Deposition,0.8632,0.9154,Photo@24 → Deposition@26 → Etch@26,23.6159,True,True,True
+cv,처리 시간 변동 CV,low,0.0,30.8755,0.9674,23.4371,0.3408,7.4384,1.0382,Deposition,0.8742,0.937,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+cv,처리 시간 변동 CV,high,0.0866,31.0843,1.1946,24.1328,0.5328,6.9515,1.1928,Deposition,0.8785,0.94,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+clean_min,Clean 최소 배치,low,2,31.9879,5.042,24.1748,0.5567,7.8132,5.2209,Clean,0.9616,0.9363,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,False
+clean_min,Clean 최소 배치,high,4,31.2792,1.771,24.2678,0.557,7.0114,1.7221,Deposition,0.8789,0.9377,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+clean_pt,Clean 배치 시간,low,0.9,27.7827,1.6615,22.3581,0.6213,5.4246,1.7252,Deposition,0.8769,0.9323,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
+clean_pt,Clean 배치 시간,high,1.1,33.352,1.824,25.4026,0.7079,7.9494,2.0236,Deposition,0.875,0.9353,Photo@24 → Deposition@25 → Etch@26,23.1009,True,True,True
