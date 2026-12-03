@@ -2,7 +2,7 @@
 
 가상의 반도체 FAB 구간을 위한 생산·정비 관리 및 분석 프로젝트입니다. 목표와 로드맵은 [계획서](docs/PLAN.md)에 있습니다.
 
-현재 API는 설비 정보 등록·수정·조회와 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
+현재 API는 설비 정보 등록·수정·조회, 설비 상태(SEMI E10) 기록, 고장·PM 기록과 MTBF·MTTR 계산, 사용자 계정 관리를 제공합니다. 설비는 반도체 설비 그룹과 베이 정보를 가집니다.
 
 ## Windows에서 실행
 
@@ -59,6 +59,14 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/equipment/{id}` | 설비 한 대 조회 | 네 가지 업무 역할 |
 | `POST /api/equipment` | 설비 등록 | 시스템 관리자 |
 | `PUT /api/equipment/{id}` | 설비 코드·이름·그룹·베이 수정 (조회로 받은 `rowVersion` 필요) | 시스템 관리자 |
+| `GET /api/equipment/{id}/states` | 설비 상태 기록 조회 (`from`, `to`로 기간 지정) | 네 가지 업무 역할 |
+| `POST /api/equipment/{id}/states` | 설비 상태 변경 기록 | 시스템 관리자, 현장 작업자, 정비 담당자 |
+| `GET /api/equipment/{id}/failures` | 고장 기록 조회 (`from`, `to`로 기간 지정) | 네 가지 업무 역할 |
+| `POST /api/equipment/{id}/failures` | 고장 기록 (원인 분류, 시작·종료 시각) | 시스템 관리자, 정비 담당자 |
+| `GET /api/equipment/{id}/preventive-maintenance` | PM 기록 조회 (`from`, `to`로 기간 지정) | 네 가지 업무 역할 |
+| `POST /api/equipment/{id}/preventive-maintenance` | PM 기록 (시작·종료 시각) | 시스템 관리자, 정비 담당자 |
+| `GET /api/equipment/{id}/reliability` | 설비 한 대의 기간별 MTBF·MTTR (`from`, `to` 필수) | 네 가지 업무 역할 |
+| `GET /api/equipment/reliability` | 설비 그룹의 기간별 MTBF·MTTR (`type`, `from`, `to` 필수) | 네 가지 업무 역할 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
@@ -75,6 +83,79 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `Metrology` | 계측 | 두께·선폭 측정 |
 
 `bay`는 설비가 놓인 베이 코드입니다(필수, 20자 이하, 영문·숫자·`-`·`_`). 설비 코드처럼 대문자로 바꿔 저장하므로 `photo-01`은 `PHOTO-01`이 됩니다. 베이는 별도 목록 없이 코드 문자열로만 관리합니다.
+
+### 설비 상태 기록 (SEMI E10)
+
+설비 상태 변경은 "이 시각부터 이 상태가 되었다"는 기록 한 건으로 저장합니다. 한 상태는 같은 설비의 다음 기록 시각까지 이어집니다. `state`는 SEMI E10의 여섯 가지 기본 상태 중 하나이며 대소문자를 구분합니다.
+
+| `state` | 의미 |
+|---|---|
+| `Productive` | 생산 중 (제품 웨이퍼 가공) |
+| `Standby` | 생산 가능하지만 대기 중 (로트·작업자 없음 등) |
+| `Engineering` | 공정·설비 개발이나 엔지니어링 실험 |
+| `ScheduledDowntime` | 계획된 정지 (PM, 소모품 교체 등) |
+| `UnscheduledDowntime` | 계획되지 않은 정지 (고장, 알람 등) |
+| `NonScheduled` | 가동 계획이 없는 시간 (휴무, 미설치 등) |
+
+```powershell
+$states = "$api/api/equipment/$($equipment.id)/states"
+Invoke-RestMethod $states -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' `
+    -Body (@{ state = 'UnscheduledDowntime'; startedAt = '2026-12-01T10:00:00+09:00'; note = '진공 알람' } | ConvertTo-Json)
+Invoke-RestMethod "${states}?from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00Z" -Headers $headers
+```
+
+- `startedAt`은 시간대 오프셋을 포함한 ISO 8601 시각입니다(`Z` 또는 `+09:00`). 서버는 UTC로 바꿔 저장하고 응답도 UTC로 반환합니다.
+- 조회의 `from`, `to`는 선택이며, `from` 이상 `to` 미만의 기록을 시각 순으로 반환합니다. 쿼리 문자열의 `+`는 공백으로 해석되므로 `Z`(UTC) 형식을 사용합니다. `from`이 `to`보다 늦거나 같으면 `400`입니다. 범위 시작 시점의 상태는 `from` 직전 기록이므로, 상태별 시간을 계산할 때는 범위를 조금 앞에서 시작해 조회합니다.
+- 기록 순서는 시각 순이 아니어도 됩니다. 시뮬레이션 결과처럼 과거 기록을 나중에 넣을 수 있습니다. 같은 설비에 같은 시각(UTC 기준) 기록이 이미 있으면 `409`입니다.
+- 미래 시각도 막지 않습니다(합성 데이터의 시뮬레이션 시각을 그대로 쓰기 위해서).
+- 응답의 `recordedBy`는 기록한 사용자 이름입니다. 기록은 수정·삭제할 수 없습니다.
+
+상태 기록 권한은 설비를 직접 다루는 현장 작업자·정비 담당자와 시스템 관리자에게 주고, 생산관리자는 조회만 합니다.
+
+### 고장·PM 기록
+
+고장(`failures`)과 PM(예방 정비, `preventive-maintenance`)은 설비가 멈춘 구간 하나를 시작·종료 시각으로 기록합니다. 수리나 정비가 끝난 뒤 한 번에 기록하며, 진행 중인 정지는 아직 기록하지 않습니다.
+
+```powershell
+$failures = "$api/api/equipment/$($equipment.id)/failures"
+Invoke-RestMethod $failures -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' `
+    -Body (@{ cause = 'Vacuum'; startedAt = '2026-12-01T09:00:00+09:00'; endedAt = '2026-12-01T11:30:00+09:00'; note = '펌프 정지' } | ConvertTo-Json)
+Invoke-RestMethod "$api/api/equipment/$($equipment.id)/preventive-maintenance" -Method Post -Headers $headers `
+    -ContentType 'application/json; charset=utf-8' -Body (@{ startedAt = '2026-12-02T00:00:00Z'; endedAt = '2026-12-02T04:00:00Z' } | ConvertTo-Json)
+Invoke-RestMethod "$api/api/equipment/$($equipment.id)/reliability?from=2026-12-01T00:00:00Z&to=2026-12-31T00:00:00Z" -Headers $headers
+Invoke-RestMethod "$api/api/equipment/reliability?type=Photo&from=2026-12-01T00:00:00Z&to=2026-12-31T00:00:00Z" -Headers $headers
+```
+
+- 고장의 `cause`는 파레토 분석용 원인 분류로 다음 중 하나입니다(대소문자 구분): `Mechanical`(기계), `Electrical`(전기), `Vacuum`(진공), `Process`(공정 이상), `Transfer`(웨이퍼 반송·로봇), `Software`, `Other`. PM에는 원인이 없습니다.
+- 시각은 상태 기록과 같이 오프셋 포함 ISO 8601이며 UTC로 저장·응답합니다. 응답의 `durationHours`는 `endedAt - startedAt`(시간)입니다.
+- `endedAt`이 `startedAt`보다 늦지 않거나, 원인이 없거나 알 수 없으면 `400`입니다. 없는 설비는 `404`입니다.
+- 같은 설비의 고장·PM 구간이 서로 겹치면 정지 시간이 두 번 계산되므로 `409`입니다. 끝 시각과 다음 시작 시각이 같은 것은 겹침이 아닙니다. 겹침은 저장 전에 조회로 검사하므로, 같은 설비에 동시에 들어온 두 요청이 모두 저장될 가능성은 남아 있습니다.
+- 목록 조회의 `from`, `to`는 상태 기록과 같이 선택이며 시작 시각이 `from` 이상 `to` 미만인 기록을 반환합니다.
+- 고장·PM 기록과 설비 상태 기록(`states`)은 서로 독립입니다. 고장을 기록해도 상태가 자동으로 `UnscheduledDowntime`이 되지 않습니다.
+
+### MTBF·MTTR 계산
+
+`reliability`는 기간 [`from`, `to`)의 고장·PM 기록으로 MTBF와 MTTR을 계산합니다. `from`, `to`는 필수이며, 설비 그룹용 경로에는 `type`(설비 그룹)도 필요합니다. 시간 단위는 모두 시간(hour)입니다.
+
+| 응답 필드 | 정의 |
+|---|---|
+| `periodHours` | (`to` − `from`) × 대상 설비 대수 |
+| `failureDowntimeHours` | 고장 구간 중 기간 안에 든 부분의 합 (기간 경계에서 자름) |
+| `pmHours` | PM 구간 중 기간 안에 든 부분의 합 (기간 경계에서 자름) |
+| `operatingHours` | `periodHours` − `failureDowntimeHours` − `pmHours` |
+| `failureCount` | 시작 시각이 기간 안인 고장 건수 |
+| `repairHours` | 그 고장들의 전체 수리 시간(`endedAt` − `startedAt`) 합. 기간을 넘겨 끝난 고장도 끝까지 셈 |
+| `mtbfHours` | `operatingHours` ÷ `failureCount` |
+| `mttrHours` | `repairHours` ÷ `failureCount` |
+| `failuresByCause` | 원인별 고장 건수와 수리 시간, 건수 많은 순 (파레토용) |
+
+- 고장이 0건이면 `mtbfHours`, `mttrHours`는 `null`입니다.
+- 기간 전에 시작해 기간 안에서 끝난 고장은 건수에 넣지 않고, 기간 안의 정지 시간만 `failureDowntimeHours`에 반영합니다.
+- 그룹 계산은 그 그룹의 모든 설비 값을 더한 뒤 나눕니다(설비별 MTBF의 평균이 아님). 그룹에 설비가 없으면 `equipmentCount`가 0이고 나머지는 0 또는 `null`입니다.
+- 설비 설치일은 기록하지 않으므로, 기간 중간에 등록한 설비도 기간 전체를 가동 가능 시간으로 셉니다.
+- 이 MTBF는 기간에서 고장·PM 시간을 뺀 시간 기준입니다. SEMI E10의 MTBFp(생산 시간 `Productive` 기준)와는 다르며, 상태 기록으로 계산하는 지표는 아직 없습니다.
+
+고장·PM 기록 권한은 정비 담당자와 시스템 관리자에게 주고, 현장 작업자와 생산관리자는 조회와 MTBF·MTTR 계산만 합니다.
 
 사용자 역할은 `SystemAdministrator`, `ProductionManager`, `Operator`, `MaintenanceTechnician` 중 하나입니다. 이미 있는 사용자 이름(대소문자 구분 없음)은 `409`, 비밀번호 조건 미달이나 알 수 없는 역할은 `400`입니다.
 
@@ -98,7 +179,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 docker compose run --rm --build test
 ```
 
-xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 중복 및 권한 처리를 확인합니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
 
 ## DB 스키마 변경 (EF Core 마이그레이션)
 
