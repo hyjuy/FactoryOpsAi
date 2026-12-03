@@ -194,7 +194,7 @@
 
 <header>
   <h1>FactoryOps AI · 전체 기획 한눈에 보기</h1>
-  <p>가상 반도체 FAB 구간 하나를 설계하고, 운영 데이터를 모아 분석·시뮬레이션한 뒤 개선 결정까지 내리는 생산기술 포트폴리오 · 기준: <code>docs/PLAN.md</code> (2026-12-02)</p>
+  <p>가상 반도체 FAB 구간 하나를 설계하고, 운영 데이터를 모아 분석·시뮬레이션한 뒤 개선 결정까지 내리는 생산기술 포트폴리오 · 기준: <code>docs/PLAN.md</code> (2026-12-03 갱신)</p>
   <nav class="toc">
     <a href="#flow">1. 큰 흐름</a>
     <a href="#now">2. 지금 위치</a>
@@ -245,33 +245,23 @@
 <!-- 2. 지금 위치 -->
 <section id="now">
   <h2><span class="num">2</span>지금 어디까지 왔나</h2>
-  <p class="lead">로드맵 0~12단계 중 기반 공사(0~1단계)가 끝났고, 다음은 <b>2단계 기초 학습</b>입니다.</p>
+  <p class="lead">0~8단계가 끝나 <b>설계 → 데이터 수집 → 시뮬레이션</b>까지 이어졌습니다. 지금은 <b>9단계(데이터 연결)·10단계(디스패칭)</b>와 시나리오 2~5 분석을 진행 중이고, 마지막으로 12단계 포트폴리오를 정리합니다.</p>
   <div class="card">
     <div class="progress-bar">
-      <div class="pb-done" title="0단계: API·로그인·마이그레이션·동시수정·계정">0</div>
-      <div class="pb-done" title="1단계: Git 시작">1</div>
-      <div class="pb-next" title="2단계: 기초 학습">2 ◀</div>
-      <div class="pb-todo">3</div>
-      <div class="pb-todo">4</div>
-      <div class="pb-todo">5</div>
-      <div class="pb-todo">6</div>
-      <div class="pb-todo">7</div>
-      <div class="pb-todo">8</div>
-      <div class="pb-todo">9</div>
-      <div class="pb-todo">10</div>
-      <div class="pb-opt">11</div>
-      <div class="pb-todo">12</div>
+      <div class="pb-done">0</div><div class="pb-done">1</div><div class="pb-done">2</div><div class="pb-done">3</div>
+      <div class="pb-done">4</div><div class="pb-done">5</div><div class="pb-done">6</div><div class="pb-done">7</div>
+      <div class="pb-done">8</div><div class="pb-next">9 ◀</div><div class="pb-next">10 ◀</div><div class="pb-opt">11</div><div class="pb-todo">12</div>
     </div>
     <div class="legend">
       <span class="lg-done">완료</span>
-      <span class="lg-next">다음 할 일</span>
+      <span class="lg-next">진행 중</span>
       <span class="lg-todo">할 일</span>
-      <span class="lg-opt">필요하면 (선택)</span>
+      <span class="lg-opt">API에는 만들지 않음 (잠정)</span>
     </div>
     <div class="stats">
-      <div class="stat"><b>2 / 13</b><small>단계 완료 (0·1단계)</small></div>
-      <div class="stat"><b>7개</b><small>API 엔드포인트 동작 중 (로그인·설비·사용자)</small></div>
-      <div class="stat"><b>0 / 5</b><small>분석 시나리오 착수 — 4단계부터 시작</small></div>
+      <div class="stat"><b>9 / 13</b><small>단계 완료 (0~8단계, 3단계 숫자는 초안)</small></div>
+      <div class="stat"><b>PR 10개 병합</b><small>CI가 모든 PR에서 API·Python 테스트 실행</small></div>
+      <div class="stat"><b>1 / 5</b><small>시나리오 결론 도출 (S1: Photo가 병목, 하루 24로트 전에 +1대) · 2~5 진행 중</small></div>
     </div>
   </div>
 </section>
@@ -359,15 +349,15 @@
       <div class="group"><h4>📏 계측</h4><code>Metrology</code><p>두께·선폭 측정</p></div>
     </div>
 
-    <h4 style="margin:22px 0 4px">아직 정해야 할 숫자 <span class="badge b-next">3단계에서 확정</span></h4>
+    <h4 style="margin:22px 0 4px">정한 숫자 <span class="badge b-next">초안 · 사용자 확정 필요</span></h4>
     <div class="facts">
-      <div class="fact"><b>그룹별 설비 대수</b>미정</div>
-      <div class="fact"><b>단계별 처리 시간</b>미정</div>
-      <div class="fact"><b>하루 투입 로트 수</b>미정</div>
-      <div class="fact"><b>MTBF · MTTR</b>미정</div>
-      <div class="fact"><b>PM 주기·소요 시간</b>미정</div>
-      <div class="fact"><b>Q-time (세정→증착)</b>미정</div>
-      <div class="fact" style="grid-column: span 2"><b>참고 후보</b>공개 벤치마크 SMT2020, MIMAC (구할 수 있는지·이용 조건 확인 필요)</div>
+      <div class="fact"><b>그룹별 설비 대수</b>Clean 2 · Dep 4 · Photo 4 · Etch 5 · Metro 2</div>
+      <div class="fact"><b>단계별 처리 시간</b>세정 배치 90분, 증착 60 · 포토 65 · 식각 75 · 계측 20분</div>
+      <div class="fact"><b>하루 투입 로트 수</b>22로트 → Photo 가동률 85.7%</div>
+      <div class="fact"><b>MTBF · MTTR</b>168h · 0.6~11.8h (SMT2020)</div>
+      <div class="fact"><b>PM 주기·소요 시간</b>주간·월간·분기 (SMT2020)</div>
+      <div class="fact"><b>Q-time (세정→증착)</b>4h (가정)</div>
+      <div class="fact" style="grid-column: span 2"><b>데이터셋</b>SMT2020·MIMAC 다운로드 가능, 명시된 라이선스 없음 → 원본은 커밋하지 않고 숫자만 인용</div>
     </div>
   </div>
 </section>
@@ -378,13 +368,13 @@
   <p class="lead">실선 상자는 이미 만들어진 부분, 점선 상자는 앞으로 만들 부분입니다. 운영 데이터는 시뮬레이션이 만든 <b>합성 데이터</b>입니다.</p>
   <div class="card">
     <div class="arch">
-      <div class="box planned">
-        <span class="badge b-plan">8단계</span>
+      <div class="box built">
+        <span class="badge b-done">완료</span>
         <h4>🎲 SimPy 시뮬레이션</h4>
         <ul>
           <li>재진입 흐름</li>
           <li>고장·PM 발생</li>
-          <li>디스패칭 규칙 (10단계)</li>
+          <li>디스패칭 규칙 (10단계, 진행 중)</li>
         </ul>
       </div>
       <div class="harrow">➜<small>합성 운영<br>데이터 기록</small></div>
@@ -402,20 +392,20 @@
             <span>시스템 관리자</span><span>생산관리자</span><span>현장 작업자</span><span>정비 담당자</span>
           </div>
         </div>
-        <div class="box planned">
-          <span class="badge b-plan">5~7단계</span>
-          <h4>➕ 추가할 기록</h4>
+        <div class="box built">
+          <span class="badge b-done">5~7단계 완료</span>
+          <h4>➕ 추가한 기록</h4>
           <ul>
             <li>반도체 설비 그룹·베이 정보 (5)</li>
             <li>E10 기준 설비 상태 (6)</li>
             <li>고장·PM 기록, MTBF·MTTR (7)</li>
-            <li style="list-style:'◌ '">로트·공정 경로 (11, 선택)</li>
+            <li style="list-style:'◌ '">대량 가져오기·상태 요약 API (진행 중)</li>
           </ul>
         </div>
       </div>
       <div class="harrow">➜<small>SQL로<br>조회</small></div>
       <div class="box planned">
-        <span class="badge b-plan">4·9단계</span>
+        <span class="badge b-next">4단계 완료 · 9단계 진행 중</span>
         <h4>📊 분석</h4>
         <ul>
           <li>Capacity · Operating Curve (엑셀/Python)</li>
@@ -453,36 +443,36 @@
     </div>
 
     <div class="phase">
-      <div class="ph-title"><b>📚 준비</b><small>도메인 공부와 숫자 확정</small><div class="bar" style="background:var(--amber)"></div></div>
+      <div class="ph-title"><b>📚 준비</b><small>도메인 공부와 숫자 확정</small><div class="bar" style="background:var(--green)"></div></div>
       <div class="tasks">
-        <div class="task next"><div class="no">2</div><div class="t">기초 학습<small>8대 공정, FAB 구조, WIP·사이클 타임·OEE, SEMI E10</small></div><div class="sc"><span>전체</span></div></div>
-        <div class="task"><div class="no">3</div><div class="t">가상 FAB 숫자 확정<small>공개 데이터셋(SMT2020, MIMAC) 조사 포함</small></div><div class="sc"><span>전체</span></div></div>
+        <div class="task done"><div class="no">2</div><div class="t">기초 학습<small>8대 공정, FAB 구조, WIP·사이클 타임·OEE, SEMI E10</small></div><div class="sc"><span class="badge b-done">완료</span><span>전체</span></div></div>
+        <div class="task"><div class="no">3</div><div class="t">가상 FAB 숫자 확정<small>공개 데이터셋(SMT2020, MIMAC) 조사 포함 · docs/FAB_MODEL.md</small></div><div class="sc"><span class="badge b-next">초안 · 확정 필요</span><span>전체</span></div></div>
       </div>
     </div>
 
     <div class="phase">
       <div class="ph-title"><b>🧮 첫 분석</b><small>시뮬레이션 전 손계산</small><div class="bar" style="background:var(--violet)"></div></div>
       <div class="tasks">
-        <div class="task"><div class="no">4</div><div class="t">Capacity 계산과 Operating Curve<small>엑셀 또는 Python</small></div><div class="sc"><span>S1</span></div></div>
+        <div class="task done"><div class="no">4</div><div class="t">Capacity 계산과 Operating Curve<small>엑셀 또는 Python</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span></div></div>
       </div>
     </div>
 
     <div class="phase">
       <div class="ph-title"><b>🗄️ 데이터 기록 확장</b><small>FactoryOps API 기능 추가</small><div class="bar" style="background:var(--blue)"></div></div>
       <div class="tasks">
-        <div class="task"><div class="no">5</div><div class="t">설비 종류를 반도체 설비 그룹으로 변경, 베이 정보 추가<small>현재 값 Cnc·Conveyor → Clean·Deposition·Photo·Etch·Metrology</small></div><div class="sc"><span>S1</span></div></div>
-        <div class="task"><div class="no">6</div><div class="t">설비 상태 기록 (SEMI E10 기준)</div><div class="sc"><span>S3</span></div></div>
-        <div class="task"><div class="no">7</div><div class="t">고장·PM 기록, MTBF·MTTR 계산</div><div class="sc"><span>S3</span></div></div>
+        <div class="task done"><div class="no">5</div><div class="t">설비 종류를 반도체 설비 그룹으로 변경, 베이 정보 추가<small>Cnc·Conveyor → Clean·Deposition·Photo·Etch·Metrology</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span></div></div>
+        <div class="task done"><div class="no">6</div><div class="t">설비 상태 기록 (SEMI E10 기준)</div><div class="sc"><span class="badge b-done">완료</span><span>S3</span></div></div>
+        <div class="task done"><div class="no">7</div><div class="t">고장·PM 기록, MTBF·MTTR 계산</div><div class="sc"><span class="badge b-done">완료</span><span>S3</span></div></div>
       </div>
     </div>
 
     <div class="phase">
       <div class="ph-title"><b>🎲 시뮬레이션 &amp; 분석</b><small>포트폴리오의 핵심 구간</small><div class="bar" style="background:var(--green)"></div></div>
       <div class="tasks">
-        <div class="task"><div class="no">8</div><div class="t">SimPy 기본 시뮬레이션<small>재진입 흐름, 고장, PM</small></div><div class="sc"><span>S1</span><span>S2</span><span>S3</span></div></div>
-        <div class="task"><div class="no">9</div><div class="t">시뮬레이션 결과를 FactoryOps에 기록하고 SQL·pandas로 분석</div><div class="sc"><span>S2</span><span>S3</span></div></div>
-        <div class="task"><div class="no">10</div><div class="t">디스패칭 규칙과 Q-time 비교</div><div class="sc"><span>S4</span></div></div>
-        <div class="task opt"><div class="no">11</div><div class="t">로트와 공정 경로, 투입·완료 기록 <span class="badge b-opt">필요하면</span></div><div class="sc"><span>S2</span></div></div>
+        <div class="task done"><div class="no">8</div><div class="t">SimPy 기본 시뮬레이션<small>재진입 흐름, 고장, PM</small></div><div class="sc"><span class="badge b-done">완료</span><span>S1</span><span>S2</span><span>S3</span></div></div>
+        <div class="task next"><div class="no">9</div><div class="t">시뮬레이션 결과를 FactoryOps에 기록하고 SQL·pandas로 분석</div><div class="sc"><span>S2</span><span>S3</span></div></div>
+        <div class="task next"><div class="no">10</div><div class="t">디스패칭 규칙과 Q-time 비교</div><div class="sc"><span>S4</span></div></div>
+        <div class="task opt"><div class="no">11</div><div class="t">로트와 공정 경로, 투입·완료 기록 <span class="badge b-opt">API에는 만들지 않음 (잠정)</span><small>시뮬레이션 lot_log와 SQL 분석에서만 다룸</small></div><div class="sc"><span>S2</span></div></div>
       </div>
     </div>
 
@@ -611,10 +601,10 @@
   <h2><span class="num">9</span>아직 정하지 않은 것</h2>
   <p class="lead">진행하면서 결정해야 할 항목입니다.</p>
   <div class="open">
-    <div class="oq">가상 FAB의 가정값 전부<small>설비 대수, 처리 시간, 투입량, MTBF·MTTR, PM, Q-time → 3단계</small></div>
-    <div class="oq">SMT2020 · MIMAC 데이터셋<small>구할 수 있는지와 이용 조건</small></div>
-    <div class="oq">OHT 반송을 시뮬레이션에 넣을지<small>넣는다면 어느 정도로 상세하게</small></div>
-    <div class="oq">로트·공정 경로 기록(11단계)의 위치<small>FactoryOps에 만들지, 시뮬레이션 안에서만 다룰지</small></div>
+    <div class="oq">가상 FAB 숫자 초안 확정<small>하루 22로트, 세정 배치 90분·3~4로트, 식각 75분, Q-time 4h → FAB_MODEL.md 8장</small></div>
+    <div class="oq">SMT2020 · MIMAC 원본 처리<small>원본은 커밋하지 않고 숫자만 인용 중 · MIMAC 이용을 담당자에게 이메일로 알릴지</small></div>
+    <div class="oq">OHT 반송 <span class="badge b-next">잠정: 모델링 안 함</span><small>포트폴리오의 한계로 명시</small></div>
+    <div class="oq">로트·공정 경로 기록(11단계) <span class="badge b-next">잠정: API에는 만들지 않음</span><small>시뮬레이션 lot_log와 SQL 분석에서만 다룸</small></div>
   </div>
 </section>
 
