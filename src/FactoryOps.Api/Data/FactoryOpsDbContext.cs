@@ -1,6 +1,7 @@
 using FactoryOps.Api.Equipment;
 using FactoryOps.Api.Imports;
 using FactoryOps.Api.Maintenance;
+using FactoryOps.Api.Spc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,9 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
     public DbSet<EquipmentItem> Equipment => Set<EquipmentItem>();
     public DbSet<EquipmentStateEvent> EquipmentStateEvents => Set<EquipmentStateEvent>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<SensorReading> SensorReadings => Set<SensorReading>();
+    public DbSet<SpcLimit> SpcLimits => Set<SpcLimit>();
+    public DbSet<SpcAlarm> SpcAlarms => Set<SpcAlarm>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,6 +65,53 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
             table.HasCheckConstraint("CK_MaintenanceRecords_KindCause",
                 $"([Kind] = '{MaintenanceKinds.Failure}' AND [Cause] IS NOT NULL AND {SqlIn("Cause", FailureCauses.All)}) " +
                 $"OR ([Kind] = '{MaintenanceKinds.PreventiveMaintenance}' AND [Cause] IS NULL)");
+        });
+
+        var readings = modelBuilder.Entity<SensorReading>();
+        readings.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        // 설비·항목별 시간 순 조회와 SPC 판정(최근 7점 조회)에 쓰는 인덱스입니다.
+        // 같은 설비·항목·시각·RunId의 값은 하나뿐입니다 (RunId가 없는 값끼리도 같은 것으로 봅니다).
+        readings.HasIndex(item => new { item.EquipmentId, item.Parameter, item.MeasuredAt, item.RunId }).IsUnique();
+        readings.Property(item => item.Parameter).HasMaxLength(32).IsUnicode(false);
+        readings.Property(item => item.LotId).HasMaxLength(64);
+        ConfigureSource(readings.Property(item => item.Source), readings.Property(item => item.RunId));
+        readings.ToTable("SensorReadings", table =>
+        {
+            table.HasCheckConstraint("CK_SensorReadings_Parameter", SqlIn("Parameter", SensorParameters.All));
+            table.HasCheckConstraint("CK_SensorReadings_Source", SqlIn("Source", RecordSources.All));
+        });
+
+        var limits = modelBuilder.Entity<SpcLimit>();
+        limits.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        limits.HasIndex(item => new { item.EquipmentId, item.Parameter }).IsUnique();
+        limits.Property(item => item.Parameter).HasMaxLength(32).IsUnicode(false);
+        limits.Property(item => item.Rules).HasMaxLength(32).IsUnicode(false);
+        limits.Property(item => item.UpdatedBy).HasMaxLength(256);
+        limits.Ignore(item => item.RuleList);
+        limits.ToTable("SpcLimits", table =>
+        {
+            table.HasCheckConstraint("CK_SpcLimits_Parameter", SqlIn("Parameter", SensorParameters.All));
+            table.HasCheckConstraint("CK_SpcLimits_Sigma", "[Sigma] > 0");
+        });
+
+        var alarms = modelBuilder.Entity<SpcAlarm>();
+        alarms.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        // 같은 설비·항목·규칙·RunId에 Open 알람은 하나뿐입니다. 판정은 설비 잠금 안에서 하지만 DB에서도 막습니다.
+        alarms.HasIndex(item => new { item.EquipmentId, item.Parameter, item.Rule, item.RunId })
+            .IsUnique().HasFilter($"[Status] = '{AlarmStatuses.Open}'");
+        alarms.HasIndex(item => new { item.EquipmentId, item.MeasuredAt });
+        alarms.Property(item => item.Parameter).HasMaxLength(32).IsUnicode(false);
+        alarms.Property(item => item.Rule).HasMaxLength(8).IsUnicode(false);
+        alarms.Property(item => item.Status).HasMaxLength(16).IsUnicode(false);
+        alarms.Property(item => item.AcknowledgedBy).HasMaxLength(256);
+        alarms.Property(item => item.ClosedBy).HasMaxLength(256);
+        alarms.Property(item => item.Action).HasMaxLength(500);
+        ConfigureSource(alarms.Property(item => item.Source), alarms.Property(item => item.RunId));
+        alarms.ToTable("SpcAlarms", table =>
+        {
+            table.HasCheckConstraint("CK_SpcAlarms_Rule", SqlIn("Rule", WesternElectricRules.All));
+            table.HasCheckConstraint("CK_SpcAlarms_Status", SqlIn("Status", AlarmStatuses.All));
+            table.HasCheckConstraint("CK_SpcAlarms_Source", SqlIn("Source", RecordSources.All));
         });
     }
 

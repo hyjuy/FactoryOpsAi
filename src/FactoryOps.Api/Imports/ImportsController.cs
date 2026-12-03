@@ -204,7 +204,7 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
         NormalizeCode(code) is { } key && equipment.TryGetValue(key, out var id) ? id : null;
 
     // 설비 등록 API와 같이 코드는 대문자로 저장되어 있습니다 (시뮬레이션의 Photo-01 → PHOTO-01).
-    private static string? NormalizeCode(string? code) =>
+    internal static string? NormalizeCode(string? code) =>
         string.IsNullOrWhiteSpace(code) ? null : code.Trim().ToUpperInvariant();
 
     private static string? NoteError(string? note) =>
@@ -212,7 +212,7 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
 
     private static string? CleanNote(string? note) => string.IsNullOrWhiteSpace(note) ? null : note.Trim();
 
-    private static string? CleanRunId(string? runId) => string.IsNullOrWhiteSpace(runId) ? null : runId.Trim();
+    internal static string? CleanRunId(string? runId) => string.IsNullOrWhiteSpace(runId) ? null : runId.Trim();
 
     private async Task<ActionResult<ImportResponse>> SaveAsync<T>(List<T> items, CancellationToken cancellationToken) where T : class
     {
@@ -232,9 +232,11 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
     }
 
     // 몇 번째 기록(0부터 셈)이 틀렸는지 ProblemDetails의 index로 알립니다.
-    private ObjectResult RecordError(int index, string message)
+    private ObjectResult RecordError(int index, string message) => RecordError(this, index, message);
+
+    internal static ObjectResult RecordError(ControllerBase controller, int index, string message)
     {
-        var problem = ProblemDetailsFactory.CreateProblemDetails(HttpContext, 400, $"Record {index} is invalid. Nothing was imported.", detail: message);
+        var problem = controller.ProblemDetailsFactory.CreateProblemDetails(controller.HttpContext, 400, $"Record {index} is invalid. Nothing was imported.", detail: message);
         problem.Extensions["index"] = index;
         return new ObjectResult(problem) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
     }
