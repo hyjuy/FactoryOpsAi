@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif">
+<rect width="760" height="300" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">생산관리 일일 지표: move, 재공, turn, 사이클 타임</text>
+<g font-size="12">
+<rect x="20" y="50" width="200" height="80" rx="8" fill="#e8f0fd" stroke="#2f6fdb"/><text x="120" y="78" text-anchor="middle" font-weight="700">Move (하루)</text><text x="120" y="100" text-anchor="middle">웨이퍼가 한 단계를</text><text x="120" y="116" text-anchor="middle">끝낸 횟수의 합</text>
+<rect x="280" y="50" width="200" height="80" rx="8" fill="#fdf0e3" stroke="#e07a1f"/><text x="380" y="78" text-anchor="middle" font-weight="700">평균 재공 (WIP)</text><text x="380" y="100" text-anchor="middle">FAB 안에 있는</text><text x="380" y="116" text-anchor="middle">웨이퍼 수</text>
+<rect x="540" y="50" width="200" height="80" rx="8" fill="#e6f4f1" stroke="#2a9d8f"/><text x="640" y="78" text-anchor="middle" font-weight="700">Turn (하루)</text><text x="640" y="100" text-anchor="middle">= Move ÷ 평균 재공</text><text x="640" y="116" text-anchor="middle">웨이퍼 1장이 하루 몇 단계</text>
+<text x="250" y="96" font-size="20" text-anchor="middle">÷</text><text x="510" y="96" font-size="20" text-anchor="middle">=</text>
+<rect x="160" y="160" width="440" height="56" rx="8" fill="#f0eafc" stroke="#7a4fd0"/>
+<text x="380" y="184" text-anchor="middle" font-weight="700">앞으로의 사이클 타임 (일) ≈ 공정 단계 수 ÷ Turn</text>
+<text x="380" y="204" text-anchor="middle">Turn이 떨어지면 → 사이클 타임이 늘어날 조기 신호</text>
+<line x1="640" y1="130" x2="560" y2="160" stroke="#7a4fd0"/>
+<text x="20" y="246">이 모델 예시: 하루 8,250 move, 평균 재공 약 20로트(500장) → Turn ≈ 16.5 단계/일</text>
+<text x="20" y="266">→ 15단계 ÷ 16.5 ≈ 0.9일 ≈ 22시간. 시뮬레이션 사이클 타임(약 22시간)과 맞는다 (Little's Law와 같은 이야기)</text>
+</g>
+<text x="20" y="290" font-size="11" fill="#5f6b7a">정의는 FabTime(INFICON) 기준. 예시 숫자는 PLAN.md 2장의 규모 값</text>
+</svg>

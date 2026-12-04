@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif">
+<rect width="760" height="330" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">설비 한 대가 발주에서 양산까지 가는 길 (Photo 증설 예, 12개월)</text>
+<g font-size="11">
+<g fill="#5f6b7a"><text x="180" y="54">0</text><text x="275" y="54">2</text><text x="370" y="54">4</text><text x="465" y="54">6</text><text x="560" y="54">8</text><text x="655" y="54">10</text><text x="735" y="54" text-anchor="end">12개월</text></g>
+<g stroke="#e3e7ec"><line x1="183" y1="60" x2="183" y2="262"/><line x1="278" y1="60" x2="278" y2="262"/><line x1="373" y1="60" x2="373" y2="262"/><line x1="468" y1="60" x2="468" y2="262"/><line x1="563" y1="60" x2="563" y2="262"/><line x1="658" y1="60" x2="658" y2="262"/><line x1="753" y1="60" x2="753" y2="262"/></g>
+<text x="20" y="80">발주·제작 (설비 회사)</text><rect x="183" y="68" width="380" height="18" fill="#9aa5b3"/>
+<text x="20" y="108">자리·유틸리티 준비</text><rect x="278" y="96" width="285" height="18" fill="#2f6fdb" fill-opacity=".6"/>
+<text x="20" y="136">반입·배치 (move-in)</text><rect x="563" y="124" width="24" height="18" fill="#e07a1f"/>
+<text x="20" y="164">연결 (hook-up)</text><rect x="587" y="152" width="47" height="18" fill="#e07a1f" fill-opacity=".75"/>
+<text x="20" y="192">시동·조정 (start-up)</text><rect x="634" y="180" width="47" height="18" fill="#2a9d8f" fill-opacity=".75"/>
+<text x="20" y="220">검증 (qualification)</text><rect x="681" y="208" width="48" height="18" fill="#7a4fd0" fill-opacity=".7"/>
+<text x="20" y="248">양산 이관</text><rect x="729" y="236" width="24" height="18" fill="#1f6f66"/>
+</g>
+<g font-size="11.5" fill="#1c2330">
+<text x="20" y="284">자리·유틸리티 준비: 바닥 보강·진동 받침대, 전력·냉각수·가스 배관을 연결점(POC)까지, 배기 용량 확인 (R4-2 chase, subfab)</text>
+<text x="20" y="302">hook-up: 설비를 POC에 연결 (전기, 가스, 진공, 배기) + subfab에 펌프·칠러 설치 / qual: 시험 웨이퍼로 성능·오버레이·파티클 확인</text>
+</g>
+<text x="20" y="324" font-size="11" fill="#5f6b7a">기간 나눔은 R3-1의 "발주 뒤 12개월 가동" 가정을 단계로 펼친 설명용 예시. 실제 기간은 R4-4에서 근거를 찾아 정한다</text>
+</svg>

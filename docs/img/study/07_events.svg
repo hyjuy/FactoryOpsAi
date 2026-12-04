@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif">
+<rect width="760" height="380" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">설비는 "상태"가 아니라 "이벤트"를 보낸다</text>
+<g font-size="12">
+<rect x="40" y="46" width="160" height="34" rx="6" fill="#fdf0e3" stroke="#e07a1f"/><text x="120" y="68" text-anchor="middle" font-weight="700">설비 (R3-6 시뮬레이터)</text>
+<rect x="300" y="46" width="160" height="34" rx="6" fill="#e8f0fd" stroke="#2f6fdb"/><text x="380" y="68" text-anchor="middle" font-weight="700">호스트 (FactoryOps)</text>
+<rect x="560" y="46" width="160" height="34" rx="6" fill="#e6f4f1" stroke="#2a9d8f"/><text x="640" y="68" text-anchor="middle" font-weight="700">E10 상태 (판단 결과)</text>
+<g stroke="#cfd5dc" stroke-dasharray="4 4"><line x1="120" y1="80" x2="120" y2="350"/><line x1="380" y1="80" x2="380" y2="350"/><line x1="640" y1="80" x2="640" y2="350"/></g>
+<defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#1c2330"/></marker></defs>
+<g stroke="#1c2330" marker-end="url(#m)"><line x1="120" y1="110" x2="378" y2="110"/><line x1="120" y1="165" x2="378" y2="165"/><line x1="120" y1="220" x2="378" y2="220"/><line x1="120" y1="275" x2="378" y2="275"/><line x1="120" y1="330" x2="378" y2="330"/></g>
+<text x="128" y="104" font-size="11">이벤트 ProcessStarted (로트 A)</text>
+<text x="128" y="159" font-size="11">이벤트 ProcessCompleted + 보고서(센서 요약)</text>
+<text x="128" y="214" font-size="11">알람 AlarmSet (진공 누설)</text>
+<text x="128" y="269" font-size="11">이벤트 RepairStarted / AlarmCleared</text>
+<text x="128" y="324" font-size="11">이벤트 ProcessStarted (로트 B)</text>
+<g font-size="11.5"><rect x="575" y="98" width="130" height="22" rx="4" fill="#2a9d8f" fill-opacity=".7"/><text x="640" y="114" text-anchor="middle" fill="#fff">Productive</text>
+<rect x="575" y="153" width="130" height="22" rx="4" fill="#2a9d8f" fill-opacity=".4"/><text x="640" y="169" text-anchor="middle">Standby</text>
+<rect x="575" y="208" width="130" height="22" rx="4" fill="#d1495b" fill-opacity=".75"/><text x="640" y="224" text-anchor="middle" fill="#fff">Unscheduled (대기)</text>
+<rect x="575" y="263" width="130" height="22" rx="4" fill="#d1495b" fill-opacity=".55"/><text x="640" y="279" text-anchor="middle" fill="#fff">Unscheduled (수리)</text>
+<rect x="575" y="318" width="130" height="22" rx="4" fill="#2a9d8f" fill-opacity=".7"/><text x="640" y="334" text-anchor="middle" fill="#fff">Productive</text></g>
+<g stroke="#2f6fdb" marker-end="url(#m)"><line x1="380" y1="110" x2="573" y2="110"/><line x1="380" y1="165" x2="573" y2="165"/><line x1="380" y1="220" x2="573" y2="220"/><line x1="380" y1="275" x2="573" y2="275"/><line x1="380" y1="330" x2="573" y2="330"/></g>
+<text x="476" y="196" text-anchor="middle" font-size="10.5" fill="#2f6fdb">상태 판단 규칙</text>
+</g>
+<text x="20" y="372" font-size="11" fill="#5f6b7a">실제 GEM은 이벤트를 숫자 ID(CEID)로 보내고 S6F11 메시지에 연결된 보고서를 싣는다. 이벤트 이름은 설명용</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif">
+<rect width="760" height="380" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">PM을 거는 세 가지 기준</text>
+<g font-size="12">
+<text x="20" y="58" font-weight="700" fill="#e07a1f">① 카운터 기준: RF 누적 시간(또는 처리 웨이퍼 수)이 기준에 닿으면</text>
+<line x1="60" y1="170" x2="720" y2="170" stroke="#1c2330"/><line x1="60" y1="70" x2="60" y2="170" stroke="#1c2330"/>
+<text x="55" y="86" text-anchor="end" font-size="10.5">RF 시간</text>
+<rect x="60" y="86" width="660" height="18" fill="#f2c14e" fill-opacity=".35"/>
+<text x="715" y="82" text-anchor="end" font-size="10.5">허용 창 (기준의 90~110%)</text>
+<line x1="60" y1="95" x2="720" y2="95" stroke="#e07a1f" stroke-dasharray="5 3"/>
+<polyline fill="none" stroke="#e07a1f" stroke-width="2.5" points="60,170 230,92 230,170 250,170 430,96 430,170 450,170 610,100 610,170 630,170 720,130"/>
+<rect x="230" y="150" width="20" height="20" fill="#9b7bd6" fill-opacity=".6"/><rect x="430" y="150" width="20" height="20" fill="#9b7bd6" fill-opacity=".6"/><rect x="610" y="150" width="20" height="20" fill="#9b7bd6" fill-opacity=".6"/>
+<text x="256" y="146" font-size="10.5" fill="#7a4fd0">PM + 검증</text>
+<text x="20" y="208" font-weight="700" fill="#2a9d8f">② 상태 기준: 센서가 나빠지는 신호를 보이면 (SPC 알람)</text>
+<line x1="60" y1="330" x2="720" y2="330" stroke="#1c2330"/><line x1="60" y1="220" x2="60" y2="330" stroke="#1c2330"/>
+<text x="55" y="236" text-anchor="end" font-size="10.5">반사 전력</text>
+<line x1="60" y1="250" x2="720" y2="250" stroke="#d1495b" stroke-dasharray="5 3"/><text x="715" y="245" text-anchor="end" font-size="10.5" fill="#d1495b">관리 한계</text>
+<polyline fill="none" stroke="#2a9d8f" stroke-width="2.5" points="60,318 120,312 180,300 240,285 300,262 330,248"/>
+<polyline fill="none" stroke="#2a9d8f" stroke-width="2.5" points="350,318 420,314 490,308 560,300 630,290 690,276 720,268"/>
+<rect x="330" y="310" width="20" height="20" fill="#9b7bd6" fill-opacity=".6"/>
+<circle cx="330" cy="248" r="5" fill="#d1495b"/><text x="338" y="240" font-size="10.5" fill="#d1495b">알람 → PM</text>
+<text x="450" y="296" font-size="10.5" fill="#1c2330">drift가 느리면 PM을 늦춘다</text>
+<text x="20" y="358" font-size="12" fill="#1c2330">③ 달력 기준(매주·매월)은 처리량과 무관해서, 바쁜 설비는 늦게, 한가한 설비는 일찍 정비하게 된다. 지금 모델이 이 방식이다.</text>
+</g>
+<text x="20" y="376" font-size="11" fill="#5f6b7a">그래프 모양은 설명용. 카운터 기준은 웨이퍼 수와 RF 시간 중 먼저 넘는 쪽으로 거는 방식이 특허에 기술되어 있다</text>
+</svg>

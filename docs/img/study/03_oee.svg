@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" font-family="sans-serif">
+<rect width="850" height="300" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">OEE (SEMI E79): 설비 시간이 어디서 새나</text>
+<g font-size="12">
+<rect x="20" y="50" width="700" height="30" fill="#cfd5dc"/><text x="30" y="70">전체 시간 100%</text>
+<rect x="20" y="90" width="595" height="30" fill="#2a9d8f" fill-opacity=".35"/><text x="30" y="110">가동 시간 (생산 + 대기 + 엔지니어링)</text>
+<rect x="615" y="90" width="105" height="30" fill="#d1495b" fill-opacity=".6"/><text x="622" y="110" fill="#fff">정지 (PM·고장)</text>
+<rect x="20" y="130" width="500" height="30" fill="#2a9d8f" fill-opacity=".55"/><text x="30" y="150">생산 시간</text>
+<rect x="520" y="130" width="95" height="30" fill="#f2c14e" fill-opacity=".7"/><text x="527" y="150">대기 (일 없음)</text>
+<rect x="20" y="170" width="440" height="30" fill="#2a9d8f" fill-opacity=".75"/><text x="30" y="190" fill="#fff">이론 속도로 환산한 시간</text>
+<rect x="460" y="170" width="60" height="30" fill="#e07a1f" fill-opacity=".6"/><text x="465" y="190" font-size="11">속도 손실</text>
+<rect x="20" y="210" width="410" height="30" fill="#1f6f66"/><text x="30" y="230" fill="#fff">양품 시간 = OEE</text>
+<rect x="430" y="210" width="30" height="30" fill="#7a4fd0" fill-opacity=".6"/><text x="470" y="230" font-size="11">품질 손실 (재작업·폐기)</text>
+</g>
+<g font-size="11.5" fill="#1c2330">
+<text x="830" y="110" text-anchor="end">가용 효율</text><text x="830" y="150" text-anchor="end">운전 효율</text><text x="830" y="190" text-anchor="end">속도 효율</text><text x="830" y="230" text-anchor="end">품질 효율</text>
+</g>
+<text x="20" y="268" font-size="12" fill="#1c2330">OEE = 가용 효율 × 운전 효율 × 속도 효율 × 품질 효율 (운전 × 속도 = 성능 효율)</text>
+<text x="20" y="288" font-size="11" fill="#5f6b7a">E79 가용 효율 = E10 가동 시간 ÷ 전체 시간. 엔지니어링도 가동 시간에 넣는다. 막대 길이는 설명용 예시</text>
+</svg>
