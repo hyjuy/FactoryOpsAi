@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif">
+<rect width="760" height="300" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">로트(25장) 하나의 포토 처리 시간: 지금 모델 vs WPH로 계산</text>
+<text x="20" y="48" font-size="12" fill="#5f6b7a">로트 시간 = 로트 고정 시간(레티클 교체, 정렬, 첫 장 확인) + 25장 ÷ WPH</text>
+<g font-size="12">
+<text x="20" y="92" fill="#1c2330">지금 모델 (SMT2020)</text>
+<rect x="170" y="76" width="520" height="26" fill="#d1495b" fill-opacity=".75"/>
+<text x="700" y="94" fill="#1c2330">65분</text>
+<text x="20" y="142" fill="#1c2330">WPH 190 (최고 생산성)</text>
+<rect x="170" y="126" width="40" height="26" fill="#5f6b7a" fill-opacity=".6"/><rect x="210" y="126" width="63" height="26" fill="#2f6fdb" fill-opacity=".75"/>
+<text x="283" y="144" fill="#1c2330">약 13분 (고정 5 + 25÷190×60≈8)</text>
+<text x="20" y="192" fill="#1c2330">WPH 100 (예시 가정)</text>
+<rect x="170" y="176" width="40" height="26" fill="#5f6b7a" fill-opacity=".6"/><rect x="210" y="176" width="120" height="26" fill="#2f6fdb" fill-opacity=".75"/>
+<text x="340" y="194" fill="#1c2330">약 20분 (고정 5 + 15)</text>
+</g>
+<g font-size="11"><rect x="170" y="222" width="14" height="12" fill="#5f6b7a" fill-opacity=".6"/><text x="190" y="232" fill="#1c2330">로트 고정 시간 (5분, 가정)</text>
+<rect x="360" y="222" width="14" height="12" fill="#2f6fdb" fill-opacity=".75"/><text x="380" y="232" fill="#1c2330">웨이퍼 처리 (25 ÷ WPH)</text></g>
+<line x1="170" y1="66" x2="170" y2="210" stroke="#1c2330"/>
+<text x="20" y="268" font-size="12" fill="#1c2330">하루 노광 1,650장(22로트 × 3층 × 25장)은 WPH 100이면 약 16.5시간 → 노광기 1대로 처리 가능. 지금 모델은 4대가 86% 바쁨.</text>
+<text x="20" y="288" font-size="11" fill="#5f6b7a">WPH 190 = ASML NXT:2000i 공개 최고 생산성 하루 4,600장 ÷ 24시간. 고정 5분과 WPH 100은 설명용 가정값</text>
+</svg>

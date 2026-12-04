@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif">
+<rect width="760" height="380" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">bay/chase + 분리 OHT  vs  ballroom + 통합 OHT</text>
+<g font-size="11">
+<text x="20" y="52" font-weight="700" font-size="12.5">A. bay/chase (지금 R4-2 모델)</text>
+<rect x="20" y="62" width="340" height="220" fill="url(#h)" stroke="#1c2330"/>
+<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#d6dbe1" stroke-width="2"/></pattern></defs>
+<rect x="20" y="160" width="340" height="24" fill="#e8f0fd" stroke="#2f6fdb"/><text x="190" y="176" text-anchor="middle" fill="#2f6fdb">spine: interbay OHT</text>
+<rect x="45" y="70" width="80" height="88" fill="#fff" stroke="#d1495b"/><text x="85" y="118" text-anchor="middle">포토 베이</text>
+<rect x="160" y="70" width="80" height="88" fill="#fff" stroke="#5f6b7a"/><text x="200" y="118" text-anchor="middle">계측 베이</text>
+<rect x="45" y="186" width="80" height="88" fill="#fff" stroke="#e07a1f"/><text x="85" y="234" text-anchor="middle">식각 베이</text>
+<rect x="160" y="186" width="80" height="88" fill="#fff" stroke="#2a9d8f"/><text x="200" y="234" text-anchor="middle">증착 베이</text>
+<rect x="128" y="186" width="14" height="24" fill="#f2c14e"/><rect x="128" y="134" width="14" height="24" fill="#f2c14e"/>
+
+<text x="20" y="300" font-size="11.5" fill="#1c2330">빗금 = chase (벽으로 나뉜 정비 공간) · 노란 칸 = 스토커</text>
+<text x="20" y="318" font-size="11.5" fill="#1c2330">설비 → 설비 이동: 베이 OHT → 스토커 → spine OHT</text>
+<text x="20" y="336" font-size="11.5" fill="#1c2330">→ 스토커 → 베이 OHT = 반송 3번</text>
+<text x="400" y="52" font-weight="700" font-size="12.5">B. ballroom</text>
+<rect x="400" y="62" width="340" height="220" fill="#fff" stroke="#1c2330"/>
+<g fill="#eef1f4" stroke="#9aa5b3"><rect x="420" y="80" width="60" height="26"/><rect x="490" y="80" width="60" height="26"/><rect x="560" y="80" width="60" height="26"/><rect x="630" y="80" width="60" height="26"/>
+<rect x="420" y="150" width="60" height="26"/><rect x="490" y="150" width="60" height="26"/><rect x="560" y="150" width="60" height="26"/><rect x="630" y="150" width="60" height="26"/>
+<rect x="420" y="220" width="60" height="26"/><rect x="490" y="220" width="60" height="26"/><rect x="560" y="220" width="60" height="26"/><rect x="630" y="220" width="60" height="26"/></g>
+<rect x="410" y="118" width="320" height="22" rx="11" fill="none" stroke="#2f6fdb" stroke-width="2.5" stroke-dasharray="8 4"/>
+<rect x="410" y="188" width="320" height="22" rx="11" fill="none" stroke="#2f6fdb" stroke-width="2.5" stroke-dasharray="8 4"/>
+<text x="570" y="133" text-anchor="middle" fill="#2f6fdb">통합 OHT (한 레일망)</text>
+<text x="400" y="300" font-size="11.5" fill="#1c2330">벽 없는 큰 방. 설비 앞면은 OHT 직선에 맞춰 일렬</text>
+<text x="400" y="318" font-size="11.5" fill="#1c2330">설비 → 설비 이동: OHT 하나로 = 반송 2번 (싣기·내리기)</text>
+<text x="400" y="336" font-size="11.5" fill="#1c2330">계측 설비를 여러 공정이 나눠 쓰기 쉽다</text>
+</g>
+<text x="20" y="366" font-size="11" fill="#5f6b7a">반송 3번 대 2번은 WSC 2000 통합 AMHS 연구의 비교. 그림은 개념도이며 축척이 아니다</text>
+</svg>
