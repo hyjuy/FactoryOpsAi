@@ -1,0 +1,6 @@
+group,power,pcw,upw,n2_cda,process_gas,chemical,vacuum,exhaust,drain,environment
+Clean,히터·펌프,일반,대량 (헹굼),"N2 건조·퍼지, CDA",-,"황산, 과산화수소, 암모니아수, 염산, 불산 (CCSS)",-,"산 배기, 알칼리 배기 (분리)","불산 폐수, 산 폐수, 알칼리 폐수 (분리)","바닥 누액 방지(트레이), 내화학 재질"
+Deposition,"RF, 히터",일반,-,"N2 퍼지, CDA, He","SiH4(자연발화성), NH3(독성), N2O, TEOS, NF3(세정)",TEOS 액체 원료,공정 펌프 (subfab),local scrubber 거쳐 독성 배기,-,가스 누출 감지
+Photo,"레이저, 스테이지",정밀 온도 관리,액침용,"고순도 N2, CDA",레이저 가스 (불소 혼합),"감광액, 현상액(TMAH), 용제","하우스 진공, 펌프",유기 용제 배기,용제 폐액,"옐로룸, 정밀 온습도, 진동 차단 받침대, 바닥 하중 보강"
+Etch,RF 다수,일반,-,"N2 퍼지, CDA, He (후면 냉각)","Cl2·HBr(독성·부식성), CF4·C4F8·SF6(PFC), O2, Ar",-,터보 + 공정 펌프 (subfab),"local scrubber 거쳐 독성 배기, PFC 분해",-,가스 누출 감지
+Metrology,일반,일반,-,"N2, CDA",-,-,하우스 진공,일반 배기,-,진동·자기장 주의 (CD-SEM)
