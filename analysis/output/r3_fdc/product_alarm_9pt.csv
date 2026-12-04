@@ -1,0 +1,5 @@
+parameter,phase2_wafers,wafers_with_alarm,wafer_share
+si_etch_9_um,55,0,0
+oxide_etch_9_um,55,0,0
+selectivity_9,55,1,0.01818
+any,55,1,0.01818

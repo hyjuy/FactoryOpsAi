@@ -13,6 +13,7 @@ python analysis/run_capacity.py            # 표 출력, analysis/output/ 에 CS
 python analysis/run_sim.py                 # 시뮬레이션 (약 4분, --quick 이면 짧게)
 python analysis/experiments/s1_capacity_sim.py   # 시나리오 1 증설 조합 시뮬레이션 (6개 프로세스로 약 6분)
 python analysis/experiments/sensitivity.py       # 민감도 분석 (6개 프로세스로 약 6분)
+python analysis/experiments/r3_fdc_bosch.py      # R3-3 실측 BOSCH 식각 데이터 FDC/SPC (약 5초, 원본 필요)
 pytest analysis                            # 테스트 (1분 이내)
 ```
 
@@ -34,6 +35,7 @@ pytest analysis                            # 테스트 (1분 이내)
 | `output/e10_state_log_sample.csv` | 설비 상태 구간 로그 샘플 (warm-up 직후 7일). 전체 로그는 `output/raw/` (커밋 안 함) |
 | `experiments/s1_capacity_sim.py` | 시나리오 1: 투입량 × 증설 조합별 시뮬레이션 (약 6분). 결과 `output/s1/` |
 | `experiments/sensitivity.py` | 민감도 분석: 가정을 하나씩 바꿔 시나리오 1 결론 확인, 토네이도 차트 (약 6분). 결과 `output/sensitivity/` |
+| `experiments/r3_fdc_bosch.py` | R3-3 1부: **실측** BOSCH 식각 데이터(Zenodo 17122442, CC BY 4.0)로 FDC 요약값, SPC 알람 설계, drift, 가상 계측. 원본은 `output/raw/bosch-etch/`에 따로 받는다. 결과 `output/r3_fdc/`, 문서 [`R3_FDC_SPC.md`](../docs/scenarios/R3_FDC_SPC.md) |
 
 ## 1. Capacity 계산 (시나리오 1)
 
