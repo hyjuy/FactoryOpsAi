@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif">
+<rect width="760" height="330" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="700" fill="#1c2330">설비가 바쁠수록 대기는 "갑자기" 늘어난다</text>
+<text x="20" y="48" font-size="12" fill="#5f6b7a">대기 시간 ∝ 가동률 ÷ (1 − 가동률). 변동이 클수록 곡선 전체가 위로 올라간다</text>
+<line x1="80" y1="260" x2="700" y2="260" stroke="#1c2330"/><line x1="80" y1="55" x2="80" y2="260" stroke="#1c2330"/>
+<rect x="613" y="55" width="87" height="205" fill="#d1495b" fill-opacity=".08"/>
+<text x="656" y="252" font-size="11" text-anchor="middle" fill="#d1495b">위험 구간</text>
+<polyline fill="none" stroke="#2f6fdb" stroke-width="3" points="80.0,249.5 93.3,249.0 106.7,248.6 120.0,248.1 133.3,247.6 146.7,247.1 160.0,246.6 173.3,246.0 186.7,245.5 200.0,244.9 213.3,244.2 226.7,243.5 240.0,242.8 253.3,242.1 266.7,241.3 280.0,240.5 293.3,239.6 306.7,238.6 320.0,237.6 333.3,236.6 346.7,235.4 360.0,234.2 373.3,232.9 386.7,231.5 400.0,230.0 413.3,228.4 426.7,226.7 440.0,224.8 453.3,222.7 466.7,220.4 480.0,217.9 493.3,215.1 506.7,212.0 520.0,208.6 533.3,204.7 546.7,200.4 560.0,195.3 573.3,189.6 586.7,182.8 600.0,174.8 613.3,165.3 626.7,153.6 640.0,138.9 653.3,120.2 666.7,95.1 680.0,60.0"/>
+<circle cx="560" cy="195.4" r="6" fill="#d1495b"/><text x="548" y="185" font-size="11.5" text-anchor="end" fill="#d1495b">Photo 지금 86%</text>
+<g font-size="11.5" fill="#1c2330" text-anchor="middle"><text x="80" y="278">50%</text><text x="213" y="278">60%</text><text x="347" y="278">70%</text><text x="480" y="278">80%</text><text x="613" y="278">90%</text><text x="680" y="278">95%</text></g>
+<text x="390" y="300" font-size="12" text-anchor="middle" fill="#1c2330">가동률 (설비가 일하는 시간 비율)</text>
+<text x="72" y="70" font-size="11" text-anchor="end" fill="#1c2330">대기</text>
+<g font-size="11" fill="#5f6b7a"><text x="90" y="240">1배</text><text x="490" y="210">4배</text><text x="630" y="178">9배</text><text x="618" y="66">19배</text></g>
+<text x="20" y="322" font-size="11" fill="#5f6b7a">50% 가동률일 때 대기를 1배로 놓은 상대값. Kingman 근사식의 가동률 항 (Hopp &amp; Spearman, Factory Physics)</text>
+</svg>
