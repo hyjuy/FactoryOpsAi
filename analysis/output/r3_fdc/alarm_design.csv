@@ -1,0 +1,5 @@
+design,sigma,rules,wafers_with_alarm,wafer_share,alarm_events,open_alarm_streams,params_alarming,params_alarming_over_half
+A. MR σ + WE1~4 + EWMA (교과서 기본),mr,EWMA+WE1+WE2+WE3+WE4,76,1,2247,65,14,9
+B. MR σ + WE1만,mr,WE1,76,1,341,13,13,4
+C. 전체 σ + WE1~4 + EWMA,total,EWMA+WE1+WE2+WE3+WE4,76,1,1842,59,14,8
+D. 전체 σ + WE1만,total,WE1,74,0.9737,196,9,9,3

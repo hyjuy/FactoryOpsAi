@@ -1,0 +1,2 @@
+parameter,slope_per_day,slope_per_30d,r2,ucl,first_day,last_day,fitted_last,days_from_first_to_ucl,ucl_date,fitted_first
+PlatenDcBias,0.021536,0.64609,0.77021,4.4557,2024-07-02,2024-08-22,4.5768,45.377,2024-08-16,3.4785

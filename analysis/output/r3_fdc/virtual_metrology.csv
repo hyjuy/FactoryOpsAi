@@ -1,0 +1,17 @@
+target,model,n,lots,rmse,mae,r2_cv
+si_etch_um,mean,88,10,0.4044,0.3477,-0.02395
+si_etch_um,wafer_index,88,10,0.2209,0.1839,0.6944
+si_etch_um,sensors,88,10,0.2137,0.1674,0.714
+si_etch_um,sensors_wafer_index,88,10,0.1736,0.1418,0.8113
+si_etch_9_um,mean,75,8,0.3474,0.2984,-0.01969
+si_etch_9_um,wafer_index,75,8,0.1885,0.1546,0.6997
+si_etch_9_um,sensors,75,8,0.1895,0.1412,0.6964
+si_etch_9_um,sensors_wafer_index,75,8,0.1643,0.1319,0.772
+selectivity,mean,88,10,5.132,4.364,-0.2187
+selectivity,wafer_index,88,10,5.182,4.402,-0.2424
+selectivity,sensors,88,10,2.846,2.204,0.6253
+selectivity,sensors_wafer_index,88,10,2.784,2.156,0.6414
+selectivity_9,mean,75,8,0.6146,0.5186,-0.06439
+selectivity_9,wafer_index,75,8,0.3222,0.2624,0.7076
+selectivity_9,sensors,75,8,0.4003,0.323,0.5487
+selectivity_9,sensors_wafer_index,75,8,0.2811,0.2275,0.7774
