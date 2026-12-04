@@ -1,0 +1,8 @@
+side,chase,serves,exhaust,drain,process_gas
+north,1,Photo,유기 용제 배기,용제 폐액,레이저 가스 (불소 혼합)
+north,2,Photo + Metrology,유기 용제 배기 / 일반 배기,용제 폐액,레이저 가스 (불소 혼합)
+north,3,Metrology,일반 배기,-,-
+south,1,Clean,"산 배기, 알칼리 배기 (분리)","불산 폐수, 산 폐수, 알칼리 폐수 (분리)",-
+south,2,Clean + Deposition,"산 배기, 알칼리 배기 (분리) / local scrubber 거쳐 독성 배기","불산 폐수, 산 폐수, 알칼리 폐수 (분리)","SiH4(자연발화성), NH3(독성), N2O, TEOS, NF3(세정)"
+south,3,Deposition + Etch,"local scrubber 거쳐 독성 배기 / local scrubber 거쳐 독성 배기, PFC 분해",-,"SiH4(자연발화성), NH3(독성), N2O, TEOS, NF3(세정) / Cl2·HBr(독성·부식성), CF4·C4F8·SF6(PFC), O2, Ar"
+south,4,Etch,"local scrubber 거쳐 독성 배기, PFC 분해",-,"Cl2·HBr(독성·부식성), CF4·C4F8·SF6(PFC), O2, Ar"

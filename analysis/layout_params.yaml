@@ -1,0 +1,136 @@
+# 클린룸 레이아웃 파라미터 (R4-2, 초안 — 사용자 검토 필요)
+# 설명과 근거: docs/scenarios/R4_LAYOUT.md. 공정별 유틸리티의 이유: docs/PROCESS_CARDS.md
+# 단위는 키 이름 끝에 붙인다: _m(미터).
+# 설비 크기와 통로 폭은 공개 사양을 찾지 못해 모두 **가정값**이다. 그래서 범위(min~max)를 함께 두고 민감도를 본다.
+
+status: draft
+
+# 구조: 가운데 interbay 통로(spine)를 두고, 위(north)·아래(south)로 공정별 베이를 붙인다.
+# 베이 = 가운데 작업 통로(aisle) + 양쪽 설비 줄. 설비 앞(로드 포트)은 통로를 보고, 뒤는 정비 통로(chase)를 본다.
+# 이웃한 두 베이는 chase 하나를 나눠 쓴다. 바깥쪽 끝에도 chase를 둔다.
+structure:
+  spine_width_m: 4.0        # interbay 통로 (OHT 순환, 스토커)
+  aisle_width_m: 3.0        # 베이 안 작업 통로 (작업자, intrabay OHT 아래)
+  chase_width_m: 3.0        # 설비 뒤 정비 공간 + 유틸리티 배관·덕트
+  bay_entry_m: 2.0          # 베이 입구(spine 쪽) 여유: 스토커 포트, 반입 회전 공간
+  bay_end_m: 1.0            # 베이 끝 여유 (비상 통로)
+  side_gap_m: 0.6           # 같은 줄에서 설비 사이 옆 간격 (옆면 정비)
+  ranges:                   # 민감도용 [min, max]
+    aisle_width_m: [2.5, 3.5]
+    chase_width_m: [2.5, 4.0]
+    side_gap_m: [0.4, 1.0]
+
+# 기존 배치도(docs/plan-overview.html "규모와 공간")의 가정 면적. 이 모델의 결과와 비교한다.
+assumed_cleanroom: {x_m: 50.0, y_m: 28.0}
+
+# 설비 1대 크기. width = 베이 길이 방향(줄을 따라), depth = 통로에서 chase 쪽 방향.
+# 정비 공간은 structure(앞: aisle, 뒤: chase, 옆: side_gap)로 따로 잡으므로 여기에는 넣지 않는다.
+tools:
+  Clean:
+    label: 습식 세정 (wet bench, 배치)
+    width_m: 8.0            # 약액조가 일렬로 이어져 길다
+    depth_m: 2.5
+    ranges: {width_m: [6.0, 12.0], depth_m: [2.0, 3.0]}
+  Deposition:
+    label: CVD 클러스터 (EFEM + 이송 챔버 + 공정 챔버)
+    width_m: 3.5
+    depth_m: 4.5
+    ranges: {width_m: [3.0, 4.5], depth_m: [4.0, 6.0]}
+  Photo:
+    label: 노광기 + 트랙 (트랙이 통로를 보고 노광기가 뒤에 붙음)
+    width_m: 5.0
+    depth_m: 8.0
+    ranges: {width_m: [4.0, 6.0], depth_m: [7.0, 10.0]}
+  Etch:
+    label: 건식 식각 클러스터
+    width_m: 3.5
+    depth_m: 4.5
+    ranges: {width_m: [3.0, 4.5], depth_m: [4.0, 6.0]}
+  Metrology:
+    label: 계측 (두께, CD-SEM, 오버레이)
+    width_m: 2.0
+    depth_m: 2.5
+    ranges: {width_m: [1.5, 2.5], depth_m: [2.0, 3.0]}
+
+# 베이 배치. 순서는 spine을 따라 왼쪽에서 오른쪽. 그룹마다 베이 하나.
+# 설비 대수는 fab_params.yaml에서 읽는다. reserve는 증설용 빈자리 (R3-1: Photo·Deposition·Etch 1대씩).
+bays:
+  north: [Photo, Metrology]
+  south: [Clean, Deposition, Etch]
+reserve:
+  Photo: 1
+  Deposition: 1
+  Etch: 1
+
+# 이웃하면 안 되는 베이 (같은 쪽에서 chase를 나눠 쓰는 경우). 이유는 PROCESS_CARDS.md 3장, 7장.
+avoid_adjacent:
+  - {a: Photo, b: Deposition, reason: "진동: 증착 설비의 진공 펌프·RF가 노광기 오버레이에 영향"}
+  - {a: Photo, b: Etch, reason: "진동: 식각 설비의 진공 펌프·칠러가 노광기 오버레이에 영향"}
+  - {a: Photo, b: Clean, reason: "오염: 산·알칼리 증기와 암모니아가 감광액 반응에 영향"}
+
+# 설비 1대가 아래층(subfab)에 두는 지원 설비 (가정). 단면도와 subfab 대수 계산에 쓴다.
+subfab:
+  Clean:      {dry_pump: 0, chiller: 0, rf_generator: 0, local_scrubber: 0, chemical_unit: 1}
+  Deposition: {dry_pump: 3, chiller: 1, rf_generator: 3, local_scrubber: 1, chemical_unit: 0}
+  Photo:      {dry_pump: 1, chiller: 2, rf_generator: 0, local_scrubber: 0, chemical_unit: 1}
+  Etch:       {dry_pump: 3, chiller: 1, rf_generator: 6, local_scrubber: 1, chemical_unit: 0}
+  Metrology:  {dry_pump: 1, chiller: 0, rf_generator: 0, local_scrubber: 0, chemical_unit: 0}
+
+# 유틸리티 연결 (설비 그룹별). 값: 필요한 종류를 짧게 적고, 필요 없으면 "-".
+# 레이아웃에서 chase에 어떤 배관·덕트가 지나가야 하는지, 중앙 설비실(가스실, 약액실)과 어떻게 이어지는지 정한다.
+utilities:
+  Clean:
+    power: 히터·펌프
+    pcw: 일반
+    upw: 대량 (헹굼)
+    n2_cda: N2 건조·퍼지, CDA
+    process_gas: "-"
+    chemical: 황산, 과산화수소, 암모니아수, 염산, 불산 (CCSS)
+    vacuum: "-"
+    exhaust: 산 배기, 알칼리 배기 (분리)
+    drain: 불산 폐수, 산 폐수, 알칼리 폐수 (분리)
+    environment: 바닥 누액 방지(트레이), 내화학 재질
+  Deposition:
+    power: RF, 히터
+    pcw: 일반
+    upw: "-"
+    n2_cda: N2 퍼지, CDA, He
+    process_gas: SiH4(자연발화성), NH3(독성), N2O, TEOS, NF3(세정)
+    chemical: TEOS 액체 원료
+    vacuum: 공정 펌프 (subfab)
+    exhaust: local scrubber 거쳐 독성 배기
+    drain: "-"
+    environment: 가스 누출 감지
+  Photo:
+    power: 레이저, 스테이지
+    pcw: 정밀 온도 관리
+    upw: 액침용
+    n2_cda: 고순도 N2, CDA
+    process_gas: 레이저 가스 (불소 혼합)
+    chemical: 감광액, 현상액(TMAH), 용제
+    vacuum: 하우스 진공, 펌프
+    exhaust: 유기 용제 배기
+    drain: 용제 폐액
+    environment: 옐로룸, 정밀 온습도, 진동 차단 받침대, 바닥 하중 보강
+  Etch:
+    power: RF 다수
+    pcw: 일반
+    upw: "-"
+    n2_cda: N2 퍼지, CDA, He (후면 냉각)
+    process_gas: Cl2·HBr(독성·부식성), CF4·C4F8·SF6(PFC), O2, Ar
+    chemical: "-"
+    vacuum: 터보 + 공정 펌프 (subfab)
+    exhaust: local scrubber 거쳐 독성 배기, PFC 분해
+    drain: "-"
+    environment: 가스 누출 감지
+  Metrology:
+    power: 일반
+    pcw: 일반
+    upw: "-"
+    n2_cda: N2, CDA
+    process_gas: "-"
+    chemical: "-"
+    vacuum: 하우스 진공
+    exhaust: 일반 배기
+    drain: "-"
+    environment: 진동·자기장 주의 (CD-SEM)

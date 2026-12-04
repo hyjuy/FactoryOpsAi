@@ -1,0 +1,16 @@
+case,reserve,cleanroom_m2,added_m2
+min,없음,1057.5,0.0
+min,Photo,1222.5,165.0
+min,Deposition,1057.5,0.0
+min,Etch,1057.5,0.0
+min,전부,1222.5,165.0
+base,없음,1421.2,0.0
+base,Photo,1667.6,246.4
+base,Deposition,1421.2,0.0
+base,Etch,1421.2,0.0
+base,전부,1667.6,246.4
+max,없음,2175.2,0.0
+max,Photo,2570.8,395.5
+max,Deposition,2175.2,0.0
+max,Etch,2175.2,0.0
+max,전부,2570.8,395.5

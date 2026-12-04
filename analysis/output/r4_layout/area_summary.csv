@@ -1,0 +1,3 @@
+reserve,x_m,y_m,cleanroom_m2,bay_m2,chase_m2,spine_m2,unused_m2,tool_footprint_m2,installed_footprint_m2,tool_share,tools_installed,tools_reserve
+False,44.0,32.3,1421.2,690.0,250.8,176.0,304.4,351.75,351.75,0.248,17,0
+True,44.0,37.9,1667.6,845.6,295.5,176.0,350.5,423.25,351.75,0.254,17,3

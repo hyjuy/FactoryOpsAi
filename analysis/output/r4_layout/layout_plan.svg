@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 776" font-family="sans-serif">
+<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#e3e7ec" stroke-width="0.6"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#c9d0d8" stroke-width="2"/></pattern></defs>
+<rect width="784" height="776" fill="#fff"/>
+<g transform="translate(40,70)">
+<rect x="0" y="0" width="704.0" height="606.4" fill="url(#g)" stroke="#1c2330" stroke-width="2"/>
+<text x="0" y="-16" font-size="14" font-weight="700" fill="#1c2330">클린룸 44.0m × 37.9m ≈ 1,668㎡ · 설비 17대 + 증설 자리 3개 (가정값, 격자 1칸 = 1m)</text>
+<rect x="0" y="0.0" width="704.0" height="307.2" fill="url(#hatch)"/>
+<rect x="0" y="371.2" width="704.0" height="235.2" fill="url(#hatch)"/>
+<rect x="0" y="307.2" width="704.0" height="64.0" fill="#e8f0fd" stroke="#2f6fdb" stroke-width="1.5"/>
+<text x="352.0" y="344.2" font-size="13" text-anchor="middle" font-weight="700" fill="#2f6fdb">interbay 통로 (spine) 4m · OHT 순환</text>
+<rect x="48.0" y="0.0" width="304.0" height="307.2" fill="#d1495b" fill-opacity="0.07" stroke="#d1495b" stroke-width="1.5"/>
+<rect x="176.0" y="0.0" width="48.0" height="307.2" fill="#fff" fill-opacity="0.8"/>
+<text x="200.0" y="12.8" font-size="11" font-weight="700" text-anchor="middle" fill="#d1495b">포토 베이 19.0×19.2m</text>
+<rect x="400.0" y="227.2" width="128.0" height="80.0" fill="#5f6b7a" fill-opacity="0.07" stroke="#5f6b7a" stroke-width="1.5"/>
+<rect x="440.0" y="227.2" width="48.0" height="80.0" fill="#fff" fill-opacity="0.8"/>
+<text x="464.0" y="240.0" font-size="11" font-weight="700" text-anchor="middle" fill="#5f6b7a">계측 베이 8.0×5.0m</text>
+<rect x="48.0" y="371.2" width="128.0" height="176.0" fill="#7a4fd0" fill-opacity="0.07" stroke="#7a4fd0" stroke-width="1.5"/>
+<rect x="88.0" y="371.2" width="48.0" height="176.0" fill="#fff" fill-opacity="0.8"/>
+<text x="112.0" y="544.0" font-size="11" font-weight="700" text-anchor="middle" fill="#7a4fd0">세정 베이 8.0×11.0m</text>
+<rect x="224.0" y="371.2" width="192.0" height="235.2" fill="#2a9d8f" fill-opacity="0.07" stroke="#2a9d8f" stroke-width="1.5"/>
+<rect x="296.0" y="371.2" width="48.0" height="235.2" fill="#fff" fill-opacity="0.8"/>
+<text x="320.0" y="603.2" font-size="11" font-weight="700" text-anchor="middle" fill="#2a9d8f">증착 베이 12.0×14.7m</text>
+<rect x="464.0" y="371.2" width="192.0" height="235.2" fill="#e07a1f" fill-opacity="0.07" stroke="#e07a1f" stroke-width="1.5"/>
+<rect x="536.0" y="371.2" width="48.0" height="235.2" fill="#fff" fill-opacity="0.8"/>
+<text x="560.0" y="603.2" font-size="11" font-weight="700" text-anchor="middle" fill="#e07a1f">식각 베이 12.0×14.7m</text>
+<rect x="48.0" y="195.2" width="128.0" height="80.0" rx="3" fill="#d1495b" stroke="#d1495b" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="170.4" y="200.0" width="5.6" height="70.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="112.0" y="239.2" font-size="10.5" text-anchor="middle" fill="#1c2330">포토1</text>
+<rect x="224.0" y="195.2" width="128.0" height="80.0" rx="3" fill="#d1495b" stroke="#d1495b" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="224.0" y="200.0" width="5.6" height="70.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="288.0" y="239.2" font-size="10.5" text-anchor="middle" fill="#1c2330">포토2</text>
+<rect x="48.0" y="105.6" width="128.0" height="80.0" rx="3" fill="#d1495b" stroke="#d1495b" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="170.4" y="110.4" width="5.6" height="70.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="112.0" y="149.6" font-size="10.5" text-anchor="middle" fill="#1c2330">포토3</text>
+<rect x="224.0" y="105.6" width="128.0" height="80.0" rx="3" fill="#d1495b" stroke="#d1495b" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="224.0" y="110.4" width="5.6" height="70.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="288.0" y="149.6" font-size="10.5" text-anchor="middle" fill="#1c2330">포토4</text>
+<rect x="48.0" y="16.0" width="128.0" height="80.0" rx="3" fill="#d1495b" stroke="#d1495b" stroke-width="1.5" stroke-dasharray="5 3" fill-opacity="0.15"/>
+<rect x="170.4" y="20.8" width="5.6" height="70.4" fill="#1c2330" fill-opacity="0.25"/>
+<text x="112.0" y="60.0" font-size="10.5" text-anchor="middle" fill="#1c2330">포토5 (증설)</text>
+<rect x="400.0" y="243.2" width="40.0" height="32.0" rx="3" fill="#5f6b7a" stroke="#5f6b7a" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="434.4" y="248.0" width="5.6" height="22.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="420.0" y="263.2" font-size="10.5" text-anchor="middle" fill="#1c2330">계측1</text>
+<rect x="488.0" y="243.2" width="40.0" height="32.0" rx="3" fill="#5f6b7a" stroke="#5f6b7a" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="488.0" y="248.0" width="5.6" height="22.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="508.0" y="263.2" font-size="10.5" text-anchor="middle" fill="#1c2330">계측2</text>
+<rect x="48.0" y="403.2" width="40.0" height="128.0" rx="3" fill="#7a4fd0" stroke="#7a4fd0" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="82.4" y="408.0" width="5.6" height="118.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="68.0" y="471.2" font-size="10.5" text-anchor="middle" fill="#1c2330">세정1</text>
+<rect x="136.0" y="403.2" width="40.0" height="128.0" rx="3" fill="#7a4fd0" stroke="#7a4fd0" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="136.0" y="408.0" width="5.6" height="118.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="156.0" y="471.2" font-size="10.5" text-anchor="middle" fill="#1c2330">세정2</text>
+<rect x="224.0" y="403.2" width="72.0" height="56.0" rx="3" fill="#2a9d8f" stroke="#2a9d8f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="290.4" y="408.0" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="260.0" y="435.2" font-size="10.5" text-anchor="middle" fill="#1c2330">증착1</text>
+<rect x="344.0" y="403.2" width="72.0" height="56.0" rx="3" fill="#2a9d8f" stroke="#2a9d8f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="344.0" y="408.0" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="380.0" y="435.2" font-size="10.5" text-anchor="middle" fill="#1c2330">증착2</text>
+<rect x="224.0" y="468.8" width="72.0" height="56.0" rx="3" fill="#2a9d8f" stroke="#2a9d8f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="290.4" y="473.6" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="260.0" y="500.8" font-size="10.5" text-anchor="middle" fill="#1c2330">증착3</text>
+<rect x="344.0" y="468.8" width="72.0" height="56.0" rx="3" fill="#2a9d8f" stroke="#2a9d8f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="344.0" y="473.6" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="380.0" y="500.8" font-size="10.5" text-anchor="middle" fill="#1c2330">증착4</text>
+<rect x="224.0" y="534.4" width="72.0" height="56.0" rx="3" fill="#2a9d8f" stroke="#2a9d8f" stroke-width="1.5" stroke-dasharray="5 3" fill-opacity="0.15"/>
+<rect x="290.4" y="539.2" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.25"/>
+<text x="260.0" y="566.4" font-size="10.5" text-anchor="middle" fill="#1c2330">증착5 (증설)</text>
+<rect x="464.0" y="403.2" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="530.4" y="408.0" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="500.0" y="435.2" font-size="10.5" text-anchor="middle" fill="#1c2330">식각1</text>
+<rect x="584.0" y="403.2" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="584.0" y="408.0" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="620.0" y="435.2" font-size="10.5" text-anchor="middle" fill="#1c2330">식각2</text>
+<rect x="464.0" y="468.8" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="530.4" y="473.6" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="500.0" y="500.8" font-size="10.5" text-anchor="middle" fill="#1c2330">식각3</text>
+<rect x="584.0" y="468.8" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="584.0" y="473.6" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="620.0" y="500.8" font-size="10.5" text-anchor="middle" fill="#1c2330">식각4</text>
+<rect x="464.0" y="534.4" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" fill-opacity="0.55"/>
+<rect x="530.4" y="539.2" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.7"/>
+<text x="500.0" y="566.4" font-size="10.5" text-anchor="middle" fill="#1c2330">식각5</text>
+<rect x="584.0" y="534.4" width="72.0" height="56.0" rx="3" fill="#e07a1f" stroke="#e07a1f" stroke-width="1.5" stroke-dasharray="5 3" fill-opacity="0.15"/>
+<rect x="584.0" y="539.2" width="5.6" height="46.4" fill="#1c2330" fill-opacity="0.25"/>
+<text x="620.0" y="566.4" font-size="10.5" text-anchor="middle" fill="#1c2330">식각6 (증설)</text>
+<rect x="0" y="0" width="800.0" height="448.0" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="0" y="630.4" font-size="11.5" fill="#5f6b7a">빗금 = chase (설비 뒤 정비 공간, 배관·덕트) · 진한 띠 = 로드 포트 (설비 앞, 작업 통로 쪽) · 점선 상자 = 증설 자리</text>
+<text x="0" y="647.4" font-size="11.5" fill="#5f6b7a">회색 점선 = 기존 가정 면적 50×28m (plan-overview.html)</text>
+<text x="0" y="665.4" font-size="11.5" fill="#2a9d8f">배치 규칙 위반 없음 (포토 베이는 진동·오염원 베이와 이웃하지 않음)</text>
+</g></svg>
