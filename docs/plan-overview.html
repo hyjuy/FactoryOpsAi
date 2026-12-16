@@ -150,6 +150,7 @@
   <p>가상 반도체 FAB 증산 검토 · 2026-12-16 기준 · <a href="TEAM_STATUS.md">팀 현황</a> · <a href="PLAN.md">개발 계획</a></p>
   <nav class="toc">
     <a href="#update">변경점과 다음 작업</a>
+    <a href="#two">Claude 2인 분담</a>
     <a href="#oes">신규 OES 데이터 연결 현황</a>
     <a href="plan.html" style="color:#1753aa;font-weight:700">하루 27로트 생산을 위한 직무별 실행계획</a>
     <a href="plan-guide.html" style="color:#1753aa;font-weight:700">그림으로 보는 용어와 데이터 출처</a>
@@ -419,6 +420,16 @@
     <h3>스마트팩토리 · 어떤 값을 알람과 화면에 연결할까?</h3>
     <p>기존 <a href="../analysis/output/r3_fdc/sensor_log.csv">API 입력용 CSV</a> 192건은 압력·RF 전력 각 96건입니다. OES는 아직 들어 있지 않습니다. 실측 출처와 웨이퍼 ID를 보존하도록 API를 확장한 뒤 검증한 요약값만 시험 적재합니다. 원본과 저장값을 대조하고 알람에서 해당 웨이퍼와 계측 결과까지 추적합니다.</p>
     <p><b>적용 범위</b>　식각 실험에는 고장·정비 이력이 없습니다. OES로 식각 품질 감시의 유용성을 검토하고, 포토 처리량과 예방정비 효과는 별도 근거로 검증합니다.</p>
+  </div>
+</section>
+
+<section id="two">
+  <h2>두 명이 지금 시작할 일</h2>
+  <div class="card">
+    <p><b>Claude A · 생산 모델과 운영</b>　A01에서 하루 22로트 기준의 완료·폐기·재공을 재현합니다. 포토 처리량 대안, 고장·긴급 주문, 예방정비, 증설 판단 순으로 진행해 일일 리포트와 이벤트 재생기를 만듭니다.</p>
+    <p><b>Claude B · 식각 데이터와 시스템</b>　B01에서 OES 원본과 기존 웨이퍼 기록을 대조합니다. 품질 예측과 실측 데이터 적재를 검증하고 가상 FAB의 보류·해제 절차와 화면을 구현합니다.</p>
+    <p><b>첫 합동 검토</b>　A의 기준선과 B의 일치표를 서로 재현하고, 가상 설비의 정상·고장·보류 이벤트 예시를 합의합니다. 모델과 납기·품질 기준은 사람이 결정합니다.</p>
+    <a href="CLAUDE_TASKS.md">담당별 작업 목록과 Claude 시작 지시문</a> · <a href="PLAN.md">단계별 목표일</a>
   </div>
 </section>
 
@@ -751,8 +762,8 @@
   <h2><span class="num">9</span>작업 방식</h2>
   <div class="card">
     <div class="loop">
-      <span>총괄이 계획·규약을 이슈로 공개</span><i>→</i><span>담당 2개씩 배정 (파일 소유 분리)</span><i>→</i>
-      <span>기능 하나 = 브랜치 하나 = PR 하나</span><i>→</i><span>PR 직전에만 테스트</span><i>→</i><span>CI 통과 확인</span><i>→</i><span>사용자가 병합</span>
+      <span>작업 목록에서 선행 조건 확인</span><i>→</i><span>두 작업 폴더와 파일 소유 분리</span><i>→</i>
+      <span>기능 하나 = 브랜치 하나 = PR 하나</span><i>→</i><span>작업별 테스트와 상호 검토</span><i>→</i><span>CI 통과 확인</span><i>→</i><span>사용자가 병합</span>
     </div>
     <div class="work">
       <div><h4>규칙</h4>
