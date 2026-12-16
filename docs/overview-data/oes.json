@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-16",
+  "wafers": 96,
+  "days": 10,
+  "band_pass": 44,
+  "line_pass": 96,
+  "transitions": {
+    "all_refs": 3072,
+    "deferred_refs": 26,
+    "old_hits": 3042,
+    "old_misses": 4,
+    "old_extras": 9,
+    "new_hits": 3033,
+    "new_misses": 13,
+    "new_extras": 0,
+    "original_matches": 3063,
+    "original_misses": 9,
+    "original_extras": 15
+  },
+  "depth": {
+    "nested_lot_holdout": {
+      "wafers": 88,
+      "test_lots": 10,
+      "lots_improved": 10,
+      "baseline": 0.21258737830918567,
+      "ratio": 0.16127983263964538
+    },
+    "chronological_5_train": {
+      "wafers": 39,
+      "test_lots": 5,
+      "lots_improved": 5,
+      "baseline": 0.3170028908249229,
+      "ratio": 0.20845667336648616
+    }
+  }
+}

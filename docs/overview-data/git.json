@@ -1,0 +1,89 @@
+{
+  "evidence": [
+    {
+      "label": "가상 FAB 시뮬레이션",
+      "path": "analysis/sim.py",
+      "sha": "bd29dac9b499871f889deef26a8613d4d598a8ff"
+    },
+    {
+      "label": "시뮬레이션 결과 적재",
+      "path": "analysis/pipeline/load_run.py",
+      "sha": "de494a43b3e48a58b52270633bd2a819ca7b2161"
+    },
+    {
+      "label": "설비 상태와 가동률 API",
+      "path": "src/FactoryOps.Api/Equipment/StateSummaryController.cs",
+      "sha": "1bb740d25cfb7a539974be1296ddbb93ecdfa7e4"
+    },
+    {
+      "label": "센서 입력과 SPC 알람 API",
+      "path": "src/FactoryOps.Api/Spc/SensorImportsController.cs",
+      "sha": "b82eb54f93aeb816912e62a7b876b56ff6ceee88"
+    },
+    {
+      "label": "공개 BOSCH 식각 분석",
+      "path": "analysis/experiments/r3_fdc_bosch.py",
+      "sha": "8b3a0380a749e63dc514442fb00e4adee92c66fe"
+    }
+  ],
+  "tracked": [
+    {
+      "isDraft": false,
+      "number": 39,
+      "state": "MERGED",
+      "title": "Claude 2인 작업 분담과 P0~P3 실행계획 정리",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/39"
+    },
+    {
+      "isDraft": false,
+      "number": 40,
+      "state": "MERGED",
+      "title": "생산 조건 조작과 개선 전후 시나리오 비교를 필수 과제로 추가",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/40"
+    },
+    {
+      "isDraft": false,
+      "number": 41,
+      "state": "OPEN",
+      "title": "하루 양품 27로트 증산 목표와 A·B 담당별 검증 계획 구체화",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/41"
+    }
+  ],
+  "recent": [
+    {
+      "isDraft": false,
+      "number": 41,
+      "state": "OPEN",
+      "title": "하루 양품 27로트 증산 목표와 A·B 담당별 검증 계획 구체화",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/41"
+    },
+    {
+      "isDraft": false,
+      "number": 40,
+      "state": "MERGED",
+      "title": "생산 조건 조작과 개선 전후 시나리오 비교를 필수 과제로 추가",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/40"
+    },
+    {
+      "isDraft": false,
+      "number": 39,
+      "state": "MERGED",
+      "title": "Claude 2인 작업 분담과 P0~P3 실행계획 정리",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/39"
+    },
+    {
+      "isDraft": false,
+      "number": 38,
+      "state": "MERGED",
+      "title": "FAB 증산 검토 실행계획과 BOSCH OES 데이터 연결 현황 정리",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/38"
+    },
+    {
+      "isDraft": false,
+      "number": 37,
+      "state": "MERGED",
+      "title": "직무별 수치 정리와 개선 계획 문서 추가",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/37"
+    }
+  ]
+}

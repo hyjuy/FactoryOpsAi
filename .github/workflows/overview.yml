@@ -1,0 +1,75 @@
+name: Plan overview
+
+on:
+  pull_request:
+    paths:
+      - 'docs/plan-overview.html'
+      - 'docs/overview-data/**'
+      - 'scripts/update_overview.py'
+      - '.github/workflows/overview.yml'
+  push:
+    branches: [master]
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check overview against tracked summaries
+        run: python scripts/update_overview.py --check
+
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    concurrency:
+      group: overview-refresh
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh PR states and code evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/update_overview.py --refresh-git
+          python scripts/update_overview.py --check
+          git diff --check
+      - name: Publish changed overview files
+        id: publish
+        run: |
+          git add docs/plan-overview.html docs/overview-data/git.json
+          if git diff --cached --quiet; then
+            echo "Overview is up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: refresh plan overview'
+          git push origin "HEAD:$DEFAULT_BRANCH"
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.publish.outcome == 'failure'
+        with:
+          name: overview-refresh
+          path: |
+            docs/plan-overview.html
+            docs/overview-data/git.json

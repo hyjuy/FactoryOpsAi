@@ -22,7 +22,11 @@
 | [공정](PROCESS_CARDS.md)·[배치](scenarios/R4_LAYOUT.md) | 5개 설비 그룹의 공정 카드, 클린룸 면적과 증설 자리 계산 | 배치별 반송 거리·시간 비교, 포토 1대 반입부터 양산까지 일정 검증 |
 | 실시간 시연 | API와 분석 결과를 개별 확인 가능 | 설비 이벤트 재생, 상태·알람·조치·효율 대시보드, 2~3분 시연 영상 |
 
-[#37 수치 개선 계획](https://github.com/hyjuy/FactoryOpsAi/pull/37)과 [#38 증산·OES 계획](https://github.com/hyjuy/FactoryOpsAi/pull/38)이 병합됐다. 12월 16일 점검 기준 OES 일별 파일 6개에서 56장이 기존 공정 기록과 일치했고 49장에 식각 깊이가 있다. 나머지 4일분과 실측 API 적재는 [검증 대상](plan-overview.html#oes)이다.
+[#37 수치 개선 계획](https://github.com/hyjuy/FactoryOpsAi/pull/37)과 [#38 증산·OES 계획](https://github.com/hyjuy/FactoryOpsAi/pull/38)이 병합됐다. 최초 점검 뒤 나머지 일별 파일도 확보했다. 로컬 검증에서 공정 센서와 OES 96장을 연결했고 88장에 깊이 계측값이 있었다. 정렬·깊이 예측 결과는 [오늘 업무 탭](plan-overview.html#oes-work)에서 확인할 수 있다. 실측 OES 요약의 API 적재는 후속 검증 항목이다.
+
+### 2026-12-16 · 공개 식각 OES
+
+B01 원본 검수, B02 시간 정렬, B06 로트 단위 깊이 예측을 로컬에서 검증했다. 결과와 완료 범위는 [Overview의 OES 분석 탭](plan-overview.html#oes-work)에 있다. 시험 적재, 로트 보류·해제, 통합 화면은 후속 검증으로 유지한다.
 
 ## 기존 실험에서 배운 것
 
