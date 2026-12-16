@@ -1,5 +1,7 @@
 # FactoryOps AI 계획서
 
+[그림으로 보는 용어와 데이터 출처](plan-guide.html) · [실측 식각 데이터 활용](plan-guide.html#usage) · [E10 시간 계산](plan-guide.html#e10)
+
 최종 수정: 2026-12-04
 
 ## 1. 목표
