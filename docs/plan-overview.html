@@ -147,8 +147,11 @@
 
 <header>
   <h1>FactoryOps AI · 전체 구성과 계획</h1>
-  <p>가상 반도체 FAB 구간에서 <b>설비 데이터 수집 → 저장 → 실시간 모니터링·알람 → 분석 → 개선 결정</b>까지 잇는 <b>생산기술·스마트팩토리</b> 포트폴리오 · 기준: <code>docs/PLAN.md</code>, 이슈 #12(2차)·#22(3차) · 2026-12-03 갱신</p>
+  <p>가상 반도체 FAB 증산 검토 · 2026-12-16 기준 · <a href="TEAM_STATUS.md">팀 현황</a> · <a href="PLAN.md">개발 계획</a></p>
   <nav class="toc">
+    <a href="#update">변경점과 다음 작업</a>
+    <a href="#oes">신규 OES 데이터 연결 현황</a>
+    <a href="plan.html" style="color:#1753aa;font-weight:700">하루 27로트 생산을 위한 직무별 실행계획</a>
     <a href="plan-guide.html" style="color:#1753aa;font-weight:700">그림으로 보는 용어와 데이터 출처</a>
     <a href="plan-guide.html#usage">실제 데이터 활용 내역</a>
     <a href="#big">0. 완성 모습</a><a href="#flow">1. 목표와 흐름</a><a href="#now">2. 진행 현황</a><a href="#fab">3. 가상 FAB</a><a href="#scale">3+. 규모와 공간</a>
@@ -157,12 +160,22 @@
   </nav>
   <div class="legend">
     <span><span class="badge b-done">완료</span> master에 병합</span>
-    <span><span class="badge b-pr">PR 대기</span> PR 올림, CI 통과</span>
     <span><span class="badge b-next">진행 중</span> 작업 중</span>
     <span><span class="badge b-plan">계획</span> 아직 시작 전</span>
     <span><span class="badge b-no">안 함</span> 범위 밖 (한계로 명시)</span>
   </div>
 </header>
+
+<section id="update">
+  <h2>하루 27로트의 양품을 꾸준히 출하할 수 있을까?</h2>
+  <div class="card">
+    <p><b>바뀐 계획</b>　개별 기능과 분석 결과를 하나의 증산 판단에 활용합니다. 하루 22로트는 현재 <b>투입 조건</b>이고 27로트는 새로 검토할 <b>양품 출하 목표</b>입니다. 운영 개선, 기존 설비 성능 개선, 신규 증설 순으로 납기·품질·재공·비용을 비교합니다.</p>
+    <p><b>현재 위치</b>　설비 이력 수집과 운영 분석을 마쳤고 센서 이상 알람이 동작합니다. 목표 출하량 달성 가능성과 필요한 투자 규모는 아직 확정하지 않았습니다.</p>
+    <p><span class="badge b-next">다음 작업 · P0</span>　포토 25장당 65분에 반송·셋업·대기가 포함됐는지 확인하고, 처리량 변경 전후의 병목과 필요 설비 대수를 비교합니다.</p>
+    <p><b>P0에서 병행할 일</b>　새로 받은 BOSCH 식각 발광 스펙트럼(OES) 56장을 기존 공정 기록과 대조했습니다. <a href="#oes">깊이 측정값이 있는 49장으로 예측 성능을 비교합니다.</a></p>
+    <a href="#now">직무별 진행 현황</a> · <a href="#next">P0~P3 완료 기준</a> · <a href="#open">미결 사항</a>
+  </div>
+</section>
 
 <!-- 0 -->
 <section id="big">
@@ -377,24 +390,58 @@
 <!-- 2 -->
 <section id="now">
   <h2><span class="num">2</span>진행 현황</h2>
-  <p class="lead">세 차례에 나눠 진행합니다. 1차와 2차는 끝났고, 지금은 3차를 진행하고 있습니다. 담당 에이전트는 PC 메모리 때문에 <b>한 번에 2개씩</b>만 돌립니다.</p>
+  <p class="lead">1차 설비 관리 기반과 2차 데이터 연결·운영 분석을 완료했습니다. 3차 분석과 4차 공정·배치 설계 결과는 아래와 같습니다. 운영 수치는 합성 데이터이며 BOSCH 식각 분석만 공개 실측 자료를 사용했습니다.</p>
   <div class="card">
-    <div class="rounds">
-      <div class="round"><div class="name"><b>1차 · 기반과 설계</b><small>0~8단계, CI</small></div>
-        <div class="meter"><span class="m-done" style="width:100%">완료 · PR #1~#10</span></div><span class="badge b-done">완료</span></div>
-      <div class="round"><div class="name"><b>2차 · 데이터 연결과 운영 분석</b><small>9·10단계, 시나리오 1~5</small></div>
-        <div class="meter"><span class="m-done" style="width:100%">완료 · PR #13~#24</span></div><span class="badge b-done">완료</span></div>
-      <div class="round"><div class="name"><b>3차 · 생산기술·스마트팩토리</b><small>R3-1~R3-6</small></div>
-        <div class="meter"><span class="m-pr" style="width:14%">PR #25</span><span class="m-wip" style="width:28%">진행 중 2</span><span style="width:58%;color:var(--muted)">계획 4</span></div><span class="badge b-next">진행 중</span></div>
-      <div class="round"><div class="name"><b>마무리</b><small>12단계 포트폴리오</small></div>
-        <div class="meter"><span style="width:100%;color:var(--muted)">모든 분석이 끝난 뒤</span></div><span class="badge b-plan">계획</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>23개</b><small>병합된 PR (#1~#24)</small></div>
-      <div class="stat"><b>1개</b><small>PR 대기: #25 R3-1 투자 판단</small></div>
-      <div class="stat"><b>3개</b><small>PR 검토 중: R3-2 OEE 손실, R3-4 센서·SPC 알람, R3-3 1부 실측 FDC/SPC</small></div>
-      <div class="stat"><b>4개</b><small>남은 3차 작업: R3-0, R3-3 2부, R3-5, R3-6</small></div>
-    </div>
+    <h3>생산관리 · 투입과 작업 순서</h3>
+    <p><b>확인한 결과</b>　<a href="scenarios/S4_DISPATCHING.md">기존 정책 비교 실험</a>에서 Q-time 위반율은 1.81%에서 0.27%로 줄고 납기 준수율은 87.6%에서 91.2%로 올랐습니다.</p>
+    <p><b>남은 일</b>　긴급 주문 5로트와 포토 1대 고장, 예정된 정비가 겹칠 때 일반 주문 지연과 장기 재공까지 비교합니다.</p>
+    <h3>생산설비 · 비가동 손실</h3>
+    <p><b>확인한 결과</b>　고장·예방정비 이력과 MTBF·MTTR을 조회할 수 있습니다. <a href="scenarios/R3_OEE_LOSS.md">설비 효율 손실 분석</a>에서 개선 후보 상위 4개는 모두 포토였습니다.</p>
+    <p><b>남은 일</b>　정비 인력 대기, 진단, 부품 대기, 수리, 검증 시간을 분리해 가장 큰 손실 원인을 찾습니다. 정비 일정 분산안은 변경한 모델에서 다시 검증합니다.</p>
+    <h3>생산기술 · 공정과 투자</h3>
+    <p><b>확인한 결과</b>　공정 카드와 배치안을 작성하고 <a href="scenarios/R3_FDC_SPC.md">BOSCH 식각 10로트 96장</a>을 분석했습니다. <a href="scenarios/R3_CAPEX_ROI.md">투자 회수 기간 33개월</a>은 하루 27로트 수요 지속과 가정 단가에 따른 결과입니다.</p>
+    <p><b>남은 일</b>　포토 처리량을 재산정하고 반송 거리, 양산 승인 시점, 수요 변화가 설비 대수와 투자 회수 기간에 미치는 영향을 비교합니다.</p>
+    <h3>스마트팩토리 · 데이터와 이상 대응</h3>
+    <p><b>확인한 결과</b>　<a href="DATA_PIPELINE.md">약 6.2만 건의 데이터 정합성</a>을 확인했습니다. API에서 센서값을 수집하고 SPC 규칙 WE1~WE4로 알람을 생성합니다.</p>
+    <p><b>남은 일</b>　영향 로트를 추적하고 이상 조치 절차(OCAP)에 따라 보류·검증·승인·해제를 기록합니다. 이후 설비 이벤트 재생과 실시간 화면을 연결합니다.</p>
+  </div>
+</section>
+
+<section id="oes">
+  <h2>새로 받은 식각 스펙트럼은 어디까지 연결됐나?</h2>
+  <p class="lead">2026-12-16 로컬 파일 점검 기준입니다. <a href="plan-guide.html#usage">기존 식각 분석</a>은 공정 센서와 계측값을 사용했습니다. 이번에 받은 OES는 플라스마가 방출하는 빛의 세기를 시간과 파장별로 기록한 별도 자료입니다.</p>
+  <div class="card">
+    <h3>기존 공정 기록 96장 중 OES 56장 일치 · 식각 깊이까지 있는 자료 49장</h3>
+    <p><b>확인 완료</b>　<code>analysis/output/raw/bosch-etch</code>의 일별 NetCDF 파일 6개를 열어 각 웨이퍼의 스펙트럼 첫 값과 끝 값을 읽었습니다. 실험 날짜와 웨이퍼 번호를 조합해 <a href="../analysis/output/r3_fdc/wafer_fdc_features.csv">기존 공정·계측 요약표</a>와 대조한 결과 56장이 중복 없이 일치했습니다. 전체 신호 품질 검증과 모델 반영은 남아 있습니다.</p>
+    <p><b>확인할 4일분</b>　2024-07-02, 2024-07-19, 2024-08-01은 부분 파일(.part)만 있고 2024-07-05는 해당 폴더에서 찾지 못했습니다. 추가 확보 후 일치 건수와 누락 사유를 다시 집계합니다.</p>
+    <h3>생산기술 · 발광 신호를 더하면 식각 깊이 예측이 좋아질까?</h3>
+    <p>SF6 식각 구간을 시간축에 맞추고 파장대별 발광 세기와 사이클별 변화를 요약합니다. 깊이가 있는 같은 49장으로 센서·처리 순번 모델과 OES 추가 모델을 비교합니다. 평가할 로트는 학습에서 제외하고 로트별 예측 오차를 기록합니다. 기존 88장 실험과 표본 수가 달라 기준 모델도 다시 평가합니다.</p>
+    <h3>스마트팩토리 · 어떤 값을 알람과 화면에 연결할까?</h3>
+    <p>기존 <a href="../analysis/output/r3_fdc/sensor_log.csv">API 입력용 CSV</a> 192건은 압력·RF 전력 각 96건입니다. OES는 아직 들어 있지 않습니다. 실측 출처와 웨이퍼 ID를 보존하도록 API를 확장한 뒤 검증한 요약값만 시험 적재합니다. 원본과 저장값을 대조하고 알람에서 해당 웨이퍼와 계측 결과까지 추적합니다.</p>
+    <p><b>적용 범위</b>　식각 실험에는 고장·정비 이력이 없습니다. OES로 식각 품질 감시의 유용성을 검토하고, 포토 처리량과 예방정비 효과는 별도 근거로 검증합니다.</p>
+  </div>
+</section>
+
+<section id="next">
+  <h2>앞으로 할 일과 완료 기준</h2>
+  <p class="lead">P0~P3는 증산 검토의 실행 순서입니다. <a href="#roadmap">개발 로드맵</a>의 R3·R4 번호는 기존 작업을 찾을 때 사용합니다.</p>
+  <div class="card">
+    <h3>P0 · 모델과 지표 확정</h3>
+    <ol>
+      <li><a href="FAB_MODEL.md">모델 근거</a>와 <a href="../analysis/fab_params.yaml">입력값</a>을 대조합니다. 25장당 65분(시간당 약 23장)이 노광기 단독인지 포토 전체인지 확인합니다.</li>
+      <li>투입량·완료량·양품 출하량을 분리하고 납기와 품질의 합격 기준을 정합니다. 표본 로트와 설비 하루치 이력으로 지표를 다시 계산합니다.</li>
+      <li>기존 모델을 보존하고 변경 전후 병목·부하율·필요 대수를 비교합니다. 채택 조건과 재실험 목록을 <a href="DECISIONS.md">결정 기록 13번</a>에 남깁니다.</li>
+      <li><a href="#oes">OES 원본</a>의 날짜별 수신 상태와 시간·파장 축을 점검하고 웨이퍼별 공정·스펙트럼·계측 연결표를 만듭니다.</li>
+    </ol>
+    <h3>P1 · 고장과 주문 변경 대응</h3>
+    <p>식각 구간별 OES 요약값을 추출하고 실측 출처와 로트·웨이퍼 ID가 유지되는지 시험 적재로 확인합니다.</p>
+    <p>R3-7 고장 시간 분해와 R3-4b 이상 조치를 연결합니다. 고장 원인 분석서, 주문별 납기 비교표, 승인 전 로트 재투입 차단 시험 결과를 남깁니다.</p>
+    <h3>P2 · 정비와 증설 대안 비교</h3>
+    <p>동일한 웨이퍼와 로트 분할로 OES 추가 전후의 식각 깊이 예측 오차를 비교해 적용 여부를 결정합니다.</p>
+    <p>R3-3 2부에서 시간·사용량·상태 기준 정비를 같은 조건으로 비교합니다. R4-3·4에서는 반송 시간과 포토 증설 후 12개월 내 가동 가능성을 검토합니다. 납기·품질을 충족하는 최소 비용안과 목표 미달 시 부족량을 보고합니다.</p>
+    <h3>P3 · 통합 시연과 인수인계</h3>
+    <p>공개 실측 사례에서는 웨이퍼별 스펙트럼과 실제 깊이를 보여주고, 가상 FAB의 조치 시연과 출처를 구분합니다.</p>
+    <p>R3-6·5에서 같은 로트의 알람부터 승인 후 복귀까지 2~3분 안에 시연합니다. R4-5·6에서 일일 생산 리포트와 로트 API 범위를 정리하고 납기·복구·식각 사례별 <a href="plan.html#report">A3 보고서</a>를 작성합니다.</p>
   </div>
 </section>
 
@@ -453,7 +500,7 @@
 <!-- 3+ -->
 <section id="scale">
   <h2><span class="num">3+</span>규모와 공간: 얼마나 크고, 얼마나 만드나</h2>
-  <p class="lead">이 모델은 <b>FAB 전체가 아니라 패턴 공정 한 구간을 축소한 것</b>입니다. 생산량은 초안 파라미터로 계산한 값이고, 면적과 설비 크기는 <b>가정값</b>입니다. 근거는 3차 작업 R3-0에서 보강합니다.</p>
+  <p class="lead">아래 1,400㎡는 초기 개략도입니다. <a href="scenarios/R4_LAYOUT.md">R4-2 배치 계산</a>에서는 설비 17대 기준 1,421㎡, 증설 자리 포함 1,668㎡로 추정했습니다. 생산량은 기존 모델의 가정값입니다.</p>
   <div class="card">
     <h4>📦 생산 규모 한눈에</h4>
     <div class="stats" style="margin-top:8px">
@@ -564,7 +611,7 @@
         <div class="box built"><span class="badge b-done">완료</span><h4>🧾 기준 정보·권한</h4><ul><li>로그인, 사용자 4개 역할</li><li>설비 5개 그룹과 베이</li></ul></div>
         <div class="box built"><span class="badge b-done">완료</span><h4>🛠️ 설비 이력</h4><ul><li>E10 상태 기록</li><li>고장·PM 기록, MTBF·MTTR·원인 파레토</li><li>대량 가져오기, Source·RunId</li></ul></div>
         <div class="box built"><span class="badge b-done">완료</span><h4>📋 상태 요약</h4><ul><li>설비별 E10 상태 시간, 가용률, 가동률</li><li>고장·PM 동시 저장 버그 수정</li></ul></div>
-        <div class="box" style="border-color:var(--amber)"><span class="badge b-next">R3-4 진행 중</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·조치 (정비 담당자)</li></ul></div>
+        <div class="box" style="border-color:var(--green)"><span class="badge b-done">R3-4 완료</span><h4>🚨 센서 수집·SPC 알람</h4><ul><li>센서값 대량 수집</li><li>관리 한계·규칙 위반 → 알람</li><li>알람 확인·종료 (보류·해제는 후속 과제)</li></ul></div>
       </div>
     </div>
     <div class="down">▼</div>
@@ -572,7 +619,7 @@
       <div class="lname" style="background:#47546a">③ 저장<small>SQL Server</small></div>
       <div class="boxes">
         <div class="box built"><span class="badge b-done">완료</span><h4>🗄️ SQL Server (Docker)</h4><ul><li>EF Core 마이그레이션</li><li>CI에서 매번 빈 DB로 통합 테스트</li></ul></div>
-        <div class="box plan"><span class="badge b-plan">R3-4</span><h4>⏱️ 시계열 테이블</h4><ul><li>센서 측정값, 알람 이력</li></ul></div>
+        <div class="box"><span class="badge b-done">R3-4 완료</span><h4>⏱️ 시계열 테이블</h4><ul><li>센서 측정값, 알람 이력</li></ul></div>
       </div>
     </div>
     <div class="down">▼</div>
@@ -582,7 +629,7 @@
         <div class="box plan"><span class="badge b-plan">R3-5</span><h4>🖥️ 실시간 모니터링 대시보드</h4><ul><li>설비별 E10 상태판, OEE</li><li>진행 중 알람, 관리도</li></ul></div>
         <div class="box built"><span class="badge b-done">9단계 완료</span><h4>🔗 데이터 파이프라인</h4><ul><li>시뮬레이션 → API 적재</li><li>SQL·pandas 분석</li><li>시뮬레이션·DB·API 숫자 대조</li></ul></div>
         <div class="box built"><span class="badge b-done">완료</span><h4>📊 운영 분석</h4><ul><li>Capacity·민감도, 사이클 타임 분해</li><li>PM 일정, 디스패칭, 배치</li></ul></div>
-        <div class="box plan"><span class="badge b-plan">R3-1·2·3</span><h4>🔧 생산기술 분석</h4><ul><li>CAPEX·ROI, OEE 손실 트리</li><li>FDC/SPC, 예지정비 비교</li></ul></div>
+        <div class="box"><span class="badge b-next">R3-1·2·3</span><h4>🔧 생산기술 분석</h4><ul><li>CAPEX·ROI, OEE 손실 트리</li><li>실측 식각 분석 완료 · 정비 방식 비교 예정</li></ul></div>
       </div>
     </div>
     <div class="down">▼</div>
@@ -599,6 +646,7 @@
 <!-- 5 -->
 <section id="roadmap">
   <h2><span class="num">5</span>로드맵</h2>
+  <p><a href="plan.html#priorities">실행 순서와 완료 기준 보기</a> · P0 공정시간·지표 검증 → P1 고장 분석·로트 추적·납기 대응 → P2 보전·공정·투자 대안 비교 → P3 통합 시연</p>
   <p class="lead">태그는 보여주는 역량입니다: <span class="chip k-pe">생산기술</span> <span class="chip k-sf">스마트팩토리</span> <span class="chip k-op">FAB 운영</span></p>
   <div class="phases">
     <div class="phase">
@@ -628,15 +676,18 @@
       </div>
     </div>
     <div class="phase">
-      <div class="ph-title"><b>3차 · 생산기술·스마트팩토리</b><small>이슈 #22 · 2개씩 진행</small><div class="bar" style="background:var(--violet)"></div></div>
+      <div class="ph-title"><b>3차 · 생산기술·스마트팩토리</b><small>이슈 #22 · 후속 과제 포함</small><div class="bar" style="background:var(--violet)"></div></div>
       <div class="tasks">
-        <div class="task"><div class="no">R3-0</div><div>규모와 공간 가정 근거 보강<small>설비 크기·정비 공간·베이 면적의 공개 자료 근거, 증설 시 공간 여유 확인 (FAB_MODEL.md)</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">계획 · 1순위</span></div></div>
-        <div class="task wip"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성 · PR #25</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-pr">PR 대기</span></div></div>
-        <div class="task wip"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-next">진행 중</span></div></div>
-        <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>1부: 실측 BOSCH 식각 데이터(Zenodo, CC BY 4.0)로 알람 설계·로트 안 drift·가상 계측·계측 검증 / 2부: 합성 센서 drift로 시간 기준·상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">1부 PR · 2부 계획</span></div></div>
-        <div class="task wip"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·조치</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">진행 중</span></div></div>
-        <div class="task"><div class="no">R3-5</div><div>실시간 설비 모니터링 대시보드 (E10 상태판, OEE, 알람, 관리도)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
-        <div class="task"><div class="no">R3-6</div><div>실시간 설비 시뮬레이터 (가속 시간으로 상태·센서값 전송)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">계획 · 3순위</span></div></div>
+        <div class="task"><div class="no">R3-0</div><div>규모와 공간 가정 근거 보강<small>설비 크기·정비 공간·베이 면적의 공개 자료 근거, 증설 시 공간 여유 확인 (FAB_MODEL.md)</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">가정 재검토</span></div></div>
+        <div class="task done"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성 · PR #25</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task done"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
+        <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>1부: 실측 BOSCH 식각 데이터(Zenodo, CC BY 4.0)로 알람 설계·로트 안 drift·가상 계측·계측 검증 / 2부: 합성 센서 drift로 시간 기준·상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">1부 완료 · 2부 계획</span></div></div>
+        <div class="task done"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·종료</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
+        <div class="task"><div class="no">R3-5</div><div>실시간 설비 모니터링 대시보드 (E10 상태판, OEE, 알람, 관리도)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">P3 계획</span></div></div>
+        <div class="task"><div class="no">R3-6</div><div>실시간 설비 시뮬레이터 (가속 시간으로 상태·센서값 전송)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">P3 계획</span></div></div>
+        <div class="task"><div class="no">R3-7</div><div>고장 복구 단계별 대기·수리 시간 분석</div><div class="chips"><span class="badge b-plan">P1 계획</span></div></div>
+        <div class="task"><div class="no">R3-4b</div><div>영향 로트 보류와 검증 후 승인·해제</div><div class="chips"><span class="badge b-plan">P1 계획</span></div></div>
+        <div class="task done"><div class="no">R4-1·2</div><div>공정 카드와 설비 배치 면적 계산</div><div class="chips"><span class="badge b-done">완료</span></div></div>
       </div>
     </div>
     <div class="phase">
@@ -667,6 +718,7 @@
 <!-- 7 -->
 <section id="cap">
   <h2><span class="num">7</span>역량 매핑: 무엇을 보여주나</h2>
+  <p>하루 22로트를 투입하는 가상 FAB에서 27로트 수요를 감당할 수 있을까? <a href="plan.html#roles">생산관리·생산설비·생산기술·스마트팩토리의 판단과 산출물</a>을 한 사례로 연결한다.</p>
   <table class="cap">
     <thead><tr><th>역량</th><th>근거가 되는 결과물</th><th>면접에서 할 수 있는 이야기</th></tr></thead>
     <tbody>
@@ -728,13 +780,14 @@
   <h2><span class="num">10</span>결정 사항</h2>
   <p class="lead">주황은 사용자가 정할 것, 초록은 잠정으로 정한 것입니다.</p>
   <div class="open">
+    <div class="oq">포토 처리시간과 출하 판정 기준 확정<small>65분의 공정 범위, 양품 집계 단위, 납기·품질 허용 기준을 P0에서 결정</small></div>
+    <div class="oq">영향 로트 추적 방식<small>현재 경로는 시뮬레이션 로그와 SQL에 저장한다. 보류 기능 구현 전에 로트 ID와 상태 이력 저장 위치를 결정한다.</small></div>
     <div class="oq">가상 FAB 숫자 초안 확정<small>하루 22로트, 세정 배치 90분·3~4로트, 식각 75분, Q-time 4h (FAB_MODEL.md 8장)</small></div>
     <div class="oq">SMT2020·MIMAC 원본 처리<small>원본은 커밋하지 않고 숫자만 인용 중. MIMAC 이용을 담당자에게 이메일로 알릴지</small></div>
     <div class="oq">MTBF 정의<small>고장·PM 기록 기준. E10의 MTBFp(생산 시간 기준)와 다르다</small></div>
-    <div class="oq">설비 크기와 클린룸 면적 가정<small>배치도의 설비 크기·베이 면적(총 약 1,400㎡)은 가정값. R3-0에서 근거를 보강한 뒤 확인</small></div>
-    <div class="oq">3차 설비 단가와 웨이퍼 가격 가정<small>R3-1에서 공개 자료를 근거로 초안을 만든 뒤 확인</small></div>
-    <div class="oq decided">포트폴리오 방향: 생산기술 + 스마트팩토리<small>FAB 운영 분석은 보조 역량으로 유지</small></div>
-    <div class="oq decided">11단계는 API로 만들지 않음<small>로트·공정 경로는 시뮬레이션 로그와 SQL에서만 다룬다</small></div>
+    <div class="oq">설비 크기와 클린룸 면적 검증<small>R4-2의 1,421㎡와 증설 자리 포함 1,668㎡를 반송·정비 공간 조건과 대조</small></div>
+    <div class="oq">설비 단가와 웨이퍼 가격 가정<small>R3-1의 단가와 수요가 바뀔 때 회수 기간 재계산</small></div>
+    <div class="oq decided">포트폴리오 방향<small>생산기술·스마트팩토리 개선 효과를 생산관리의 납기와 생산설비의 손실 이력으로 검증</small></div>
     <div class="oq decided">OHT·수율 상세 모델링은 하지 않음<small>포트폴리오에 한계로 적는다</small></div>
     <div class="oq decided">설비 통신 프로토콜(SECS/GEM, OPC UA)은 구현하지 않음<small>개념과 메시지 구조만 문서로 정리하고, 실시간 시뮬레이터가 그 역할을 흉내 낸다</small></div>
   </div>

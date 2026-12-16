@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하루 27로트 생산 검토 계획 | FactoryOps AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#1c2330;font:16px/1.7 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,nav{max-width:1080px;margin:auto;padding:0 4%}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-block:18px;font-size:.9rem}
+nav a:first-child{margin-right:auto;font-weight:bold}
+a{color:#1753aa;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #2f6fdb;outline-offset:4px}
+header{background:#17375c;color:white;padding:clamp(20px,4vw,44px);border-radius:12px}
+header p{max-width:46em;margin:0;color:#e0ecff}
+h1,h2,h3{line-height:1.4;letter-spacing:-.03em}
+h1{font-size:clamp(1.6rem,3.5vw,2.35rem);margin:.4em 0}
+h2{font-size:1.45rem;margin:0 0 14px}
+h3{font-size:1.08rem;margin:20px 0 4px}
+section{margin:36px 0;scroll-margin:1rem}
+p{margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;background:white;font-size:.94rem}
+td,th{padding:13px 15px;text-align:left;vertical-align:top;border-bottom:1px solid #dde2e8}
+thead{background:#e8f0fd}
+tbody th{width:19%;color:#1753aa}
+td:last-child{width:34%}
+aside{background:#fff4dc;padding:14px 18px;margin-top:14px;border-left:4px solid #c98200}
+details{background:white;border-bottom:1px solid #dde2e8;padding:0 20px}
+summary{cursor:pointer;padding:16px 0;font-weight:700;color:#1753aa}
+details p{max-width:48em}
+ol{padding-left:1.6em}
+li{padding:4px 0}
+li::marker{color:#1753aa;font-weight:bold}
+footer{border-top:1px solid #dde2e8;padding:20px 0 50px;font-size:.9rem}
+@media(max-width:700px){
+nav a:first-child{width:100%}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+table,tbody,tr,tbody th,td,td:last-child{display:block;width:100%}
+tbody th{background:#e8f0fd}
+td{border:0;padding:8px 14px}
+td:last-child{padding-bottom:16px}
+td::before{content:attr(data-label);display:block;font-weight:bold;color:#435469}
+}
+@media print{nav{display:none}header{padding:0}header,header p{color:black;background:white}tr,details,aside{break-inside:avoid}section{margin:20px 0}}
+</style>
+</head>
+<body>
+<nav aria-label="계획 목차">
+<a href="plan-overview.html">← FactoryOps AI 전체 계획</a>
+<a href="#baseline">기존 결과</a><a href="#priorities">실행 순서</a><a href="#roles">직무별 과제</a><a href="#decision">투자 판단</a><a href="#report">A3 보고서</a>
+</nav>
+<main>
+<header>
+<p>가상 반도체 FAB 증산 검토 · 2026-12-16</p>
+<h1>설비를 더 사기 전에 하루 27로트를 생산할 수 있을까?</h1>
+<p>현재 모델은 하루 22로트를 투입한다. 고객이 하루 27로트의 양품 출하를 요구한다고 가정하고, 납기와 품질을 지키는 데 필요한 운영 변경과 최소 투자 규모를 검토한다.</p>
+</header>
+<section id="baseline">
+<h2>현재까지 확인한 결과</h2>
+<p>한 로트는 웨이퍼 25장이다. 설비 17대에서 세정·증착·포토·식각·계측을 세 번 반복한다. 아래 수치는 기존 가정으로 실행한 시뮬레이션 결과다.</p>
+<table>
+<thead><tr><th>검토 항목</th><th>기존 실험 기록</th><th>다음 확인 사항</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="scenarios/S2_CYCLE_TIME.md">공정 대기</a></th><td data-label="기존 실험">전체 대기시간의 86%가 포토·세정·증착에 집중됐다.</td><td data-label="다음 확인">포토 처리량을 바꿔도 같은 공정에 대기가 몰리는가?</td></tr>
+<tr><th scope="row"><a href="scenarios/S4_DISPATCHING.md">투입과 작업 순서</a></th><td data-label="기존 실험">세정 후 허용 대기시간(Q-time) 위반율이 1.81%에서 0.27%로 낮아졌다. 납기 준수율은 87.6%에서 91.2%로 올랐다.</td><td data-label="다음 확인">일반 주문 지연이나 후속 공정의 재공 증가가 있었는가?</td></tr>
+<tr><th scope="row"><a href="scenarios/R3_CAPEX_ROI.md">설비 투자</a></th><td data-label="기존 실험">하루 27로트 수요가 지속되고 가정 단가가 적용될 때 투자 회수 기간은 33개월이었다.</td><td data-label="다음 확인">수요가 줄거나 양산 승인이 늦어지면 투자 판단이 바뀌는가?</td></tr>
+</tbody></table>
+<aside><strong>첫 결정은 포토 25장당 65분의 적용 범위다.</strong> 시간당 약 23장에 해당한다. 노광기 단독 처리와 포토 공정 전체 소요시간을 구분하고 반송·셋업·대기를 중복 계산했는지 확인한다. 기존 모델은 정책 비교용으로 보존하고, 설비 대수와 투자비는 처리량 근거를 갱신한 뒤 다시 산정한다.</aside>
+</section>
+<section id="priorities">
+<h2>실행 순서와 완료 기준</h2>
+<p><a href="plan-overview.html#oes">신규 BOSCH 발광 스펙트럼(OES) 연결 현황</a>　2026-12-16 기준 공정 기록과 일치한 56장 중 식각 깊이가 있는 49장을 첫 비교 대상으로 삼는다. 기존 센서 CSV 192건에는 OES가 포함되지 않았다.</p>
+<p>아래는 앞으로 수행할 과제다. 각 실험에 입력 조건, 실행 ID, 담당자, 검토일을 남긴다.</p>
+<table>
+<thead><tr><th>우선순위</th><th>수행할 일</th><th>완료 기준</th></tr></thead>
+<tbody>
+<tr><th scope="row">P0 · 기준 확정</th><td data-label="수행할 일">공정별 처리량과 가용시간의 근거를 대조한다. 투입량·완료량·양품 출하량을 구분하고 납기 준수율, Q-time 위반율, 가동률의 분모와 집계 기간을 정한다.</td><td data-label="완료 기준">표본 로트와 설비 하루치 기록으로 KPI를 직접 재계산한다. 모델 변경 전후의 병목·부하율·필요 대수를 비교해 <a href="DECISIONS.md">결정 기록</a>에 남긴다.</td></tr>
+<tr><th scope="row">P1 · 돌발 대응</th><td data-label="수행할 일">고장 복구 시간을 단계별로 기록하고 원인을 분석한다. 로트 이력 저장 방식을 정한 뒤 알람부터 보류·해제까지 구현한다. 긴급 주문과 고장이 겹친 생산계획을 다시 짠다.</td><td data-label="완료 기준">영향 로트를 식별하고 승인 전 재투입이 차단되는지 시험한다. 긴급 주문과 일반 주문의 납기 변화를 따로 제시한다.</td></tr>
+<tr><th scope="row">P2 · 대안 검증</th><td data-label="수행할 일">보전 방식별 비용과 손실을 비교한다. 식각 센서와 품질의 관계를 검증하고 개선 후 생산능력과 투자 회수 기간을 다시 계산한다.</td><td data-label="완료 기준">동일한 수요와 반복 실험 조건에서 결과의 변동 폭을 제시한다. 어떤 조건에서 권고안이 바뀌는지 기록한다.</td></tr>
+<tr><th scope="row">P3 · 통합 시연</th><td data-label="수행할 일">가상 설비 이벤트를 재생하고 생산계획 대비 실적, 설비 상태, 알람, 담당자 조치 이력을 한 화면에 연결한다.</td><td data-label="완료 기준">2~3분 시연에서 이상 발생부터 검증·승인·생산 복귀까지 같은 로트 ID로 추적하고 화면 수치를 원본과 대조한다.</td></tr>
+</tbody></table>
+</section>
+<section id="roles">
+<h2>직무별로 어떤 판단을 보여줄까?</h2>
+<p>생산기술과 스마트팩토리에서 설계한 개선안을 생산관리의 납기 지표와 생산설비의 정지 이력으로 검증한다.</p>
+<details open><summary>생산관리 · 긴급 주문을 받아도 기존 납기를 지킬 수 있을까?</summary>
+<p>월요일 긴급 주문 5로트, 화요일 포토 1대 고장, 수요일 예방정비, 목요일 지정 제품 출하를 가정한다. 기존 계획을 기준으로 긴급 로트 우선 처리, 허용 범위 내 정비 일정 조정, 투입량 조절, 작업 가능 설비 재배정을 비교한다.</p>
+<p>공정별 가용시간과 필요 작업시간을 대조하고, 평균 대기시간과 장기 체류 로트 수를 함께 확인한다. 출하량을 맞추더라도 재공이 계속 쌓이면 지속 가능한 계획인지 다시 검토한다.</p>
+<p><strong>산출물</strong>　일일 생산계획표, 계획 대비 실적표, 부하표, 주문별 지연 사유서 · <a href="scenarios/S1_CAPACITY.md">생산능력 분석</a></p></details>
+<details open><summary>생산설비 · 고장 복구의 어느 단계부터 줄일까?</summary>
+<p>비가동 손실이 큰 고장부터 파레토 차트로 찾는다. 신고·인력 대기·진단·부품 대기·수리·검증의 시작과 종료를 남긴다. 고장 한 건을 골라 5 Why로 원인을 추적하고 추정 원인과 확인된 원인을 구분한다.</p>
+<p>사후보전, 시간 기준, 누적 웨이퍼 수 기준, 상태 기반 보전을 비교한다. 계획·비계획 정지, 소모품비, 생산 손실과 정비 후 시험 웨이퍼 검증까지 포함해 총비용과 재발률을 평가한다.</p>
+<p><strong>산출물</strong>　설비 이력카드, 고장 원인 분석서, 예방정비 계획표, 작업·재발 이력 · <a href="scenarios/S3_PM.md">정비 실험</a></p></details>
+<details open><summary>생산기술 · 식각 센서 변화가 품질 이상을 예고할까?</summary>
+<p>P0에서 일별 파일 누락과 웨이퍼 식별자를 확인한다. P1에서 SF6 구간별 발광 특성을 추출하고 실측 출처를 보존해 시험 적재한다. P2에서 같은 로트를 평가용으로 분리해 기존 센서·순번 모델과 OES 추가 모델의 오차를 비교한다. P3에서 측정 깊이와 예측값을 웨이퍼별로 시연한다.</p>
+<p><a href="scenarios/R3_FDC_SPC.md">공개 BOSCH 식각 실측 자료</a>는 10로트 96장으로 가상 FAB와 별개다. SF6 식각 단계와 C4F8 보호막 단계를 구분하고 계측 신뢰성을 검토한다. 로트 단위로 학습과 평가를 분리하고 식각 깊이 예측 오차를 확인한다.</p>
+<p>품질 판정 기준이 확보되면 알람의 오탐·미탐 건수도 보고한다. 별도 가상 실험에서는 RF 전력·압력·가스 유량을 바꿔 깊이 편차, 균일도, 처리시간의 변화를 비교한다. 교호작용을 분석하고 선정 조건을 반복 검증한다.</p>
+<p><strong>산출물</strong>　<a href="PROCESS_CARDS.md">공정별 관리 변수</a>, 공정관리계획서, 잠재 고장 영향 분석표(PFMEA), 실험 결과서, 투자 검토서</p></details>
+<details open><summary>스마트팩토리 · 알람이 발생하면 누가 무엇을 확인할까?</summary>
+<p>현재 API는 센서 수집과 SPC 알람을 지원한다. 다음 단계에서는 이상 발생 시 조치 절차(OCAP)를 가상 설비에 적용한다.</p>
+<ol>
+<li>센서 누락은 통신·계측 확인 대상으로 분류한다. 관리도 이상 신호가 발생하면 설비·레시피·로트 이력을 조회한다.</li>
+<li>담당자가 품질 영향 범위를 판단하고 필요하면 신규 투입을 제한하거나 관련 로트를 보류한다.</li>
+<li>조치 후 시험 웨이퍼 결과를 검토한다. 검증 실패 시 보류를 유지하고 승인자와 해제 시점을 기록한다.</li>
+</ol>
+<p>중복·지연·순서 역전·누락·시계 차이·재시작 후 재전송을 시험한다. 정비 중 작업 배정과 다중 설비 경유도 검사한다. <a href="DATA_PIPELINE.md">기존 약 6.2만 건 대조 기록</a>과 신규 예외 테스트 결과를 분리한다.</p>
+<p><strong>산출물</strong>　시스템 구성도, 데이터 정의서, 인터페이스 명세서, 알람별 조치 기준, 통합 테스트 결과서</p></details>
+</section>
+<section id="decision">
+<h2>증설 여부를 결정하는 방법</h2>
+<p>하루 22로트 투입 조건을 재현한 뒤 수요를 단계적으로 높인다. 각 대안에서 하루 양품 출하량, 납기, 품질, 재공 추세와 총비용을 같은 기간에 비교한다. 납기·품질 허용 기준을 먼저 합의하고 충족한 대안 중 비용이 가장 낮은 안을 권고한다.</p>
+<ol>
+<li><strong>기존 설비 운영 개선</strong>　투입 순서, <a href="scenarios/S5_BATCH.md">세정 배치 크기</a>, 정비 일정 분산만으로 확보한 생산량을 계산한다.</li>
+<li><strong>기존 설비 성능 개선</strong>　가장 큰 비가동 원인을 줄였을 때의 추가 생산량과 개선비를 비교한다. 개선 후 병목이 이동하는 공정을 확인한다.</li>
+<li><strong>신규 설비 증설</strong>　남은 부족량으로 설비 대수를 산정한다. <a href="scenarios/R4_LAYOUT.md">반입 공간</a>, 유틸리티, 설치비, 인력, 유지비, 공정 승인 기간과 초기 수율을 반영한다.</li>
+</ol>
+<p>세 안 모두 목표에 미달하면 최대 출하 가능량과 부족량을 제시하고 단계별 증산 일정과 납기 조정안을 함께 보고한다.</p>
+</section>
+<section id="report">
+<h2>개선 과제마다 A3 보고서 한 장 남기기</h2>
+<p>납기 지연, 설비 복구, 식각 이상 대응을 첫 세 과제로 삼는다. 각 보고서에는 본인이 내린 판단과 검토자가 같은 결과를 확인할 수 있는 원본 기록을 연결한다.</p>
+<h3>문제와 근거</h3>
+<p>추진 배경, 현재 손실, 개선 목표와 선정 근거를 적는다. 합성 데이터와 공개 실측 자료를 구분하고 수집 기간, 표본 수, 누락 여부와 지표 계산식을 명시한다.</p>
+<h3>선택과 실행</h3>
+<p>원인별 증거와 반례를 제시한다. 채택한 대안과 제외한 대안을 같은 기준으로 비교하고 적용 조건, 담당자와 변경 내용을 남긴다.</p>
+<h3>효과와 후속 관리</h3>
+<p>개선 전후 수치와 변동 폭을 비교한다. 다른 공정의 손실, 잔여 위험, 적용 한계, 재발 점검 주기와 표준작업 변경 사항을 기록한다.</p>
+</section>
+<footer><a href="plan-overview.html">전체 구성과 진행 현황</a> · <a href="plan-guide.html">용어와 데이터 출처</a> · <a href="TEAM_STATUS.md">팀 현황</a> · <a href="PRACTICE_REVIEW.md">모델 한계 검토</a></footer>
+</main>
+</body>
+</html>
