@@ -1,0 +1,14 @@
+{
+  "oes_feature_max_diff_vs_b02": 0.0,
+  "target_max_diff_um_vs_raw": 4.943820225378204e-05,
+  "wafers": 88,
+  "wafers_with_interpolated_sites": 20,
+  "sites_per_wafer": [
+    89
+  ],
+  "augmented_copies": 88,
+  "cycles_range": [
+    99,
+    100
+  ]
+}
