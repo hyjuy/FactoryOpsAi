@@ -1,0 +1,4 @@
+clock,event,previous_time_s,first_above_time_s,previous_value,first_above_value,unit
+process,Main RF above half max,143.6,143.8,0.0,2480.0105,W
+process,First Gas5Flow above half max after RF,146.4,146.6,122.51,589.86,raw flow
+oes,Smoothed mean intensity crossing candidate,15.0,15.2,15.793312,16.128247,raw intensity
