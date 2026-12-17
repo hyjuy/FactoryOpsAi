@@ -4,7 +4,7 @@
 
 ## 분석 결과를 갱신할 때
 
-로컬 B02 분석의 전체 정렬, 기록 공백 재평가, 발광비 지속 조건 비교, 깊이 교차검증이 끝난 뒤 저장소 루트에서 실행한다.
+로컬 B02 분석의 전체 정렬, 기록 공백 재평가, 발광비 지속 조건 비교가 끝난 뒤 저장소 루트에서 실행한다. 깊이 예측 수치는 `analysis/output/b06`의 결과에서 읽는다.
 
 ```powershell
 python -X utf8 scripts/update_overview.py --import-analysis analysis/output/b02 --date 2026-12-16

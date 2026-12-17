@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "wafers": 96,
   "days": 10,
   "band_pass": 44,
@@ -18,19 +18,27 @@
     "original_extras": 15
   },
   "depth": {
-    "nested_lot_holdout": {
+    "lot_holdout": {
       "wafers": 88,
       "test_lots": 10,
-      "lots_improved": 10,
-      "baseline": 0.21258737830918567,
-      "ratio": 0.16127983263964538
+      "position": 0.18384873097334625,
+      "sensors": 0.07556329232680001,
+      "oes": 0.07682221019282673,
+      "oes_ci95": [
+        -0.004624955568020938,
+        0.006770743740691721
+      ]
     },
-    "chronological_5_train": {
+    "chronological": {
       "wafers": 39,
       "test_lots": 5,
-      "lots_improved": 5,
-      "baseline": 0.3170028908249229,
-      "ratio": 0.20845667336648616
+      "position": 0.1747901514318392,
+      "sensors": 0.08977589105696018,
+      "oes": 0.10125349572182311,
+      "oes_ci95": [
+        0.0011465342623959707,
+        0.02275154013836603
+      ]
     }
   }
 }
