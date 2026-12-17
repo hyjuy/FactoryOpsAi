@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식각 깊이 예측 · 재야 할 웨이퍼</title>
+<style>
+  :root { color-scheme: light dark; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2; --band:#efefef; --predicted:#257de0; --measured:#f47230; --warn:#fbb315; }
+  @media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --band:#262626; --predicted:#338ced; --measured:#e76624; } }
+  body { margin:0; padding:24px 16px; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:860px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p { margin:4px 0 12px; color:var(--ink2); }
+  form { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:16px 0; }
+  label { display:grid; gap:4px; font-size:13px; color:var(--ink2); }
+  input, select, button { font:inherit; padding:6px 10px; border:1px solid var(--axis); border-radius:6px; background:var(--surface); color:var(--ink); }
+  #view input { width:90px; }
+  #summary { color:var(--ink); font-size:17px; }
+  #message { color:var(--ink); min-height:1.5em; }
+  figure { position:relative; margin:0 0 16px; padding:12px; background:var(--surface); border-radius:8px; }
+  svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); font-size:12px; } svg .need { fill:var(--ink); font-weight:600; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--ink2); }
+  .key { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:50%; }
+  #tip { position:absolute; pointer-events:none; padding:8px 10px; background:var(--surface); border:1px solid var(--axis); border-radius:6px; font-size:13px; white-space:pre-line; }
+  .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--surface); font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 10px; text-align:right; border-bottom:1px solid var(--grid); white-space:nowrap; } th:first-child, td:first-child, th:last-child, td:last-child { text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>식각 깊이 예측과 재야 할 웨이퍼</h1>
+  <p>BOSCH 공개 실측 자료로 미리 계산한 예측입니다. 그 로트를 빼고 배운 모델이 맞힌 값이며, 목표와 허용 폭은 연습용으로 정한 값입니다.</p>
+  <form id="login">
+    <label>사용자 이름<input name="userName" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>로그인</button>
+  </form>
+  <div id="message" role="status"></div>
+  <section id="view" hidden>
+    <form id="filter">
+      <label>로트<select name="lot"></select></label>
+      <label>목표 깊이 (µm)<input name="goal" type="number" step="0.1" value="43.7" required></label>
+      <label>허용 폭 (± µm)<input name="tolerance" type="number" step="0.05" min="0.05" value="0.2" required></label>
+      <button>다시 계산</button>
+    </form>
+    <p id="summary"></p>
+    <figure>
+      <div class="legend"><span><i class="key" style="background:var(--predicted)"></i>예측 (세로선: 90% 예측 범위)</span><span><i class="key" style="background:var(--measured)"></i>실제 측정</span><span><i class="key" style="background:var(--band);border-radius:2px;outline:1px solid var(--axis)"></i>허용 범위</span><span>⚠ 직접 재야 함</span></div>
+      <svg id="chart" viewBox="0 0 820 320" role="img" aria-label="웨이퍼별 예측 깊이와 실제 깊이. 같은 값이 아래 표에 있습니다."></svg>
+      <div id="tip" hidden></div>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>웨이퍼</th><th>예측 (µm)</th><th>예측 범위 (±)</th><th>실제 (µm)</th><th>안내</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+<script>
+const EQUIPMENT = "ETCH-BOSCH-01", MODEL = "b06-ridge-leave-lot-out", MEASURED = "bosch-zenodo-17122442";
+const REASON = { OutOfTolerance: "⚠ 재기: 허용 범위를 벗어날 것 같음", UnusualProcess: "⚠ 재기: 공정이 평소와 다름" };
+const $ = id => document.getElementById(id), num = v => v == null ? "–" : v.toFixed(2);
+let token, equipmentId, items = [];
+
+async function api(path, body) {
+  const response = await fetch(path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) } });
+  if (response.ok) return response.json();
+  if (response.status === 401) { $("view").hidden = true; $("login").hidden = false; throw Error(token ? "로그인 시간이 끝났습니다. 다시 로그인하세요." : "사용자 이름이나 비밀번호가 맞지 않습니다."); }
+  throw Error(`자료를 읽지 못했습니다 (${response.status}).`);
+}
+const run = action => async event => { event.preventDefault(); $("message").textContent = "읽는 중…"; try { await action(new FormData(event.target)); $("message").textContent = ""; } catch (error) { $("message").textContent = error.message; } };
+
+$("login").onsubmit = run(async form => {
+  token = undefined;
+  token = (await api("/api/auth/login", Object.fromEntries(form))).accessToken;
+  $("login").password.value = "";
+  equipmentId = (await api("/api/equipment")).find(item => item.code === EQUIPMENT)?.id;
+  if (!equipmentId) throw Error("아직 적재된 자료가 없습니다. load_wafers.py를 먼저 실행하세요.");
+  await load();
+  $("login").hidden = true; $("view").hidden = false;
+});
+$("filter").onsubmit = run(load);
+$("filter").lot.onchange = draw;
+
+async function load() {
+  const { goal, tolerance } = $("filter");
+  items = await api(`/api/equipment/${equipmentId}/depth-review?` + new URLSearchParams({ modelRunId: MODEL, measuredRunId: MEASURED, goal: goal.value, tolerance: tolerance.value }));
+  const lot = $("filter").lot, chosen = lot.value;
+  lot.replaceChildren(...[...new Set(items.map(item => item.lotId))].map(id => new Option(id, id)));
+  if (chosen) lot.value = chosen;
+  draw();
+}
+
+function draw() {
+  const goal = +$("filter").goal.value, tolerance = +$("filter").tolerance.value, wafers = items.filter(item => item.lotId === $("filter").lot.value);
+  const known = items.filter(item => item.measuredDepth != null), bad = known.filter(item => Math.abs(item.measuredDepth - goal) > tolerance);
+  $("summary").textContent = `전체 ${items.length}장 중 ${items.filter(i => i.needsMeasurement).length}장을 직접 재야 합니다. 실제로 벗어난 ${bad.length}장 중 ${bad.filter(i => !i.needsMeasurement).length}장은 놓쳤습니다.`;
+  const values = wafers.flatMap(i => [i.predictedDepth - (i.halfWidth ?? 0), i.predictedDepth + (i.halfWidth ?? 0), i.measuredDepth ?? i.predictedDepth]).concat(goal - tolerance, goal + tolerance);
+  const low = Math.floor(Math.min(...values) * 5) / 5, high = Math.ceil(Math.max(...values) * 5) / 5;
+  const x = n => 70 + (n - .5) * 73, y = v => 20 + (high - v) / (high - low) * 230, chart = $("chart");
+  chart.replaceChildren();
+  const add = (name, attributes, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", name); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text != null) e.textContent = text; chart.append(e); return e; };
+  add("rect", { x: 60, width: 750, y: y(goal + tolerance), height: y(goal - tolerance) - y(goal + tolerance), fill: "var(--band)" });
+  const step = high - low > 2 ? .5 : .2;
+  for (let v = Math.ceil(low / step - 1e-6) * step; v <= high + 1e-6; v += step) { add("line", { x1: 60, x2: 810, y1: y(v), y2: y(v), stroke: "var(--grid)" }); add("text", { x: 52, y: y(v) + 4, "text-anchor": "end" }, v.toFixed(1)); }
+  add("line", { x1: 60, x2: 810, y1: y(goal), y2: y(goal), stroke: "var(--axis)" });
+  add("text", { x: 60, y: 12 }, "깊이 (µm)");
+  for (const i of wafers) {
+    const cx = x(i.waferNo);
+    if (i.halfWidth != null) add("line", { x1: cx, x2: cx, y1: y(i.predictedDepth - i.halfWidth), y2: y(i.predictedDepth + i.halfWidth), stroke: "var(--predicted)", "stroke-width": 2 });
+    if (i.measuredDepth != null) add("circle", { cx: cx + 12, cy: y(i.measuredDepth), r: 5, fill: "var(--measured)" });
+    add("circle", { cx, cy: y(i.predictedDepth), r: 5, fill: "var(--predicted)" });
+    add("text", { x: cx, y: 275, "text-anchor": "middle" }, i.waferNo + "번");
+    if (i.needsMeasurement) add("text", { x: cx, y: 296, "text-anchor": "middle", class: "need" }, "⚠ 재기");
+    const hit = add("rect", { x: cx - 36, y: 16, width: 73, height: 290, fill: "transparent" }), tip = $("tip");
+    hit.onpointerenter = () => { tip.textContent = `${i.waferNo}번 웨이퍼\n예측 ${num(i.predictedDepth)} ± ${num(i.halfWidth)} µm\n실제 ${num(i.measuredDepth)} µm\n${REASON[i.reason] ?? "재지 않아도 됨"}`; tip.hidden = false; const scale = chart.clientWidth / 820; tip.style.top = "48px"; tip.style.left = Math.min(cx * scale + 24, chart.clientWidth - tip.offsetWidth) + "px"; };
+    hit.onpointerleave = () => tip.hidden = true;
+  }
+  $("rows").replaceChildren(...wafers.map(i => { const row = document.createElement("tr"); for (const text of [i.waferNo + "번", num(i.predictedDepth), num(i.halfWidth), num(i.measuredDepth), REASON[i.reason] ?? "재지 않아도 됨"]) row.insertCell().textContent = text; return row; }));
+}
+</script>
+</body>
+</html>

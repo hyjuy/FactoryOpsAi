@@ -29,6 +29,7 @@ builder.Services.AddIdentityCore<IdentityUser>()
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseStaticFiles();   // 화면(wwwroot). 자료는 로그인한 뒤 API로만 읽습니다.
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
