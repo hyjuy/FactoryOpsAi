@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "overview-data"
 PAGE = ROOT / "docs" / "plan-overview.html"
+DEPTH = ROOT / "analysis" / "output" / "b06"
 REPO = "hyjuy/FactoryOpsAi"
 EVIDENCE = {
     "가상 FAB 시뮬레이션": "analysis/sim.py",
@@ -53,15 +54,17 @@ def import_analysis(folder, recorded_on):
     if any(current[f"{mode}_hits"] + current[f"{mode}_misses"] + current["deferred_refs"] != current["all_refs"]
            for mode in ("old", "new")) or old["original_matches"] + old["original_misses"] != current["all_refs"]:
         raise ValueError("Transition totals do not balance")
-    depth_csv = load_csv(folder, "line_oes_nested_summary.csv")
+    depth_csv = load_csv(DEPTH, "depth_summary.csv")
+    comparisons = load_csv(DEPTH, "depth_comparisons.csv")
     depth = {}
-    for key in ("nested_lot_holdout", "chronological_5_train"):
-        baseline = only(depth_csv, validation=key, strategy="sensor_baseline")
-        model = only(depth_csv, validation=key, strategy="ratio_only")
-        if any(baseline[field] != model[field] for field in ("wafers", "test_lots")):
+    for key in ("lot_holdout", "chronological"):
+        position, sensors, oes = (only(depth_csv, validation=key, model=m) for m in ("position", "sensors", "sensors_oes"))
+        if len({(r["wafers"], r["test_lots"]) for r in (position, sensors, oes)}) != 1:
             raise ValueError("Depth evaluations must use the same cohort")
-        depth[key] = counts(model, "wafers test_lots lots_improved") | {
-            "baseline": float(baseline["mae_um"]), "ratio": float(model["mae_um"])}
+        change = only(comparisons, validation=key, model="sensors_oes", reference="sensors")
+        depth[key] = counts(sensors, "wafers test_lots") | {
+            "position": float(position["mae_um"]), "sensors": float(sensors["mae_um"]), "oes": float(oes["mae_um"]),
+            "oes_ci95": [float(change["ci95_low"]), float(change["ci95_high"])]}
     return {
         "date": recorded_on, "wafers": len(ids),
         "days": len({day for day, _ in ids}),
@@ -112,15 +115,16 @@ def metrics(data):
                  bar("450–650 nm 평균", old, n, f"{old} / {n}장"),
                  bar("F·C₂ 발광선", new, n, f"{new} / {n}장", True),
                  f"같은 {n}장을 대상으로 후반 전환이 ±0.6초 안에 일치하는지 확인했다.")]
-    for key, title in (("nested_lot_holdout", "식각 깊이 평균절대오차"), ("chronological_5_train", "이후 로트의 깊이 오차")):
+    for key, title in (("lot_holdout", "식각 깊이 평균절대오차"), ("chronological", "이후 로트의 깊이 오차")):
         d = data["depth"][key]
-        base, ratio = d["baseline"], d["ratio"]
-        scale = max(.05, (int(max(base, ratio) / .05) + 1) * .05)
-        caption = (f"{d['test_lots']}개 로트의 동일한 {d['wafers']}장 중 {d['lots_improved']}개 로트에서 오차가 줄었다."
-                   if key == "nested_lot_holdout" else f"과거 로트로 학습하고 이후 {d['test_lots']}개 로트의 {d['wafers']}장을 평가했다.")
-        html.append(bars(title, title, bar("공정 센서와 처리 순번", base, scale, f"{base:.3f} µm"),
-                         bar("F/C₂ 로그비 추가", ratio, scale, f"{ratio:.3f} µm", ratio < base),
-                         f"{caption} 막대 축은 0–{scale:.2f} µm다."))
+        scale = max(.05, (int(max(d["position"], d["sensors"], d["oes"]) / .05) + 1) * .05)
+        low, high = d["oes_ci95"]
+        caption = (f"로트를 하나씩 빼고 {d['test_lots']}개 로트 {d['wafers']}장을 평가했다."
+                   if key == "lot_holdout" else f"과거 로트로 학습하고 이후 {d['test_lots']}개 로트의 {d['wafers']}장을 평가했다.")
+        html.append(bars(title, title, bar("로트 안 순번만", d["position"], scale, f"{d['position']:.3f} µm"),
+                         bar("순번·공정 센서·공정 시간", d["sensors"], scale, f"{d['sensors']:.3f} µm", True)
+                         + bar("여기에 F/C₂ 로그비 추가", d["oes"], scale, f"{d['oes']:.3f} µm"),
+                         f"{caption} OES를 추가한 오차 변화의 95% 신뢰구간은 {low:+.3f}~{high:+.3f} µm다. 막대 축은 0–{scale:.2f} µm다."))
     return '\n'.join(html)
 
 
@@ -184,7 +188,7 @@ def replace_block(page, key, body):
 
 def render(page, analysis, snapshot):
     pr, evidence = git_cards(snapshot)
-    n, days, depth = analysis["wafers"], analysis["days"], analysis["depth"]["nested_lot_holdout"]
+    n, days, depth = analysis["wafers"], analysis["days"], analysis["depth"]["lot_holdout"]
     for key, body in {
         "metrics": metrics(analysis),
         "transitions": transition_rows(analysis),
