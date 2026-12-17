@@ -52,38 +52,38 @@
   "recent": [
     {
       "isDraft": false,
-      "number": 55,
-      "state": "MERGED",
-      "title": "B02 전처리 비교: 공백 처리·증강·OES 모두 깊이 예측 개선 없음",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/55"
+      "number": 64,
+      "state": "OPEN",
+      "title": "analysis: B06 정답 점검과 한 장 실측 비교",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/64"
     },
     {
       "isDraft": false,
-      "number": 54,
+      "number": 63,
       "state": "MERGED",
-      "title": "B06 깊이 예측 정정: 순번 오류 수정, OES 개선 결론 철회",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/54"
+      "title": "analysis: B06 SF6 시간 보정 모의실험",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/63"
     },
     {
       "isDraft": false,
-      "number": 53,
+      "number": 62,
       "state": "MERGED",
-      "title": "공동 인계 1 A 회신: B 제안 동의와 이벤트 필드 2개 추가",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/53"
+      "title": "B06 모델 개선 시도: MIT 발표 수치 미달, 채택 모델 유지",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/62"
     },
     {
       "isDraft": false,
-      "number": 52,
-      "state": "MERGED",
-      "title": "A04 긴급 주문과 포토 고장 대응 정책 비교 (초안)",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/52"
+      "number": 61,
+      "state": "OPEN",
+      "title": "공동 인계 3·4의 A 몫과 A 업무 보고서",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/61"
     },
     {
       "isDraft": false,
-      "number": 51,
-      "state": "MERGED",
-      "title": "공동 인계 1 B 검토: 필수 필드·중복 처리 합의안",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/51"
+      "number": 60,
+      "state": "OPEN",
+      "title": "A07 이벤트 재생과 일일 보고, 공동 인계 2 기준값 (초안)",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/60"
     }
   ]
 }
