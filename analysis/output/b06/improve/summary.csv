@@ -1,0 +1,10 @@
+condition,model,members,development_rmse_um,wafers,rmse_um,ci95_low,ci95_high,mae_um,predicted_wafers_with_rule,rmse_with_rule_um,paper_rmse_um
+none,현재 모델,base/False/False/False,0.0919159,23,0.141199,0.0848993,0.191564,0.0999923,22,0.123779,0.112
+none,1~7번 로트 최고 1개,base_physics/False/False/False,0.0799148,23,0.131677,0.0799478,0.177333,0.0949206,22,0.11566,0.112
+none,상위 5개 평균,base_physics/False/False/False; base_physics/True/False/False; base_physics/False/True/False; base_physics/True/True/False; base/False/False/False,0.0783164,23,0.118492,0.0724615,0.164327,0.0856013,22,0.111252,0.112
+all,현재 모델,base/False/False/False,0.0910477,23,0.107945,0.0618592,0.152259,0.0762418,22,0.0838902,0.077
+all,1~7번 로트 최고 1개,base_physics/False/False/False,0.076385,23,0.133332,0.0739154,0.186402,0.0890474,22,0.10403,0.077
+all,상위 5개 평균,base_physics/False/False/False; base_physics/False/True/False; base_physics/True/False/False; base_physics/True/True/False; base_physics/False/True/True,0.0758879,23,0.12648,0.0684805,0.177909,0.0834686,22,0.0978903,0.077
+delayed,현재 모델,base/False/False/False,0.0905929,23,0.113706,0.0701632,0.155367,0.0835195,22,0.0929381,0.087
+delayed,1~7번 로트 최고 1개,base_physics/False/False/False,0.0809994,23,0.14389,0.0949428,0.191766,0.106498,22,0.119325,0.087
+delayed,상위 5개 평균,base_physics/False/False/False; base_physics/True/False/False; base_physics/False/True/False; base_physics/True/True/False; base/False/False/False,0.0800583,23,0.119838,0.0818868,0.154969,0.0946712,22,0.105188,0.087
