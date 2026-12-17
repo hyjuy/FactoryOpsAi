@@ -53,7 +53,7 @@
     {
       "isDraft": false,
       "number": 53,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "공동 인계 1 A 회신: B 제안 동의와 이벤트 필드 2개 추가",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/53"
     },
