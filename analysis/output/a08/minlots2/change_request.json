@@ -1,0 +1,32 @@
+{
+  "schema": "compare/v0-draft",
+  "model_version": "312a81134063",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "conditions": {
+    "quality": true,
+    "warmup_h": 720,
+    "run_h": 4320
+  },
+  "warmup_days": 30,
+  "run_days": 180,
+  "baseline_run_id": "base-04279c9156",
+  "run_id": "cand-2d996c8cab",
+  "changes": [
+    {
+      "key": "groups.Clean.batch.min_lots",
+      "old": 3,
+      "new": 2
+    }
+  ]
+}

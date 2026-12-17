@@ -36,8 +36,8 @@ def model_version() -> str:
     return h.hexdigest()[:12]
 
 
-def run_id(role: str, params: dict) -> str:
-    body = json.dumps([model_version(), params, CONDITIONS, SEEDS], sort_keys=True, default=str)
+def run_id(role: str, params: dict, seeds: list[int] = SEEDS, conditions: dict = CONDITIONS) -> str:
+    body = json.dumps([model_version(), params, conditions, seeds], sort_keys=True, default=str)
     return f"{role}-{hashlib.sha256(body.encode()).hexdigest()[:10]}"
 
 
@@ -55,11 +55,12 @@ def apply_changes(params: dict, changes: list[dict]) -> dict:
     return out
 
 
-def run(params: dict, rid: str) -> tuple[list[dict], list[dict]]:
+def run(params: dict, rid: str, seeds: list[int] = SEEDS,
+        conditions: dict = CONDITIONS) -> tuple[list[dict], list[dict]]:
     """(일별 행, 시드별 기간 행)."""
     daily, period = [], []
     groups = list(params["groups"])
-    for seed in SEEDS:
+    for seed in seeds:
         seen = [0]      # 지금까지 읽은 대기 기록 수
 
         def probe(fab):
@@ -74,7 +75,7 @@ def run(params: dict, rid: str) -> tuple[list[dict], list[dict]]:
             row |= {f"wait_h_{g}": round(sum(v) / len(v) / 60, 4) if v else None for g, v in waits.items()}
             return row
 
-        rows, fab = daily_balance(params, SimConfig(seed=seed, **CONDITIONS), probe)
+        rows, fab = daily_balance(params, SimConfig(seed=seed, **conditions), probe)
         daily += [{"run_id": rid, "seed": seed, **r} for r in rows]
         r = summarize(fab)
         period.append({"run_id": rid, "seed": seed, "completed": r.lots_completed, "scrapped": r.lots_scrapped,
