@@ -8,7 +8,7 @@ on:
       - 'scripts/update_overview.py'
       - '.github/workflows/overview.yml'
   push:
-    branches: [master]
+    branches: [main]
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
