@@ -67,21 +67,21 @@
     {
       "isDraft": false,
       "number": 47,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "공동 인계 1: 이벤트 예시와 B01 한 행 재현",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/47"
     },
     {
       "isDraft": false,
       "number": 46,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "A02 포토 65분 모델과 WPH 후보 비교",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/46"
     },
     {
       "isDraft": false,
       "number": 45,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "공동 인계 5: 시나리오 비교 교환 형식 초안",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/45"
     }
