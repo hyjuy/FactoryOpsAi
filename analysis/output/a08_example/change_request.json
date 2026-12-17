@@ -1,0 +1,32 @@
+{
+  "schema": "compare/v0-draft",
+  "model_version": "dc3cb53d3eff",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "conditions": {
+    "quality": true,
+    "warmup_h": 720,
+    "run_h": 4320
+  },
+  "warmup_days": 30,
+  "run_days": 180,
+  "baseline_run_id": "base-83b2b9f5f3",
+  "run_id": "cand-bd3e8bef30",
+  "changes": [
+    {
+      "key": "groups.Photo.tools",
+      "old": 4,
+      "new": 5
+    }
+  ]
+}
