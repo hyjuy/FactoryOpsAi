@@ -52,6 +52,13 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 50,
+      "state": "MERGED",
+      "title": "기본 브랜치 main 변경에 맞춰 CI 조건 수정",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/50"
+    },
+    {
+      "isDraft": false,
       "number": 49,
       "state": "MERGED",
       "title": "OES 원본 폴더를 git 추적에서 제외",
@@ -77,13 +84,6 @@
       "state": "MERGED",
       "title": "A02 포토 65분 모델과 WPH 후보 비교",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/46"
-    },
-    {
-      "isDraft": false,
-      "number": 45,
-      "state": "MERGED",
-      "title": "공동 인계 5: 시나리오 비교 교환 형식 초안",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/45"
     }
   ]
 }
