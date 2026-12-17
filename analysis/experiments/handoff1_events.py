@@ -21,7 +21,8 @@ from params import load_params  # noqa: E402
 from sim import FAILURE, SimConfig, lot_id, simulate  # noqa: E402
 
 OUT = ANALYSIS / "output" / "handoff1"
-FIELDS = ["run_id", "event_id", "occurred_at", "equipment_code", "event_type", "lot_id", "recipe_id"]
+FIELDS = ["run_id", "event_id", "occurred_at", "equipment_code", "event_type", "lot_id", "recipe_id",
+          "maintenance_kind", "cause"]     # 뒤의 둘은 EquipmentDown에서만 채운다 (B_HANDOFF1.md 3번)
 
 
 def build(params: dict) -> list[dict]:
@@ -39,8 +40,9 @@ def build(params: dict) -> list[dict]:
 
     def emit(run: str, items: list[tuple]) -> list[dict]:
         items = sorted(items, key=lambda x: x[0])      # 안정 정렬: 같은 시각은 넣은 순서
-        return [dict(zip(FIELDS, (run, f"{run}-{i:03d}", iso(t), tool.upper(), kind, lot, rec)))
-                for i, (t, tool, kind, lot, rec) in enumerate(items, 1)]
+        # 항목: (시각, 설비, 종류, 로트, 레시피[, 보전 구분, 원인])
+        return [dict(zip(FIELDS, (run, f"{run}-{i:03d}", iso(t), tool.upper(), kind, lot, rec, *(extra or ("", "")))))
+                for i, (t, tool, kind, lot, rec, *extra) in enumerate(items, 1)]
 
     def track(lot, step, group, tool, start, end) -> list[tuple]:
         return [(start, tool, "TrackIn", lot_id(lot), recipe(group, step)),
@@ -56,7 +58,7 @@ def build(params: dict) -> list[dict]:
     out = emit("normal", items)
 
     # 2) 고장 복구: 로트 가공 중에 시작한 첫 고장 (배치가 아닌 설비)
-    for tool, _, kind, _, _, t0, t1 in sorted(fab.maintenance_log, key=lambda r: r[5]):
+    for tool, _, kind, cause, _, t0, t1 in sorted(fab.maintenance_log, key=lambda r: r[5]):
         hit = [r for r in fab.lot_log if r[3] == tool and r[5] < t0 < r[6] and not r[7]]
         if kind == FAILURE and t0 >= w0 and hit:
             lot, step, group, _, _, start, end, _ = hit[0]
@@ -64,7 +66,7 @@ def build(params: dict) -> list[dict]:
     else:
         raise RuntimeError("가공 중 고장 사례가 없다")
     items = track(lot, step, group, tool, start, end)
-    items += [(t0, tool, "EquipmentDown", "", ""), (t1, tool, "EquipmentUp", "", "")]
+    items += [(t0, tool, "EquipmentDown", "", "", FAILURE, cause), (t1, tool, "EquipmentUp", "", "")]
     out += emit("failure", items)
 
     # 3) 알람 후 보류 (합성): 식각 알람 → 로트 보류 → 승인 해제 → 계측
