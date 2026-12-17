@@ -52,38 +52,38 @@
   "recent": [
     {
       "isDraft": false,
-      "number": 43,
+      "number": 49,
       "state": "MERGED",
-      "title": "B02 공정 센서·OES 시간축 정렬",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/43"
+      "title": "OES 원본 폴더를 git 추적에서 제외",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/49"
     },
     {
       "isDraft": false,
-      "number": 42,
+      "number": 48,
       "state": "MERGED",
-      "title": "B01 BOSCH OES 원본 검수와 웨이퍼 연결",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/42"
+      "title": "A03 고장 복구 구간 분해와 MTTR 단축 효과 (초안)",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/48"
     },
     {
       "isDraft": false,
-      "number": 41,
-      "state": "MERGED",
-      "title": "하루 양품 27로트 증산 목표와 A·B 담당별 검증 계획 구체화",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/41"
+      "number": 47,
+      "state": "OPEN",
+      "title": "공동 인계 1: 이벤트 예시와 B01 한 행 재현",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/47"
     },
     {
       "isDraft": false,
-      "number": 40,
-      "state": "MERGED",
-      "title": "생산 조건 조작과 개선 전후 시나리오 비교를 필수 과제로 추가",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/40"
+      "number": 46,
+      "state": "OPEN",
+      "title": "A02 포토 65분 모델과 WPH 후보 비교",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/46"
     },
     {
       "isDraft": false,
-      "number": 39,
-      "state": "MERGED",
-      "title": "Claude 2인 작업 분담과 P0~P3 실행계획 정리",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/39"
+      "number": 45,
+      "state": "OPEN",
+      "title": "공동 인계 5: 시나리오 비교 교환 형식 초안",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/45"
     }
   ]
 }
