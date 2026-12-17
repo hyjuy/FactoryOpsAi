@@ -1,0 +1,5 @@
+# A03 고장 복구 구간 가정. 전부 실측 근거가 없는 가정이다 (B·사람 검토 전).
+# 고장 1건의 총 시간은 시뮬레이션 값을 그대로 두고, 아래 가중치 비율로 나눈다.
+# part_wait는 part_wait_prob 확률로만 생긴다.
+weights: {waiting: 0.20, diagnosis: 0.15, part_wait: 1.00, repair: 0.50, verification: 0.15}
+part_wait_prob: 0.30
