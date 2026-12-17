@@ -53,7 +53,7 @@
     {
       "isDraft": false,
       "number": 43,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "B02 공정 센서·OES 시간축 정렬",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/43"
     },
