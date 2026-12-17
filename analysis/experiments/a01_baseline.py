@@ -33,18 +33,25 @@ CONDITIONS = {  # 이름 → SimConfig 추가 인자
 DAY = 1440.0
 
 
-def daily_balance(params: dict, cfg: SimConfig):
-    """(일별 행 목록, fab). 행: day, wip_start, released, completed, scrapped, wip_end, diff."""
+def daily_balance(params: dict, cfg: SimConfig, probe=None):
+    """(일별 행 목록, fab). 행: day, wip_start, released, completed, scrapped, wip_end, diff.
+
+    probe(fab)를 주면 하루 끝마다 호출해 돌려준 dict를 그날 행에 더한다.
+    """
     fab = Fab(params, cfg)
     days = round(cfg.run_h / 24)
     edges = [cfg.warmup_min + i * DAY for i in range(days + 1)]
-    wip = []
+    wip, extra = [], []
     for t in edges[:-1]:
         if t > fab.env.now:
             fab.env.run(until=t)          # 시각 t의 사건은 아직 처리하지 않은 상태
+        if probe and t > edges[0]:
+            extra.append(probe(fab))
         wip.append(fab.wip)
     fab.run()                             # 끝 시각까지 실행하고 설비 상태를 닫는다
     wip.append(fab.wip)
+    if probe:
+        extra.append(probe(fab))
 
     released = sorted(l.release for l in fab.lots)
     done = sorted(l.finish for l in fab.lots if l.finish is not None and not l.scrapped)
@@ -58,7 +65,7 @@ def daily_balance(params: dict, cfg: SimConfig):
         r = {"day": i + 1, "wip_start": wip[i], "released": count(released, a, b),
              "completed": count(done, a, b), "scrapped": count(scrap, a, b), "wip_end": wip[i + 1]}
         r["diff"] = r["wip_start"] + r["released"] - r["completed"] - r["scrapped"] - r["wip_end"]
-        rows.append(r)
+        rows.append(r | extra[i] if probe else r)
     return rows, fab
 
 
