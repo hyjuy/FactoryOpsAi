@@ -1,0 +1,11 @@
+day,partial,file_status,expected,matched,depth,extra
+2024-07-02,True,readable,10,10,9,0
+2024-07-05,False,readable,10,10,10,0
+2024-07-09,False,readable,10,10,10,0
+2024-07-11,False,readable,10,10,10,0
+2024-07-19,True,readable,10,10,10,0
+2024-08-01,True,readable,10,10,10,0
+2024-08-05,False,readable,6,6,6,0
+2024-08-07,False,readable,10,10,10,0
+2024-08-21,False,readable,10,10,9,0
+2024-08-22,False,readable,10,10,4,0
