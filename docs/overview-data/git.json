@@ -52,6 +52,20 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 43,
+      "state": "OPEN",
+      "title": "B02 공정 센서·OES 시간축 정렬",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/43"
+    },
+    {
+      "isDraft": false,
+      "number": 42,
+      "state": "MERGED",
+      "title": "B01 BOSCH OES 원본 검수와 웨이퍼 연결",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/42"
+    },
+    {
+      "isDraft": false,
       "number": 41,
       "state": "MERGED",
       "title": "하루 양품 27로트 증산 목표와 A·B 담당별 검증 계획 구체화",
@@ -70,20 +84,6 @@
       "state": "MERGED",
       "title": "Claude 2인 작업 분담과 P0~P3 실행계획 정리",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/39"
-    },
-    {
-      "isDraft": false,
-      "number": 38,
-      "state": "MERGED",
-      "title": "FAB 증산 검토 실행계획과 BOSCH OES 데이터 연결 현황 정리",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/38"
-    },
-    {
-      "isDraft": false,
-      "number": 37,
-      "state": "MERGED",
-      "title": "직무별 수치 정리와 개선 계획 문서 추가",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/37"
     }
   ]
 }
