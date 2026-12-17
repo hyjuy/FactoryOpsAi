@@ -119,6 +119,9 @@ class SimConfig:
                 raise ValueError(f"pm_policy trigger는 calendar 또는 count: {self.pm_policy['trigger']!r}")
             if not 0.0 <= self.pm_policy["window"] < 1.0:
                 raise ValueError("pm_policy window는 0 이상 1 미만")
+            both = set(self.pm_policy["groups"]) & set(self.pm_defer)
+            if both:       # 연기는 예정 시각만 바꿔 매수 기준·허용 창과 함께 쓰면 시간이 흐르지 않는다
+                raise ValueError(f"pm_policy와 pm_defer를 같은 그룹에 함께 쓸 수 없다: {sorted(both)}")
 
     @property
     def end_min(self) -> float:
@@ -172,6 +175,8 @@ class Fab:
         self.quality_log: list[tuple] = []       # (lot, 단계 0~14, tool_id, 시각, 결과)
         self.rework_times: list[float] = []
 
+        if cfg.pm_policy and set(cfg.pm_policy["groups"]) - set(params["groups"]):
+            raise ValueError(f"pm_policy에 없는 그룹: {sorted(set(cfg.pm_policy['groups']) - set(params['groups']))}")
         self.groups = {name: Group(self, name, spec) for name, spec in params["groups"].items()}
         for (src, dst), limit in self.qtime.items():
             if src in self.groups and dst in self.groups:

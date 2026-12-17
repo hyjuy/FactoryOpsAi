@@ -1,4 +1,6 @@
 """A05: 웨이퍼 수 기준 PM과 허용 창."""
+import pytest
+
 from params import load_params
 from sim import PREVENTIVE, SimConfig, simulate
 
@@ -56,3 +58,10 @@ def test_spread_changes_duration_only_within_range():
     _, fab = _run(_policy("calendar", spread=0.2))
     hours = {(r[6] - r[5]) / 60 for r in _pms(fab) if r[4] == "weekly"}
     assert len(hours) > 5 and all(8.74 * 0.8 <= h <= 8.74 * 1.2 for h in hours)
+
+
+def test_unsupported_policy_settings_are_rejected():
+    with pytest.raises(ValueError, match="pm_defer"):
+        SimConfig(pm_policy=_policy("count"), pm_defer={"Etch": (0, 48)})
+    with pytest.raises(ValueError, match="그룹"):
+        _run(_policy("count") | {"groups": ["Etching"]}, days=1)
