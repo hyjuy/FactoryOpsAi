@@ -140,6 +140,49 @@
     .goals, .stats, .facts, .principles, .work, .open { grid-template-columns: 1fr; }
     .round, .layer, .phase { grid-template-columns: 1fr; }
   }
+
+  /* 오늘 업무 탭 */
+  .overview-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 22px; padding: 4px; width: fit-content;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--gray-soft); }
+  .overview-tabs a { padding: 7px 14px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 700; }
+  .overview-tabs a[aria-selected="true"] { color: #1753aa; background: var(--card); box-shadow: 0 1px 3px #1c233026; }
+  .overview-tabs a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .oes-work { margin-top: 24px; scroll-margin-top: 240px; }
+  .oes-work section { margin-top: 28px; }
+  .oes-work .lead { max-width: 78ch; }
+  .oes-hero { border-top: 4px solid var(--teal); }
+  .oes-hero h2 { margin: 4px 0 8px; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3; }
+  .oes-hero > p { color: var(--muted); margin: 0; }
+  .oes-date { color: #146678; font-weight: 700; font-size: .85rem; }
+  .oes-flow { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+  .oes-flow li { position: relative; padding: 13px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .oes-flow li:not(:last-child)::after { content: "→"; position: absolute; color: var(--muted); right: -17px; top: 50%; transform: translateY(-50%); }
+  .oes-flow h3, .oes-compare h3, .oes-note h3 { margin: 4px 0; font-size: 16px; }
+  .oes-flow p, .oes-note p, .oes-compare figcaption { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+  .oes-flow .oes-highlight { border-color: #198093; background: var(--teal-soft); }
+  .oes-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .oes-compare figure { margin: 0; padding: 15px; }
+  .oes-bars { display: grid; gap: 10px; margin-top: 12px; }
+  .oes-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; font-size: .84rem; }
+  .oes-bar-label b { font-variant-numeric: tabular-nums; }
+  .oes-bar-track { height: 8px; margin-top: 4px; background: var(--gray-soft); border-radius: 10px; overflow: hidden; }
+  .oes-bar-track span { display: block; height: 100%; background: #718092; border-radius: inherit; }
+  .oes-bar-track .oes-better { background: var(--teal); }
+  .oes-note { margin-top: 12px; padding: 13px 15px; background: var(--amber-soft); border-radius: 10px; }
+  .oes-table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .oes-table { width: 100%; min-width: 530px; border-collapse: collapse; background: var(--card); text-align: left; font-size: 14px; }
+  .oes-table th, .oes-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .oes-table thead { background: var(--gray-soft); }
+  .oes-table tr:last-child > * { border-bottom: 0; }
+  .oes-work details { margin-top: 14px; }
+  .oes-work summary { cursor: pointer; font-weight: 700; }
+  .oes-work details ul { margin-bottom: 0; padding-left: 20px; }
+  .oes-next { margin: 10px 0 0; padding-left: 20px; }
+  .oes-next li + li { margin-top: 6px; }
+  @media (max-width: 800px) {
+    .oes-flow, .oes-compare { grid-template-columns: 1fr; }
+    .oes-flow li:not(:last-child)::after { content: "↓"; top: auto; bottom: -19px; left: 16px; right: auto; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -148,6 +191,13 @@
 <header>
   <h1>FactoryOps AI · 전체 구성과 계획</h1>
   <p>가상 반도체 FAB 증산 검토 · 2026-12-16 기준 · <a href="TEAM_STATUS.md">팀 현황</a> · <a href="PLAN.md">개발 계획</a></p>
+</header>
+<nav class="overview-tabs" aria-label="개요 보기">
+  <a id="tab-overview" href="#overview-panel">전체 개요</a>
+  <a id="tab-oes-work" href="#oes-work">오늘 업무 · OES 분석</a>
+</nav>
+
+<div id="overview-panel">
   <nav class="toc">
     <a href="#update">변경점과 다음 작업</a>
     <a href="#two">Claude 2인 분담</a>
@@ -166,16 +216,15 @@
     <span><span class="badge b-plan">계획</span> 아직 시작 전</span>
     <span><span class="badge b-no">안 함</span> 범위 밖 (한계로 명시)</span>
   </div>
-</header>
 
 <section id="update">
   <h2>하루 27로트의 양품을 꾸준히 출하할 수 있을까?</h2>
   <div class="card">
-    <p><b>바뀐 계획</b>　개별 기능과 분석 결과를 하나의 증산 판단에 활용합니다. 하루 22로트는 현재 <b>투입 조건</b>이고 27로트는 새로 검토할 <b>양품 출하 목표</b>입니다. 운영 개선, 기존 설비 성능 개선, 신규 증설 순으로 납기·품질·재공·비용을 비교합니다.</p>
+    <p><b>증산 판단</b>　현재 하루 22로트를 투입합니다. S4 모의실험에서 하루 투입을 22로트에서 24로트로 늘리자 완료 기준 납기 준수율이 91.2%에서 53.1%로 낮아졌습니다. <a href="KPI_EVIDENCE.md">수요 가정과 잠정 기준의 근거</a> 하루 양품 27로트 이상, X-factor 1.6 이하, Q-time 위반율 5% 이하와 재공·납기 조건을 만족하는 조합 중 증분 NPV가 가장 큰 안을 찾습니다. <a href="plan.html#targets">판정 기준</a> · <a href="plan.html#owners">A·B 상세 계획</a></p>
     <p><b>현재 위치</b>　설비 이력 수집과 운영 분석을 마쳤고 센서 이상 알람이 동작합니다. 목표 출하량 달성 가능성과 필요한 투자 규모는 아직 확정하지 않았습니다.</p>
     <p><b>완성 시 직접 해볼 일 · 구현 예정</b>　포토 앞에 재공이 쌓인 기준 결과를 저장합니다. 같은 투입량에서 포토만 4대에서 5대로 바꾸고 다시 실행합니다. 두 공정도를 같은 날짜로 재생해 대기열이 줄었는지, 다른 공정이 막혔는지 확인하고 정상 완료량과 비용 차이를 내려받습니다. <a href="plan.html#compare">세 가지 시나리오와 산출물 보기</a></p>
     <p><span class="badge b-next">다음 작업 · P0</span>　포토 25장당 65분에 반송·셋업·대기가 포함됐는지 확인하고, 처리량 변경 전후의 병목과 필요 설비 대수를 비교합니다.</p>
-    <p><b>P0에서 병행할 일</b>　새로 받은 BOSCH 식각 발광 스펙트럼(OES) 56장을 기존 공정 기록과 대조했습니다. <a href="#oes">깊이 측정값이 있는 49장으로 예측 성능을 비교합니다.</a></p>
+    <p><b>P0에서 병행한 일</b>　공개 BOSCH OES와 공정 기록을 연결해 출처와 분석 기준을 확인했다. 웨이퍼 수와 최신 검증 결과는 <a href="#oes">OES 연결 현황</a>과 <a href="#oes-work">오늘 업무 탭</a>에서 확인할 수 있다.</p>
     <a href="#now">직무별 진행 현황</a> · <a href="#next">P0~P3 완료 기준</a> · <a href="#open">미결 사항</a>
   </div>
 </section>
@@ -411,17 +460,14 @@
 </section>
 
 <section id="oes">
-  <h2>새로 받은 식각 스펙트럼은 어디까지 연결됐나?</h2>
-  <p class="lead">2026-12-16 로컬 파일 점검 기준입니다. <a href="plan-guide.html#usage">기존 식각 분석</a>은 공정 센서와 계측값을 사용했습니다. 이번에 받은 OES는 플라스마가 방출하는 빛의 세기를 시간과 파장별로 기록한 별도 자료입니다.</p>
+  <h2>식각 OES 연결과 분석 현황</h2>
+  <p class="lead">공개 OES는 플라스마 발광을 기록한 자료다. 취합한 분석 수치는 아래 요약과 오늘 업무 탭에서 함께 갱신한다.</p>
   <div class="card">
-    <h3>기존 공정 기록 96장 중 OES 56장 일치 · 식각 깊이까지 있는 자료 49장</h3>
-    <p><b>확인 완료</b>　<code>analysis/output/raw/bosch-etch</code>의 일별 NetCDF 파일 6개를 열어 각 웨이퍼의 스펙트럼 첫 값과 끝 값을 읽었습니다. 실험 날짜와 웨이퍼 번호를 조합해 <a href="../analysis/output/r3_fdc/wafer_fdc_features.csv">기존 공정·계측 요약표</a>와 대조한 결과 56장이 중복 없이 일치했습니다. 전체 신호 품질 검증과 모델 반영은 남아 있습니다.</p>
-    <p><b>확인할 4일분</b>　2024-07-02, 2024-07-19, 2024-08-01은 부분 파일(.part)만 있고 2024-07-05는 해당 폴더에서 찾지 못했습니다. 추가 확보 후 일치 건수와 누락 사유를 다시 집계합니다.</p>
-    <h3>생산기술 · 발광 신호를 더하면 식각 깊이 예측이 좋아질까?</h3>
-    <p>SF6 식각 구간을 시간축에 맞추고 파장대별 발광 세기와 사이클별 변화를 요약합니다. 깊이가 있는 같은 49장으로 센서·처리 순번 모델과 OES 추가 모델을 비교합니다. 평가할 로트는 학습에서 제외하고 로트별 예측 오차를 기록합니다. 기존 88장 실험과 표본 수가 달라 기준 모델도 다시 평가합니다.</p>
-    <h3>스마트팩토리 · 어떤 값을 알람과 화면에 연결할까?</h3>
-    <p>기존 <a href="../analysis/output/r3_fdc/sensor_log.csv">API 입력용 CSV</a> 192건은 압력·RF 전력 각 96건입니다. OES는 아직 들어 있지 않습니다. 실측 출처와 웨이퍼 ID를 보존하도록 API를 확장한 뒤 검증한 요약값만 시험 적재합니다. 원본과 저장값을 대조하고 알람에서 해당 웨이퍼와 계측 결과까지 추적합니다.</p>
-    <p><b>적용 범위</b>　식각 실험에는 고장·정비 이력이 없습니다. OES로 식각 품질 감시의 유용성을 검토하고, 포토 처리량과 예방정비 효과는 별도 근거로 검증합니다.</p>
+    <!-- overview:oes-summary -->
+<h3>2026-12-16 분석 · 공정 기록과 OES 96장 연결</h3><p>완성된 10일분을 검수했다. 식각 깊이가 있는 88장으로 로트 단위 검증을 했다. <a href="#oes-work">분석 흐름과 비교 결과</a></p>
+<!-- /overview:oes-summary -->
+    <p>장비 센서와 발광은 오프라인에서 시간축을 맞췄다. <a href="../analysis/output/r3_fdc/sensor_log.csv">192건</a>의 압력·RF 전력 센서 입력 사례는 기존 API로 검증했다. OES 요약값의 API 시험 적재와 로트 추적 화면은 후속 작업이다.</p>
+    <p>공개 식각 실험은 예방정비 효과와 포토 처리능력을 평가하는 근거와 구분한다.</p>
   </div>
 </section>
 
@@ -430,10 +476,17 @@
   <p>기준선과 원본을 검수하면서 비교 입력과 결과 형식을 먼저 합의합니다. P1에서 A08은 시뮬레이션 비교 실행기, B08은 조작 화면과 API를 맡아 포토 증설 실험 하나를 끝까지 연결합니다.</p>
   <div class="card">
     <p><b>Claude A · 생산 모델과 운영</b>　A01에서 하루 22로트 기준의 완료·폐기·재공을 재현합니다. 포토 처리량 대안, 고장·긴급 주문, 예방정비, 증설 판단 순으로 진행해 일일 리포트와 이벤트 재생기를 만듭니다.</p>
-    <p><b>Claude B · 식각 데이터와 시스템</b>　B01에서 OES 원본과 기존 웨이퍼 기록을 대조합니다. 품질 예측과 실측 데이터 적재를 검증하고 가상 FAB의 보류·해제 절차와 화면을 구현합니다.</p>
+    <p><b>Claude B · 식각 데이터와 시스템</b>　원본 검수·시간 정렬·식각 깊이 예측의 로컬 검증을 진행했습니다. 다음으로 실측 출처를 보존하는 요약 적재와 가상 FAB의 보류·해제 절차를 검증합니다. <a href="#oes-work">분석 결과</a></p>
     <p><b>첫 합동 검토</b>　A의 기준선과 B의 일치표를 서로 재현하고, 가상 설비의 정상·고장·보류 이벤트 예시를 합의합니다. 모델과 납기·품질 기준은 사람이 결정합니다.</p>
     <a href="CLAUDE_TASKS.md">담당별 작업 목록과 Claude 시작 지시문</a> · <a href="PLAN.md">단계별 목표일</a>
   </div>
+<!-- overview:git-prs -->
+<div class="card"><h3>GitHub PR 상태</h3><ul><li><a href="https://github.com/hyjuy/FactoryOpsAi/pull/39">#39</a> Claude 2인 작업 분담과 P0~P3 실행계획 정리 · <strong>병합</strong></li>
+<li><a href="https://github.com/hyjuy/FactoryOpsAi/pull/40">#40</a> 생산 조건 조작과 개선 전후 시나리오 비교를 필수 과제로 추가 · <strong>병합</strong></li>
+<li><a href="https://github.com/hyjuy/FactoryOpsAi/pull/41">#41</a> 하루 양품 27로트 증산 목표와 A·B 담당별 검증 계획 구체화 · <strong>열림</strong></li>
+<li><a href="https://github.com/hyjuy/FactoryOpsAi/pull/38">#38</a> FAB 증산 검토 실행계획과 BOSCH OES 데이터 연결 현황 정리 · <strong>병합</strong></li>
+<li><a href="https://github.com/hyjuy/FactoryOpsAi/pull/37">#37</a> 직무별 수치 정리와 개선 계획 문서 추가 · <strong>병합</strong></li></ul><p>최근 PR과 계획 관련 PR을 추적한다. 병합 상태만으로 다른 기능의 완료를 판정하지 않는다.</p></div>
+<!-- /overview:git-prs -->
 </section>
 
 <section id="next">
@@ -452,7 +505,7 @@
     <p>R3-7 고장 시간 분해와 R3-4b 이상 조치를 연결합니다. 고장 원인 분석서, 주문별 납기 비교표, 승인 전 로트 재투입 차단 시험 결과를 남깁니다.</p>
     <h3>P2 · 정비와 증설 대안 비교</h3>
     <p>동일한 웨이퍼와 로트 분할로 OES 추가 전후의 식각 깊이 예측 오차를 비교해 적용 여부를 결정합니다.</p>
-    <p>R3-3 2부에서 시간·사용량·상태 기준 정비를 같은 조건으로 비교합니다. R4-3·4에서는 반송 시간과 포토 증설 후 12개월 내 가동 가능성을 검토합니다. 납기·품질을 충족하는 최소 비용안과 목표 미달 시 부족량을 보고합니다.</p>
+    <p>R3-3 2부에서 시간·사용량·상태 기준 정비를 같은 조건으로 비교합니다. R4-3·4에서는 반송 시간과 포토 증설 후 12개월 내 가동 가능성을 검토합니다. 목표를 충족하는 조합 중 증분 NPV가 가장 큰 안과 목표 미달 시 부족량을 보고합니다.</p>
     <h3>P3 · 통합 시연과 인수인계</h3>
     <p>공개 실측 사례에서는 웨이퍼별 스펙트럼과 실제 깊이를 보여주고, 가상 FAB의 조치 시연과 출처를 구분합니다.</p>
     <p>R3-6·5에서 같은 로트의 알람부터 승인 후 복귀까지 2~3분 안에 시연합니다. R4-5·6에서 일일 생산 리포트와 로트 API 범위를 정리하고 납기·복구·식각 사례별 <a href="plan.html#report">A3 보고서</a>를 작성합니다.</p>
@@ -608,12 +661,13 @@
 <!-- 4 -->
 <section id="arch">
   <h2><span class="num">4</span>완성 시 시스템 구성</h2>
-  <p class="lead">다섯 층으로 이뤄집니다. 실선 초록은 완료, 주황은 진행 중, 점선은 3차 계획입니다.</p>
+  <p class="lead">다섯 층에서 코드로 확인한 기능, 오프라인으로 검증한 분석, 앞으로 연결할 기능을 구분한다.</p>
   <div class="layers">
     <div class="layer">
       <div class="lname" style="background:var(--teal)">① 데이터원<small>설비 역할</small></div>
       <div class="boxes">
         <div class="box built"><span class="badge b-done">완료</span><h4>🎲 SimPy FAB 시뮬레이션</h4><ul><li>재진입 15단계, 고장·PM, 배치 세정</li><li>디스패칭(FIFO·EDD·CR), Q-time</li><li>E10·고장·PM·로트 로그 CSV</li></ul></div>
+        <div class="box"><span class="badge b-pr">오프라인 검증</span><h4>공개 BOSCH OES</h4><ul><li>웨이퍼별 원본·공정·계측 연결</li><li>Python에서 시간 정렬과 깊이 예측</li><li>실시간 수집과 대시보드 연결은 후속 검증</li></ul></div>
         <div class="box plan"><span class="badge b-plan">R3-3</span><h4>📈 합성 센서 데이터</h4><ul><li>로트별 챔버 압력, RF 전력, 온도</li><li>고장 전 서서히 변함(drift)</li></ul></div>
         <div class="box plan"><span class="badge b-plan">R3-6</span><h4>📡 실시간 설비 시뮬레이터</h4><ul><li>가속 시간으로 상태·센서값을 API에 실시간 전송</li><li>SECS/GEM 같은 설비 통신 개념은 문서로 정리</li></ul></div>
       </div>
@@ -655,6 +709,13 @@
       </div>
     </div>
   </div>
+<!-- overview:git-evidence -->
+<div class="card"><h3>시스템 구성의 구현 근거</h3><ul><li>가상 FAB 시뮬레이션 · <a href="../analysis/sim.py">코드</a> · <a href="https://github.com/hyjuy/FactoryOpsAi/commit/bd29dac9b499871f889deef26a8613d4d598a8ff">bd29dac</a></li>
+<li>시뮬레이션 결과 적재 · <a href="../analysis/pipeline/load_run.py">코드</a> · <a href="https://github.com/hyjuy/FactoryOpsAi/commit/de494a43b3e48a58b52270633bd2a819ca7b2161">de494a4</a></li>
+<li>설비 상태와 가동률 API · <a href="../src/FactoryOps.Api/Equipment/StateSummaryController.cs">코드</a> · <a href="https://github.com/hyjuy/FactoryOpsAi/commit/1bb740d25cfb7a539974be1296ddbb93ecdfa7e4">1bb740d</a></li>
+<li>센서 입력과 SPC 알람 API · <a href="../src/FactoryOps.Api/Spc/SensorImportsController.cs">코드</a> · <a href="https://github.com/hyjuy/FactoryOpsAi/commit/b82eb54f93aeb816912e62a7b876b56ff6ceee88">b82eb54</a></li>
+<li>공개 BOSCH 식각 분석 · <a href="../analysis/experiments/r3_fdc_bosch.py">코드</a> · <a href="https://github.com/hyjuy/FactoryOpsAi/commit/8b3a0380a749e63dc514442fb00e4adee92c66fe">8b3a038</a></li></ul><p>표시한 커밋은 해당 코드 경로의 마지막 변경이다. 실측 OES 시험 적재와 통합 화면은 별도 검증 항목이다.</p></div>
+<!-- /overview:git-evidence -->
 </section>
 
 <!-- 5 -->
@@ -662,6 +723,17 @@
   <h2><span class="num">5</span>로드맵</h2>
   <p><a href="plan.html#priorities">실행 순서와 완료 기준 보기</a> · P0 공정시간·지표 검증 → P1 고장 분석·로트 추적·납기 대응 → P2 보전·공정·투자 대안 비교 → P3 통합 시연</p>
   <p class="lead">태그는 보여주는 역량입니다: <span class="chip k-pe">생산기술</span> <span class="chip k-sf">스마트팩토리</span> <span class="chip k-op">FAB 운영</span></p>
+  <div class="oes-table-wrap" tabindex="0" role="region" aria-label="P0부터 P3까지 세부 현황">
+    <table class="oes-table">
+      <thead><tr><th scope="col">순서</th><th scope="col">확인된 진척</th><th scope="col">다음 검증</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">P0 · 기준 확정</th><td>B01 원본 전수 검수와 B02 시간 정렬을 로컬에서 검증했다.</td><td>A01 출하 집계, A02 포토 처리시간 범위, 공통 납기·재공 기준을 확정한다.</td></tr>
+        <tr><th scope="row">P1 · 이상 대응</th><td>기존 센서·SPC 알람과 설비 상태 API 코드를 확인했다.</td><td>실측 OES 시험 적재, 설비 이력 교차 검증, 로트 보류·해제와 긴급 주문 실험을 남겨둔다.</td></tr>
+        <tr><th scope="row">P2 · 대안 검증</th><td>B06 깊이 예측의 로트 단위 검증을 로컬에서 수행했다.</td><td>새 로트에서 추가 효과를 검증하고, A의 운영·성능·증설 조합과 NPV를 산정한다.</td></tr>
+        <tr><th scope="row">P3 · 통합 시연</th><td>이벤트 재생·통합 화면·시연은 계획 단계다.</td><td>같은 실행과 로트 ID로 이벤트, 조치 기록, 일별 집계를 화면과 대조한다.</td></tr>
+      </tbody>
+    </table>
+  </div>
   <div class="phases">
     <div class="phase">
       <div class="ph-title"><b>1차 · 기반과 설계</b><small>PR #1~#10</small><div class="bar" style="background:var(--green)"></div></div>
@@ -695,7 +767,7 @@
         <div class="task"><div class="no">R3-0</div><div>규모와 공간 가정 근거 보강<small>설비 크기·정비 공간·베이 면적의 공개 자료 근거, 증설 시 공간 여유 확인 (FAB_MODEL.md)</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-plan">가정 재검토</span></div></div>
         <div class="task done"><div class="no">R3-1</div><div>증설안별 CAPEX·웨이퍼당 원가·투자 회수 기간<small>"몇 대, <b>얼마</b>, 언제" 완성 · PR #25</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
         <div class="task done"><div class="no">R3-2</div><div>OEE 손실 분석 (가용·성능·품질), 계측 불량·재작업<small>손실 트리와 개선 과제 순위</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="badge b-done">완료</span></div></div>
-        <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>1부: 실측 BOSCH 식각 데이터(Zenodo, CC BY 4.0)로 알람 설계·로트 안 drift·가상 계측·계측 검증 / 2부: 합성 센서 drift로 시간 기준·상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">1부 완료 · 2부 계획</span></div></div>
+        <div class="task"><div class="no">R3-3</div><div>FDC/SPC와 예지정비<small>기존 식각 알람·가상계측 분석과 공개 OES 오프라인 검증 / 다음: 신규 로트 검증과 상태 기준 PM 비교</small></div><div class="chips"><span class="chip k-pe">생산기술</span><span class="chip k-sf">스마트팩토리</span><span class="badge b-next">1부 완료 · 2부 계획</span></div></div>
         <div class="task done"><div class="no">R3-4</div><div>센서 데이터 수집 API와 SPC 알람, 알람 확인·종료</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-done">완료</span></div></div>
         <div class="task"><div class="no">R3-5</div><div>실시간 설비 모니터링 대시보드 (E10 상태판, OEE, 알람, 관리도)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">P3 계획</span></div></div>
         <div class="task"><div class="no">R3-6</div><div>실시간 설비 시뮬레이터 (가속 시간으로 상태·센서값 전송)</div><div class="chips"><span class="chip k-sf">스마트팩토리</span><span class="badge b-plan">P3 계획</span></div></div>
@@ -807,7 +879,136 @@
   </div>
 </section>
 
+</div>
+
+<article class="oes-work" id="oes-work" aria-labelledby="oes-work-heading">
+  <div class="card oes-hero">
+    <div class="oes-date"><time datetime="2026-12-16">2026년 12월 16일</time> · B 담당 · 식각 OES 분석</div>
+    <h2 id="oes-work-heading">플라스마 발광 신호로 식각 공정을 어디까지 설명할 수 있나?</h2>
+    <p>BOSCH 식각의 장비 센서, 플라스마 발광(OES), 실측 식각 깊이를 웨이퍼별로 연결했다. 시간축을 맞추고 가스 전환 검출과 깊이 예측을 각각 검증했다. <a href="https://doi.org/10.5281/zenodo.17122442">Zenodo 공개 원본</a></p>
+  </div>
+
+  <section aria-labelledby="oes-path-heading">
+    <h2 id="oes-path-heading">2026년 12월 16일 분석 흐름</h2>
+    <ol class="oes-flow">
+      <li><span class="badge b-plan">원본 검수</span><h3>웨이퍼 연결</h3><p>10일분의 장비 로그·OES를 날짜와 웨이퍼 번호로 연결했다. 96장이 일치했고 88장에 깊이 값이 있었다.</p></li>
+      <li><span class="badge b-plan">시간축 진단</span><h3>RF와 가스 전환 확인</h3><p>8월 7일 Wafer 08의 주 RF는 143.8초, 첫 SF₆ 유량의 기준 통과는 146.6초였다. OES는 별도 시간축으로 기록됐다.</p></li>
+      <li class="oes-highlight"><span class="badge b-pr">정렬 개선</span><h3>F·C₂ 발광선 정렬</h3><p>RF 시작·종료로 후보를 좁히고 발광선으로 맞췄다. 초반 약 2/3의 주기에서 정한 시차를 후반 검증에 고정했다.</p></li>
+      <li><span class="badge b-plan">검출 검증</span><h3>후반 전환 점검</h3><p>3,072건에서 누락 9건과 추가 검출 15건을 확인했다. 기록 공백을 보류하고 두 검출 규칙을 비교했다.</p></li>
+      <li class="oes-highlight"><span class="badge b-pr">깊이 예측</span><h3>로트를 통째로 빼고 평가</h3><p>평가 로트는 모델 선택에서 제외했다. F/C₂ 로그비를 추가했을 때 10개 로트 모두 오차가 줄었다.</p></li>
+    </ol>
+    <p class="lead" style="margin-top:12px">8월 7일 Wafer 08은 OES 시각을 128.4초 이동시킨 뒤 후반 32개 전환이 모두 일치했다. 가상 시차 실험 30회에서는 복원 오차 중앙값이 0.013초였다. 이 값은 모의실험의 복원 오차다.</p>
+  </section>
+
+  <section aria-labelledby="oes-change-heading">
+    <h2 id="oes-change-heading">개선 전후 비교</h2>
+    <!-- overview:snapshot-date -->
+<p class="lead">최신 분석 요약 · <time datetime="2026-12-16">2026-12-16</time></p>
+<!-- /overview:snapshot-date -->
+    <div class="oes-compare">
+<!-- overview:metrics -->
+<figure class="card" aria-label="정렬 통과 웨이퍼 수"><h3>정렬 통과 웨이퍼</h3><div class="oes-bars"><div><div class="oes-bar-label"><span>450–650 nm 평균</span><b>44 / 96장</b></div><div class="oes-bar-track" aria-hidden="true"><span style="width:45.83%"></span></div></div><div><div class="oes-bar-label"><span>F·C₂ 발광선</span><b>96 / 96장</b></div><div class="oes-bar-track" aria-hidden="true"><span class="oes-better" style="width:100.00%"></span></div></div></div><figcaption>같은 96장을 대상으로 후반 전환이 ±0.6초 안에 일치하는지 확인했다.</figcaption></figure>
+<figure class="card" aria-label="식각 깊이 평균절대오차"><h3>식각 깊이 평균절대오차</h3><div class="oes-bars"><div><div class="oes-bar-label"><span>공정 센서와 처리 순번</span><b>0.213 µm</b></div><div class="oes-bar-track" aria-hidden="true"><span style="width:85.03%"></span></div></div><div><div class="oes-bar-label"><span>F/C₂ 로그비 추가</span><b>0.161 µm</b></div><div class="oes-bar-track" aria-hidden="true"><span class="oes-better" style="width:64.51%"></span></div></div></div><figcaption>10개 로트의 동일한 88장 중 10개 로트에서 오차가 줄었다. 막대 축은 0–0.25 µm다.</figcaption></figure>
+<figure class="card" aria-label="이후 로트의 깊이 오차"><h3>이후 로트의 깊이 오차</h3><div class="oes-bars"><div><div class="oes-bar-label"><span>공정 센서와 처리 순번</span><b>0.317 µm</b></div><div class="oes-bar-track" aria-hidden="true"><span style="width:90.57%"></span></div></div><div><div class="oes-bar-label"><span>F/C₂ 로그비 추가</span><b>0.208 µm</b></div><div class="oes-bar-track" aria-hidden="true"><span class="oes-better" style="width:59.56%"></span></div></div></div><figcaption>과거 로트로 학습하고 이후 5개 로트의 39장을 평가했다. 막대 축은 0–0.35 µm다.</figcaption></figure>
+<!-- /overview:metrics -->
+    </div>
+    <p class="lead" style="margin-top:12px">정렬 통과는 장비 로그와 OES를 맞춘 뒤의 결과다. 깊이 오차는 같은 공개 데이터에서 얻은 검증값이다. 실제 가스 반응 지연과 새 장비에서의 성능은 별도 검증이 필요하다.</p>
+  </section>
+
+  <section aria-labelledby="oes-exceptions-heading">
+    <h2 id="oes-exceptions-heading">후반 전환에서 남은 오류</h2>
+    <div class="oes-table-wrap" tabindex="0" role="region" aria-label="후반 전환 검출 비교표">
+      <table class="oes-table">
+        <thead><tr><th scope="col">방식</th><th scope="col">일치</th><th scope="col">누락</th><th scope="col">추가 검출</th><th scope="col">보류</th></tr></thead>
+        <tbody>
+<!-- overview:transitions -->
+<tr><th scope="row">모든 전환 평가</th><td>3,063</td><td>9</td><td>15</td><td>0</td></tr>
+<tr><th scope="row">0.20초 초과 기록 공백 보류 + 기울기 검출</th><td>3,042</td><td>4</td><td>9</td><td>26</td></tr>
+<tr><th scope="row">같은 공백 보류 + 발광비 지속 조건</th><td>3,033</td><td>13</td><td>0</td><td>26</td></tr>
+<!-- /overview:transitions -->
+        </tbody>
+      </table>
+    </div>
+    <div class="oes-note">
+<!-- overview:transition-note -->
+<h3>후반 전환 검출 비교</h3><p>기록 공백 보류 적용 후 기울기 검출은 누락 4건·추가 검출 9건, 지속 조건은 누락 13건·추가 검출 0건이었다. 추가 검출 감소량 +9건, 누락 변화량 +9건을 함께 봐야 한다. 현재 검토안은 기울기 방식의 의심 후보를 별도 표시하는 것이다.</p>
+<!-- /overview:transition-note -->
+    </div>
+  </section>
+
+  <section aria-labelledby="oes-next-heading">
+    <h2 id="oes-next-heading">확인한 자료와 다음 작업</h2>
+    <ol class="oes-next">
+      <li><strong>시간축.</strong> 원본 설명서에서 OES의 불규칙한 기록과 누락을 확인했다. 실제 반응 지연을 재려면 장비와 OES에서 공통으로 기록한 트리거가 필요하다.</li>
+      <li><strong>계측.</strong> 웨이퍼 배치도는 200 mm 웨이퍼의 19 mm 격자와 계측 위치를 보여준다. 89점 자료에서 20장·157곳의 산화막 두께가 보간됐다. 깊이 예측 개선의 생산 의미를 확인하려면 같은 위치의 반복 계측 오차와 허용 공차가 필요하다.</li>
+      <li><strong>검증.</strong> 의심 후보 표시를 추가해 누락과 추가 검출을 함께 비교한다. F/C₂ 깊이 예측 모델은 별도 신규 로트에서 평가한다.</li>
+    </ol>
+    <details class="card">
+      <summary>재현 데이터와 확인 범위</summary>
+      <ul>
+        <li>로컬 분석 요약은 <code>analysis/output/b02/line_alignment_by_day.csv</code>, <code>line_oes_nested_summary.csv</code>, <code>line_sustained_transition_by_day.csv</code>에 있다.</li>
+        <li>검증에 사용한 원본 문서는 Zenodo의 <code>Readme.pdf</code>와 <code>Wafer_layout.pdf</code>다. 원본 PDF·NetCDF·계측 CSV는 그대로 보존했다.</li>
+        <li>여기 표시한 수치는 생산 투입 실적이나 증산 투자 지표와 별개인 공개 식각 데이터 실험 결과다.</li>
+      </ul>
+    </details>
+  </section>
+</article>
+
 <footer>FactoryOps AI · docs/PLAN.md와 이슈 #12·#22를 시각화한 문서입니다. 계획이 바뀌면 이 페이지도 함께 갱신합니다.</footer>
 </div>
+
+<script>
+(() => {
+  const list = document.querySelector('.overview-tabs');
+  const tabs = [...list.querySelectorAll('a')];
+  const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+
+  list.setAttribute('role', 'tablist');
+  tabs.forEach((tab, index) => {
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panels[index].id);
+    panels[index].setAttribute('role', 'tabpanel');
+    panels[index].setAttribute('aria-labelledby', tab.id);
+  });
+
+  function sync(scrollToAnchor) {
+    const target = document.getElementById(location.hash.slice(1));
+    const index = target && panels[1].contains(target) ? 1 : 0;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    if (scrollToAnchor && target && !panels.includes(target)) {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
+
+  function activate(tab) {
+    if (location.hash !== tab.hash) history.pushState(null, '', tab.hash);
+    sync(false);
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    activate(tab);
+  }));
+  list.addEventListener('keydown', event => {
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0) return;
+    let next;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = 1 - index;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = 1;
+    else return;
+    event.preventDefault();
+    activate(tabs[next]);
+    tabs[next].focus();
+  });
+  window.addEventListener('hashchange', () => sync(true));
+  sync(true);
+})();
+</script>
 </body>
 </html>
