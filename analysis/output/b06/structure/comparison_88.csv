@@ -1,0 +1,13 @@
+condition,model,reference,delta_mae_um,ci95_low,ci95_high,lots_improved,lots
+none,step_position,chosen,-0.00548849,-0.0352878,0.0233812,5,10
+none,sf6_and_curve,chosen,0.0251893,-0.00916923,0.0592359,4,10
+first1,step_position,chosen,-0.00305792,-0.0276596,0.0202878,5,10
+first1,sf6_and_curve,chosen,0.00958159,-0.0133193,0.0354286,4,10
+first2,step_position,chosen,-0.00443807,-0.0246994,0.0241345,7,10
+first2,sf6_and_curve,chosen,0.00484206,-0.0126609,0.0239165,6,10
+first3,step_position,chosen,-0.0110324,-0.0260802,0.0117033,8,10
+first3,sf6_and_curve,chosen,-0.0027817,-0.0168251,0.0125518,7,10
+all,step_position,chosen,-0.0115647,-0.0237373,0.00285903,8,10
+all,sf6_and_curve,chosen,-0.00969072,-0.0182605,-8.66713e-05,8,10
+delayed,step_position,chosen,-0.00755164,-0.02188,0.00907422,7,10
+delayed,sf6_and_curve,chosen,-0.00152212,-0.0131451,0.0104555,6,10
