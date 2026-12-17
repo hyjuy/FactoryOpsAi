@@ -53,7 +53,7 @@
     {
       "isDraft": false,
       "number": 64,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "analysis: B06 정답 점검과 한 장 실측 비교",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/64"
     },
