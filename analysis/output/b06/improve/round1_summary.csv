@@ -1,0 +1,7 @@
+condition,model,features,curved,drift,development_rmse_um,wafers,rmse_um,ci95_low,ci95_high,mae_um,rmse_without_stop_um,paper_rmse_um
+none,"기존 입력, 선형",base,False,False,0.0919159,23,0.141199,0.0848993,0.191564,0.0999923,0.123779,0.112
+none,개선 모델,base_physics,False,False,0.0799148,23,0.131677,0.0799478,0.177333,0.0949206,0.11566,0.112
+all,"기존 입력, 선형",base,False,False,0.0910477,23,0.107945,0.0618592,0.152259,0.0762418,0.0838902,0.077
+all,개선 모델,base_physics,False,False,0.076385,23,0.133332,0.0739154,0.186402,0.0890474,0.10403,0.077
+delayed,"기존 입력, 선형",base,False,False,0.0905929,23,0.113706,0.0701632,0.155367,0.0835195,0.0929381,0.087
+delayed,개선 모델,base_physics,False,False,0.0809994,23,0.14389,0.0949428,0.191766,0.106498,0.119325,0.087
