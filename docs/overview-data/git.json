@@ -74,14 +74,14 @@
     {
       "isDraft": false,
       "number": 61,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "공동 인계 3·4의 A 몫과 A 업무 보고서",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/61"
     },
     {
       "isDraft": false,
       "number": 60,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "A07 이벤트 재생과 일일 보고, 공동 인계 2 기준값 (초안)",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/60"
     }
