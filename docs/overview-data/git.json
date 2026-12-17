@@ -3,7 +3,7 @@
     {
       "label": "가상 FAB 시뮬레이션",
       "path": "analysis/sim.py",
-      "sha": "bd29dac9b499871f889deef26a8613d4d598a8ff"
+      "sha": "86297cbca98877ee885f1a3fde0c42f2d31ff917"
     },
     {
       "label": "시뮬레이션 결과 적재",
@@ -52,6 +52,20 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 53,
+      "state": "OPEN",
+      "title": "공동 인계 1 A 회신: B 제안 동의와 이벤트 필드 2개 추가",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/53"
+    },
+    {
+      "isDraft": false,
+      "number": 52,
+      "state": "MERGED",
+      "title": "A04 긴급 주문과 포토 고장 대응 정책 비교 (초안)",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/52"
+    },
+    {
+      "isDraft": false,
       "number": 51,
       "state": "MERGED",
       "title": "공동 인계 1 B 검토: 필수 필드·중복 처리 합의안",
@@ -70,20 +84,6 @@
       "state": "MERGED",
       "title": "OES 원본 폴더를 git 추적에서 제외",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/49"
-    },
-    {
-      "isDraft": false,
-      "number": 48,
-      "state": "MERGED",
-      "title": "A03 고장 복구 구간 분해와 MTTR 단축 효과 (초안)",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/48"
-    },
-    {
-      "isDraft": false,
-      "number": 47,
-      "state": "MERGED",
-      "title": "공동 인계 1: 이벤트 예시와 B01 한 행 재현",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/47"
     }
   ]
 }
