@@ -1,0 +1,361 @@
+{
+  "seed": 20261217,
+  "folds": [
+    {
+      "fold": "2024-07-02",
+      "validation_lot": "2024-08-22",
+      "train_lots": [
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 540.3896484375,
+      "cost_augmented": {
+        "0.1": 131,
+        "0.2": 66,
+        "0.5": 46,
+        "inf": 18
+      },
+      "cost_original": {
+        "0.1": 64,
+        "0.2": 16,
+        "0.5": 12,
+        "inf": 12
+      }
+    },
+    {
+      "fold": "2024-07-05",
+      "validation_lot": "2024-07-02",
+      "train_lots": [
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 534.6072998046875,
+      "cost_augmented": {
+        "0.1": 215,
+        "0.2": 117,
+        "0.5": 20,
+        "inf": 18
+      },
+      "cost_original": {
+        "0.1": 67,
+        "0.2": 18,
+        "0.5": 13,
+        "inf": 13
+      }
+    },
+    {
+      "fold": "2024-07-09",
+      "validation_lot": "2024-07-05",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 534.6072998046875,
+      "cost_augmented": {
+        "0.1": 167,
+        "0.2": 65,
+        "0.5": 41,
+        "inf": 16
+      },
+      "cost_original": {
+        "0.1": 70,
+        "0.2": 18,
+        "0.5": 13,
+        "inf": 13
+      }
+    },
+    {
+      "fold": "2024-07-11",
+      "validation_lot": "2024-07-09",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 534.6072998046875,
+      "cost_augmented": {
+        "0.1": 158,
+        "0.2": 76,
+        "0.5": 18,
+        "inf": 16
+      },
+      "cost_original": {
+        "0.1": 67,
+        "0.2": 18,
+        "0.5": 13,
+        "inf": 13
+      }
+    },
+    {
+      "fold": "2024-07-19",
+      "validation_lot": "2024-07-11",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 535.6212158203125,
+      "cost_augmented": {
+        "0.1": 163,
+        "0.2": 62,
+        "0.5": 22,
+        "inf": 18
+      },
+      "cost_original": {
+        "0.1": 69,
+        "0.2": 18,
+        "0.5": 13,
+        "inf": 13
+      }
+    },
+    {
+      "fold": "2024-08-01",
+      "validation_lot": "2024-07-19",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-08-05",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 548.1356811523438,
+      "cost_augmented": {
+        "0.1": 97,
+        "0.2": 35,
+        "0.5": 23,
+        "inf": 21
+      },
+      "cost_original": {
+        "0.1": 61,
+        "0.2": 13,
+        "0.5": 13,
+        "inf": 13
+      }
+    },
+    {
+      "fold": "2024-08-05",
+      "validation_lot": "2024-08-01",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-07",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": 0.2,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 547.4698486328125,
+      "cost_augmented": {
+        "0.1": 140,
+        "0.2": 26,
+        "0.5": 11,
+        "inf": 10
+      },
+      "cost_original": {
+        "0.1": 34,
+        "0.2": 5,
+        "0.5": 7,
+        "inf": 7
+      }
+    },
+    {
+      "fold": "2024-08-07",
+      "validation_lot": "2024-08-05",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-21",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 547.4698486328125,
+      "cost_augmented": {
+        "0.1": 147,
+        "0.2": 66,
+        "0.5": 14,
+        "inf": 9
+      },
+      "cost_original": {
+        "0.1": 32,
+        "0.2": 10,
+        "0.5": 4,
+        "inf": 4
+      }
+    },
+    {
+      "fold": "2024-08-21",
+      "validation_lot": "2024-08-07",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-22"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 547.4698486328125,
+      "cost_augmented": {
+        "0.1": 151,
+        "0.2": 25,
+        "0.5": 9,
+        "inf": 9
+      },
+      "cost_original": {
+        "0.1": 51,
+        "0.2": 15,
+        "0.5": 7,
+        "inf": 7
+      }
+    },
+    {
+      "fold": "2024-08-22",
+      "validation_lot": "2024-08-21",
+      "train_lots": [
+        "2024-07-02",
+        "2024-07-05",
+        "2024-07-09",
+        "2024-07-11",
+        "2024-07-19",
+        "2024-08-01",
+        "2024-08-05",
+        "2024-08-07"
+      ],
+      "max_gap_from_augmented": Infinity,
+      "max_gap_from_original": Infinity,
+      "online_hold_s": 0.0,
+      "channels": [
+        5,
+        5,
+        4
+      ],
+      "optical_level": 545.1295166015625,
+      "cost_augmented": {
+        "0.1": 182,
+        "0.2": 54,
+        "0.5": 12,
+        "inf": 12
+      },
+      "cost_original": {
+        "0.1": 61,
+        "0.2": 13,
+        "0.5": 9,
+        "inf": 9
+      }
+    }
+  ],
+  "simulated_shift": {
+    "copies": 768,
+    "held": 0,
+    "median_abs_error_s": 0.012256914834620991,
+    "p95_abs_error_s": 0.04470408770153205
+  }
+}
