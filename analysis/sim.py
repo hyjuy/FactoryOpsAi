@@ -90,6 +90,10 @@ class SimConfig:
     minor_stop_scale: dict = field(default_factory=dict)    # 그룹 → 짧은 정지 확률 배율. 예: {"Photo": 0.5}
     conwip_lots: int | None = None            # CONWIP 투입: 재공을 이 로트 수로 유지. None이면 일정 간격 투입
     log_quality: bool = False                 # 계측 판정 기록 (quality_log.csv)
+    # ---- A05 (기본값 = 꺼짐) ----
+    # 대상 그룹의 PM 기준과 허용 창. {"groups": [...], "trigger": "calendar" | "count", "window": 0.1,
+    # "spread": 0.2 (PM 시간 균등분포 ±20%, 생략하면 고정)}. 매수 기준은 yaml의 투입량에서 주기가 같아지게 환산한다
+    pm_policy: dict | None = None
     # ---- A04 손잡이 (기본값 = 꺼짐). 시각은 시뮬레이션 시작부터의 시간(h) ----
     urgent_lots: int = 0                      # urgent_at_h에 정규 투입과 별도로 넣는 긴급 로트 수
     urgent_at_h: float = 0.0
@@ -110,6 +114,14 @@ class SimConfig:
             raise ValueError("lots_per_day는 0보다 커야 한다")
         if self.conwip_lots is not None and self.conwip_lots < 1:
             raise ValueError("conwip_lots는 1 이상")
+        if self.pm_policy is not None:
+            if self.pm_policy["trigger"] not in ("calendar", "count"):
+                raise ValueError(f"pm_policy trigger는 calendar 또는 count: {self.pm_policy['trigger']!r}")
+            if not 0.0 <= self.pm_policy["window"] < 1.0:
+                raise ValueError("pm_policy window는 0 이상 1 미만")
+            both = set(self.pm_policy["groups"]) & set(self.pm_defer)
+            if both:       # 연기는 예정 시각만 바꿔 매수 기준·허용 창과 함께 쓰면 시간이 흐르지 않는다
+                raise ValueError(f"pm_policy와 pm_defer를 같은 그룹에 함께 쓸 수 없다: {sorted(both)}")
 
     @property
     def end_min(self) -> float:
@@ -163,6 +175,8 @@ class Fab:
         self.quality_log: list[tuple] = []       # (lot, 단계 0~14, tool_id, 시각, 결과)
         self.rework_times: list[float] = []
 
+        if cfg.pm_policy and set(cfg.pm_policy["groups"]) - set(params["groups"]):
+            raise ValueError(f"pm_policy에 없는 그룹: {sorted(set(cfg.pm_policy['groups']) - set(params['groups']))}")
         self.groups = {name: Group(self, name, spec) for name, spec in params["groups"].items()}
         for (src, dst), limit in self.qtime.items():
             if src in self.groups and dst in self.groups:
@@ -420,6 +434,15 @@ class Tool:
                     first = off * 60.0
                 self.pms.append({"name": pm["name"], "interval": iv, "duration": pm["duration_h"] * 60.0,
                                  "next": first})
+        pol = cfg.pm_policy
+        self.policy = pol if pol and group.name in pol["groups"] else None
+        if self.policy:
+            # 매수(로트) 기준: 기준 투입량에서 PM 주기 동안 설비 1대가 처리하는 양. 첫 PM은 달력과 똑같이 엇갈린다
+            per_min = fab.p["release"]["lots_per_day"] * fab.p["route"]["layers"] / n_tools / 1440.0
+            for pm in self.pms:
+                pm["limit"] = pm["interval"] * per_min
+                pm["used"] = pm["limit"] * (1.0 - pm["next"] / pm["interval"])
+            self.pm_rng = np.random.default_rng([cfg.seed, 32452843, list(fab.p["groups"]).index(group.name), index])
         self.next_fail = self._draw_fail()
         forced = cfg.forced_down.get(tool_id)
         self.forced = (forced[0] * 60.0, forced[1] * 60.0) if forced else None
@@ -474,11 +497,29 @@ class Tool:
     def _next_pm(self):
         return min(self.pms, key=lambda pm: pm["next"]) if self.pms else None
 
+    def _due_pm(self):
+        """지금 할 PM과, 없으면 다시 확인할 시각. 허용 창: 하한을 넘고 대기열이 비면 하고, 상한을 넘으면 강제."""
+        now = self.env.now
+        if not self.policy:
+            pm = self._next_pm()
+            if pm is None:
+                return None, math.inf
+            return (pm, now) if pm["next"] <= now else (None, pm["next"])
+        w, idle = self.policy["window"], not self.group.queue
+        if self.policy["trigger"] == "count":      # 대기 중에는 매수가 늘지 않으므로 깨울 시각이 없다
+            ready = [pm for pm in self.pms if pm["used"] >= pm["limit"] * (1 - w if idle else 1 + w) - 1e-9]
+            return (max(ready, key=lambda pm: pm["used"] / pm["limit"]) if ready else None), math.inf
+        edges = [(pm["next"] - w * pm["interval"], pm["next"] + w * pm["interval"], pm) for pm in self.pms]
+        ready = [pm for lo, hi, pm in edges if now >= (lo if idle else hi)]
+        if ready:
+            return min(ready, key=lambda pm: pm["next"]), now
+        return None, min((lo if lo > now else hi for lo, hi, _ in edges), default=math.inf)
+
     def run(self):
         env = self.env
         while True:
-            pm = self._next_pm()
-            if pm is not None and pm["next"] <= env.now:
+            pm, pm_wake = self._due_pm()
+            if pm is not None:
                 if self.defer and self.defer[0] * 60.0 <= env.now < self.defer[1] * 60.0:
                     pm["next"] = self.defer[1] * 60.0
                     continue
@@ -491,7 +532,7 @@ class Tool:
             job = None if gated else self.group.take()
             if job is None:
                 self.set_state(STANDBY)
-                wake = min(pm["next"] if pm else math.inf, self._next_down())
+                wake = min(pm_wake, self._next_down())
                 if gated:
                     wake = min(wake, env.now + GATE_RECHECK_MIN)
                 events = [self.group.signal]
@@ -531,6 +572,9 @@ class Tool:
                 yield from self._repair()
                 self.set_state(PRODUCTIVE)
         self.group.in_process -= len(job)
+        if self.policy:
+            for p in self.pms:
+                p["used"] += len(job)
         if self.fab.cfg.log_lots:
             for lot in job:
                 self.fab.lot_log.append((lot, lot.step, self.group.name, self.id, lot.arrived, start, env.now,
@@ -558,9 +602,16 @@ class Tool:
     def _do_pm(self, pm: dict):
         self.set_state(SCHEDULED_DOWN)
         t0 = self.env.now
-        yield self.env.timeout(pm["duration"])
+        duration = pm["duration"]
+        if self.policy:
+            spread = self.policy.get("spread", 0.0)
+            if spread:
+                duration *= self.pm_rng.uniform(1 - spread, 1 + spread)
+        yield self.env.timeout(duration)
         pm["next"] += pm["interval"]
-        self.next_fail += pm["duration"]  # PM 동안 고장 시계 정지
+        if self.policy:
+            pm["used"] = 0.0
+        self.next_fail += duration  # PM 동안 고장 시계 정지
         if self.fab.cfg.log_maintenance:
             self.fab.maintenance_log.append((self.id, self.group.name, PREVENTIVE, "", pm["name"], t0, self.env.now))
 
