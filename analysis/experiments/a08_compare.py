@@ -88,22 +88,22 @@ def compare(changes: list[dict], out: Path, load: float = 22, seeds: list[int] |
         raise CompareError("out_of_range", "release.lots_per_day", f"1~40 범위: {load}")
     base["release"]["lots_per_day"] = load
     cand = ex.apply_changes(base, changes)
-    ex.SEEDS, ex.CONDITIONS = seeds or ex.SEEDS, conditions or ex.CONDITIONS
-    days = int(ex.CONDITIONS["run_h"] // 24)
-    ids = ex.run_id("base", base), ex.run_id("cand", cand)
-    (bd, bp), (cd, cp) = ex.run(base, ids[0]), ex.run(cand, ids[1])
+    seeds, conditions = list(seeds or ex.SEEDS), dict(conditions or ex.CONDITIONS)
+    days = int(conditions["run_h"] // 24)
+    ids = ex.run_id("base", base, seeds, conditions), ex.run_id("cand", cand, seeds, conditions)
+    (bd, bp), (cd, cp) = ex.run(base, ids[0], seeds, conditions), ex.run(cand, ids[1], seeds, conditions)
 
     a, b = seed_metrics(bd, bp), seed_metrics(cd, cp)
     summary = []
     for k in METRICS:
-        bm, _ = mean_ci([a[s][k] for s in ex.SEEDS])
-        cm, _ = mean_ci([b[s][k] for s in ex.SEEDS])
-        diff, ci = mean_ci([b[s][k] - a[s][k] for s in ex.SEEDS])
+        bm, _ = mean_ci([a[s][k] for s in seeds])
+        cm, _ = mean_ci([b[s][k] for s in seeds])
+        diff, ci = mean_ci([b[s][k] - a[s][k] for s in seeds])
         summary.append({"metric": k, "baseline": bm, "candidate": cm, "diff": diff, "diff_ci95": ci})
 
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"schema": "compare/v0-draft", "model_version": ex.model_version(), "seeds": list(ex.SEEDS),
-            "conditions": ex.CONDITIONS, "warmup_days": int(ex.CONDITIONS["warmup_h"] // 24), "run_days": days}
+    meta = {"schema": "compare/v0-draft", "model_version": ex.model_version(), "seeds": seeds,
+            "conditions": conditions, "warmup_days": int(conditions["warmup_h"] // 24), "run_days": days}
     for name, obj in (("baseline_config.json", meta | {"run_id": ids[0], "params": base}),
                       ("change_request.json", meta | {"baseline_run_id": ids[0], "run_id": ids[1],
                                                       "changes": changes})):

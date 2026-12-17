@@ -34,3 +34,10 @@ def test_invalid_change_is_rejected_without_output(tmp_path, key, old, new, code
     with pytest.raises(a08.CompareError) as err:
         a08.compare([{"key": key, "old": old, "new": new}], tmp_path / "x", **SHORT)
     assert err.value.problem["code"] == code and not (tmp_path / "x").exists()
+
+
+def test_short_run_settings_do_not_leak_into_next_call(tmp_path):
+    from experiments import a08_compare_example as ex
+    seeds, conditions = list(range(1, 11)), {"quality": True, "warmup_h": 720, "run_h": 4320}
+    a08.compare([], tmp_path, **SHORT)
+    assert ex.SEEDS == seeds and ex.CONDITIONS == conditions
