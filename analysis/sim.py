@@ -90,6 +90,13 @@ class SimConfig:
     minor_stop_scale: dict = field(default_factory=dict)    # 그룹 → 짧은 정지 확률 배율. 예: {"Photo": 0.5}
     conwip_lots: int | None = None            # CONWIP 투입: 재공을 이 로트 수로 유지. None이면 일정 간격 투입
     log_quality: bool = False                 # 계측 판정 기록 (quality_log.csv)
+    # ---- A04 손잡이 (기본값 = 꺼짐). 시각은 시뮬레이션 시작부터의 시간(h) ----
+    urgent_lots: int = 0                      # urgent_at_h에 정규 투입과 별도로 넣는 긴급 로트 수
+    urgent_at_h: float = 0.0
+    urgent_first: bool = False                # 대기열에서 긴급 로트를 먼저 가져간다
+    forced_down: dict = field(default_factory=dict)         # 설비 ID → (시작, 지속). 예: {"Photo-01": (960, 24)}
+    release_hold: tuple | None = None         # (시작, 끝, 분산): 정규 투입을 미뤘다가 끝난 뒤 분산 시간에 고르게 넣는다
+    pm_defer: dict = field(default_factory=dict)            # 그룹 → (시작, 끝). 이 사이에 닥친 PM은 끝 시각으로 미룬다
 
     def __post_init__(self):
         if self.dispatch_rule not in DISPATCH_RULES:
@@ -124,6 +131,7 @@ class Lot:
     finish: float | None = None
     scrapped: bool = False        # 품질 모델에서 폐기된 로트 (finish = 폐기 시각)
     reworks: dict = field(default_factory=dict)    # 층(0부터) → 재작업 횟수
+    urgent: bool = False
 
 
 class Fab:
@@ -172,6 +180,9 @@ class Fab:
         self.lot_log: list[tuple] = []           # (lot, 단계 0~14, group, tool_id, 도착, 시작, 끝, batch_id)
         self._batch_seq = 0
         self.env.process(self._release())
+        self.held = 0                             # 투입을 미뤄 아직 넣지 않은 로트 수
+        if cfg.urgent_lots:
+            self.env.process(self._urgent())
 
     # ---- 시간 가중 WIP (warm-up 이후만) ----
     def _change_wip(self, delta: int) -> None:
@@ -182,8 +193,10 @@ class Fab:
         self._wip_t = now
         self.wip += delta
 
-    def _new_lot(self) -> None:
-        lot = Lot(id=len(self.lots), release=self.env.now, due=self.env.now + self.due_offset)
+    def _new_lot(self, planned: float | None = None, urgent: bool = False) -> None:
+        # 납기는 예정 투입 시각 기준이다 (투입을 미뤄도 납기는 밀리지 않는다)
+        due = (self.env.now if planned is None else planned) + self.due_offset
+        lot = Lot(id=len(self.lots), release=self.env.now, due=due, urgent=urgent)
         self.lots.append(lot)
         self._change_wip(+1)
         self.arrive(lot)
@@ -194,9 +207,26 @@ class Fab:
         while True:
             if self.cfg.conwip_lots is not None and i >= self.cfg.conwip_lots:
                 return      # CONWIP: 처음 N로트만 일정 간격으로 넣고, 그 뒤로는 로트가 나갈 때마다 넣는다
-            self._new_lot()
+            hold = self.cfg.release_hold
+            if hold and hold[0] * 60.0 <= self.env.now < hold[1] * 60.0:
+                self.env.process(self._late_release(self.env.now, interval))
+            else:
+                self._new_lot()
             i += 1
             yield self.env.timeout(interval)
+
+    def _late_release(self, planned: float, interval: float):
+        """보류한 로트 1개를 [끝, 끝+분산)의 같은 상대 위치에 넣는다."""
+        start, end, spread = (h * 60.0 for h in self.cfg.release_hold)
+        self.held += 1
+        yield self.env.timeout(end + (planned - start) / (end - start) * spread - self.env.now)
+        self.held -= 1
+        self._new_lot(planned)
+
+    def _urgent(self):
+        yield self.env.timeout(self.cfg.urgent_at_h * 60.0)
+        for _ in range(self.cfg.urgent_lots):
+            self._new_lot(urgent=True)
 
     def _leave(self, lot: Lot) -> None:
         lot.finish = self.env.now
@@ -335,11 +365,14 @@ class Group:
         """
         if len(self.queue) < self.min_lots:
             return None
-        if self.rule == "FIFO":
+        urgent = self.fab.cfg.urgent_first
+        if self.rule == "FIFO" and not urgent:
             job, self.queue = self.queue[: self.max_lots], self.queue[self.max_lots:]
             return job
         key, rule = self.fab.priority, self.rule
-        order = sorted(range(len(self.queue)), key=lambda i: (key(self.queue[i], rule), i))[: self.max_lots]
+        order = sorted(range(len(self.queue)),
+                       key=lambda i: (urgent and not self.queue[i].urgent,
+                                      0 if rule == "FIFO" else key(self.queue[i], rule), i))[: self.max_lots]
         chosen = set(order)
         job = [self.queue[i] for i in order]
         self.queue = [lot for i, lot in enumerate(self.queue) if i not in chosen]
@@ -388,6 +421,9 @@ class Tool:
                 self.pms.append({"name": pm["name"], "interval": iv, "duration": pm["duration_h"] * 60.0,
                                  "next": first})
         self.next_fail = self._draw_fail()
+        forced = cfg.forced_down.get(tool_id)
+        self.forced = (forced[0] * 60.0, forced[1] * 60.0) if forced else None
+        self.defer = cfg.pm_defer.get(group.name)
         self.state = None
         self.since = 0.0
         self._last_log = None
@@ -431,6 +467,10 @@ class Tool:
         self.since = self.env.now
 
     # ---- 동작 ----
+    def _next_down(self) -> float:
+        """다음 고장 시각: 난수 고장과 지정 고장 중 이른 것."""
+        return min(self.next_fail, self.forced[0]) if self.forced else self.next_fail
+
     def _next_pm(self):
         return min(self.pms, key=lambda pm: pm["next"]) if self.pms else None
 
@@ -439,16 +479,19 @@ class Tool:
         while True:
             pm = self._next_pm()
             if pm is not None and pm["next"] <= env.now:
+                if self.defer and self.defer[0] * 60.0 <= env.now < self.defer[1] * 60.0:
+                    pm["next"] = self.defer[1] * 60.0
+                    continue
                 yield from self._do_pm(pm)
                 continue
-            if self.next_fail <= env.now:
+            if self._next_down() <= env.now:
                 yield from self._repair()
                 continue
             gated = len(self.group.queue) >= self.group.min_lots and self.group.gate_closed()
             job = None if gated else self.group.take()
             if job is None:
                 self.set_state(STANDBY)
-                wake = min(pm["next"] if pm else math.inf, self.next_fail)
+                wake = min(pm["next"] if pm else math.inf, self._next_down())
                 if gated:
                     wake = min(wake, env.now + GATE_RECHECK_MIN)
                 events = [self.group.signal]
@@ -477,7 +520,8 @@ class Tool:
             if stop > 0 and env.now >= self.fab.cfg.warmup_min:
                 self.minor_stop_min += stop
         while remaining > 1e-9:
-            to_fail = self.next_fail - env.now
+            # 난수 고장을 고치는 동안 지정 고장 시각이 지났으면 바로 이어서 처리한다
+            to_fail = max(0.0, self._next_down() - env.now)
             if to_fail >= remaining:
                 yield env.timeout(remaining)
                 remaining = 0.0
@@ -497,6 +541,14 @@ class Tool:
     def _repair(self):
         self.set_state(UNSCHEDULED_DOWN)
         t0 = self.env.now
+        if self.forced and self.forced[0] <= t0:
+            # 지정 고장: 난수를 쓰지 않고, 그동안 난수 고장 시계를 멈춘다
+            duration, self.forced = self.forced[1], None
+            yield self.env.timeout(duration)
+            self.next_fail += duration
+            if self.fab.cfg.log_maintenance:
+                self.fab.maintenance_log.append((self.id, self.group.name, FAILURE, "Other", "", t0, self.env.now))
+            return
         cause = self.fab.sample_cause(self.group.name)
         yield self.env.timeout(self.fab.rng.exponential(self.mttr) if self.mttr > 0 else 0.0)
         self.next_fail = self._draw_fail()
