@@ -1,4 +1,6 @@
-# FactoryOps AI · Claude 2인 작업 목록
+# FactoryOps AI · 작업 목록
+
+> **2026-12-31부터 혼자 진행한다.** 아래의 Claude A·B 분담, 첫 지시문, 상호 검토는 지난 방식의 기록이다. 작업 ID, 완료 기준, 테스트 명령은 계속 쓴다. 지금 상태와 다음 순서는 [TEAM_STATUS.md](TEAM_STATUS.md)만 본다. 체크박스는 사용자가 확인한 뒤 표시한다.
 
 2026-12-16 기준 제안 · [계획서](PLAN.md) · [팀 현황](TEAM_STATUS.md) · [결정 기록](DECISIONS.md) · [직무별 실행계획](plan.html)
 
