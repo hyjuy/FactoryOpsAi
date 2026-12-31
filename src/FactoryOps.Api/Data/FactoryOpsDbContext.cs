@@ -2,6 +2,7 @@ using FactoryOps.Api.Equipment;
 using FactoryOps.Api.Imports;
 using FactoryOps.Api.Maintenance;
 using FactoryOps.Api.Spc;
+using FactoryOps.Api.Wafers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,7 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
     public DbSet<SensorReading> SensorReadings => Set<SensorReading>();
     public DbSet<SpcLimit> SpcLimits => Set<SpcLimit>();
     public DbSet<SpcAlarm> SpcAlarms => Set<SpcAlarm>();
+    public DbSet<WaferResult> WaferResults => Set<WaferResult>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -114,6 +116,19 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
             table.HasCheckConstraint("CK_SpcAlarms_Status", SqlIn("Status", AlarmStatuses.All));
             table.HasCheckConstraint("CK_SpcAlarms_Source", SqlIn("Source", RecordSources.All));
         });
+
+        var wafers = modelBuilder.Entity<WaferResult>();
+        wafers.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        wafers.HasIndex(item => new { item.EquipmentId, item.RunId, item.LotId, item.WaferNo, item.Parameter }).IsUnique();
+        wafers.Property(item => item.RunId).HasMaxLength(64);
+        wafers.Property(item => item.LotId).HasMaxLength(64);
+        wafers.Property(item => item.Recipe).HasMaxLength(64);
+        wafers.Property(item => item.Parameter).HasMaxLength(32).IsUnicode(false);
+        wafers.Property(item => item.Source).HasMaxLength(16).IsUnicode(false);
+        wafers.ToTable("WaferResults", table =>
+            // 항목과 출처의 짝까지 DB에서 막습니다.
+            table.HasCheckConstraint("CK_WaferResults_SourceParameter", string.Join(" OR ", WaferParameters.BySource.Select(item =>
+                $"([Source] = '{item.Key}' AND {SqlIn("Parameter", item.Value)})"))));
     }
 
     // 출처 컬럼의 기본값을 Manual로 두어, 컬럼을 추가할 때 기존 행이 모두 Manual이 되게 합니다.

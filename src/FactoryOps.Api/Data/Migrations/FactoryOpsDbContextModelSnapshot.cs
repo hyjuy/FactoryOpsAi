@@ -384,6 +384,61 @@ namespace FactoryOps.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FactoryOps.Api.Wafers.WaferResult", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LotId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Recipe")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RunId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("float");
+
+                    b.Property<int>("WaferNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId", "RunId", "LotId", "WaferNo", "Parameter")
+                        .IsUnique();
+
+                    b.ToTable("WaferResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WaferResults_SourceParameter", "([Source] = 'Measured' AND [Parameter] IN ('MeasuredDepth', 'Sf6Seconds', 'OesEtchFMedian', 'OesEtchFIqr', 'OesEtchC2Median', 'OesEtchC2Iqr', 'OesEtchLogratioMedian', 'OesEtchLogratioIqr', 'OesPassivationFMedian', 'OesPassivationFIqr', 'OesPassivationC2Median', 'OesPassivationC2Iqr', 'OesPassivationLogratioMedian', 'OesPassivationLogratioIqr')) OR ([Source] = 'Model' AND [Parameter] IN ('PredictedDepth', 'PredictedDepthHalfWidth', 'UnusualProcess'))");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -619,6 +674,15 @@ namespace FactoryOps.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("FactoryOps.Api.Spc.SpcLimit", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Wafers.WaferResult", b =>
                 {
                     b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
                         .WithMany()
