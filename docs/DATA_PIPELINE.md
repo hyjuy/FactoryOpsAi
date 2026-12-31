@@ -76,7 +76,7 @@ docker compose up -d --build
 python -c "import sys; sys.path.insert(0,'analysis'); from params import load_params; from sim import SimConfig, simulate, write_logs; c=SimConfig(seed=1, log_states=True, log_maintenance=True); r,f=simulate(load_params(), c); print(write_logs(f, 'runs/base-seed1', from_h=c.warmup_h))"
 
 # 2) 적재. 비밀번호는 명령줄에 쓰지 않고 환경 변수로 준다
-$env:FACTORYOPS_API = 'http://localhost:5080'
+$env:FACTORYOPS_API = 'http://127.0.0.1:5080'
 $env:FACTORYOPS_ADMIN_USERNAME = 'factory-admin'
 $env:FACTORYOPS_ADMIN_PASSWORD = (Get-Credential -UserName 'factory-admin').GetNetworkCredential().Password
 python analysis/pipeline/load_run.py runs/base-seed1 --run-id base-seed1 --dry-run   # 변환만

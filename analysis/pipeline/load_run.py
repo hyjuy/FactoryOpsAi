@@ -3,7 +3,7 @@
 실행 (저장소 루트에서):
     python analysis/pipeline/load_run.py <시뮬레이션 출력 폴더> --run-id <runId> [--chunk 5000] [--dry-run]
 
-환경 변수: FACTORYOPS_API (기본 http://localhost:5080), FACTORYOPS_ADMIN_USERNAME, FACTORYOPS_ADMIN_PASSWORD
+환경 변수: FACTORYOPS_API (기본 http://127.0.0.1:5080), FACTORYOPS_ADMIN_USERNAME, FACTORYOPS_ADMIN_PASSWORD
 
 순서:
 1. 설비 확인: 코드 = tool_id, 그룹 = group, 베이 = 그룹 대문자. 없으면 등록, 그룹이 다르면 멈춘다.

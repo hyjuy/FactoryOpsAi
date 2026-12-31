@@ -22,7 +22,8 @@ Transport = Callable[[str, str, dict, bytes | None], tuple[int, bytes]]
 ENV_API = "FACTORYOPS_API"
 ENV_USER = "FACTORYOPS_ADMIN_USERNAME"
 ENV_PASSWORD = "FACTORYOPS_ADMIN_PASSWORD"
-DEFAULT_API = "http://localhost:5080"
+# Windows에서 localhost는 IPv6를 먼저 시도해 요청마다 약 2초 늦어진다 (compose는 127.0.0.1에만 연다)
+DEFAULT_API = "http://127.0.0.1:5080"
 
 
 class ApiError(Exception):
