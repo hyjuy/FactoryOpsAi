@@ -52,6 +52,13 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 71,
+      "state": "MERGED",
+      "title": "E05: 설비측 분석 결과를 웨이퍼 화면에 연결",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/71"
+    },
+    {
+      "isDraft": false,
       "number": 70,
       "state": "MERGED",
       "title": "B04: 설비·로트 이벤트 저장과 정지 기록 연결",
@@ -77,13 +84,6 @@
       "state": "MERGED",
       "title": "계획 문서를 1인 진행 기준으로 정리",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/67"
-    },
-    {
-      "isDraft": false,
-      "number": 66,
-      "state": "MERGED",
-      "title": "B08 설정 비교 화면 (P1)",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/66"
     }
   ]
 }
