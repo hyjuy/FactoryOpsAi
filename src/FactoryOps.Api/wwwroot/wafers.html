@@ -56,7 +56,7 @@
 const EQUIPMENT = "ETCH-BOSCH-01", MODEL = "b06-ridge-leave-lot-out", MEASURED = "bosch-zenodo-17122442";
 const REASON = { OutOfTolerance: "⚠ 재기: 허용 범위를 벗어날 것 같음", UnusualProcess: "⚠ 재기: 공정이 평소와 다름" };
 const $ = id => document.getElementById(id), num = v => v == null ? "–" : v.toFixed(2);
-let token, equipmentId, items = [];
+let token, equipmentId, items = [], goal, tolerance; // goal과 tolerance는 items를 계산한 조건이다. 입력 칸은 아직 계산하지 않은 값일 수 있다.
 
 async function api(path, body) {
   const response = await fetch(path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
@@ -80,8 +80,9 @@ $("filter").onsubmit = run(load);
 $("filter").lot.onchange = draw;
 
 async function load() {
-  const { goal, tolerance } = $("filter");
-  items = await api(`/api/equipment/${equipmentId}/depth-review?` + new URLSearchParams({ modelRunId: MODEL, measuredRunId: MEASURED, goal: goal.value, tolerance: tolerance.value }));
+  const asked = { goal: +$("filter").goal.value, tolerance: +$("filter").tolerance.value };
+  items = await api(`/api/equipment/${equipmentId}/depth-review?` + new URLSearchParams({ modelRunId: MODEL, measuredRunId: MEASURED, ...asked }));
+  ({ goal, tolerance } = asked);
   const lot = $("filter").lot, chosen = lot.value;
   lot.replaceChildren(...[...new Set(items.map(item => item.lotId))].map(id => new Option(id, id)));
   if (chosen) lot.value = chosen;
@@ -89,7 +90,7 @@ async function load() {
 }
 
 function draw() {
-  const goal = +$("filter").goal.value, tolerance = +$("filter").tolerance.value, wafers = items.filter(item => item.lotId === $("filter").lot.value);
+  const wafers = items.filter(item => item.lotId === $("filter").lot.value);
   const known = items.filter(item => item.measuredDepth != null), bad = known.filter(item => Math.abs(item.measuredDepth - goal) > tolerance);
   $("summary").textContent = `전체 ${items.length}장 중 ${items.filter(i => i.needsMeasurement).length}장을 직접 재야 합니다. 실제로 벗어난 ${bad.length}장 중 ${bad.filter(i => !i.needsMeasurement).length}장은 놓쳤습니다.`;
   const values = wafers.flatMap(i => [i.predictedDepth - (i.halfWidth ?? 0), i.predictedDepth + (i.halfWidth ?? 0), i.measuredDepth ?? i.predictedDepth]).concat(goal - tolerance, goal + tolerance);
