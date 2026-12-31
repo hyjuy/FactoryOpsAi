@@ -7,10 +7,10 @@ public sealed class HoldRuleTests
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     // 관리 한계 43.5~43.9, 규격 43.4~44.0, 두 측정이 맞다고 보는 차이 0.1
-    private static LotHold Hold(double first, string status = HoldStatuses.AwaitingRemeasure) => new()
+    private static LotHold Hold(double first) => new()
     {
         RunId = "run", LotId = "L1", Parameter = "Depth", HeldBy = "operator", FirstValue = first,
-        ControlLower = 43.5, ControlUpper = 43.9, SpecLower = 43.4, SpecUpper = 44.0, AgreeWithin = 0.1, Status = status
+        ControlLower = 43.5, ControlUpper = 43.9, SpecLower = 43.4, SpecUpper = 44.0, AgreeWithin = 0.1
     };
 
     private static LotHold AwaitingApproval(double first, double second)
@@ -61,23 +61,30 @@ public sealed class HoldRuleTests
         }
     }
 
-    [Fact]
-    public void NoStepCanBeSkippedOrRepeated()
+    [Theory]
+    [InlineData(43.95, HoldStatuses.Released)]
+    [InlineData(44.5, HoldStatuses.Rework)]
+    [InlineData(44.5, HoldStatuses.Scrapped)]
+    public void NoStepCanBeSkippedOrRepeated(double value, string decision)
     {
-        foreach (var status in HoldStatuses.All)
+        // 실제 순서로 진행하면서, 단계마다 지금 할 수 있는 일 하나만 성공하고 나머지는 아무것도 바꾸지 않는지 봅니다.
+        var hold = Hold(value);
+        (string Status, Func<string?> Step)[] steps =
+        [
+            (HoldStatuses.AwaitingRemeasure, () => hold.Remeasure(value, "operator", Now)),
+            (HoldStatuses.AwaitingRecord, () => hold.Record("cause", "action", "technician", Now)),
+            (HoldStatuses.AwaitingApproval, () => hold.Decide(decision, "manager", Now)),
+            (decision, () => "done")
+        ];
+        foreach (var (status, step) in steps)
         {
-            var hold = Hold(43.95, status);
-            Assert.Equal(status == HoldStatuses.AwaitingRemeasure, hold.Remeasure(43.95, "operator", Now) is null);
-            hold = Hold(43.95, status);
-            Assert.Equal(status == HoldStatuses.AwaitingRecord, hold.Record("cause", "action", "technician", Now) is null);
-            if (status == HoldStatuses.AwaitingApproval)
-                continue; // 승인 단계의 규칙은 위 시험에서 봅니다.
-            foreach (var decision in HoldStatuses.Decisions)
+            Assert.Equal(status, hold.Status);
+            foreach (var other in steps.Where(item => item.Status != status))
             {
-                hold = Hold(43.95, status);
-                Assert.NotNull(hold.Decide(decision, "manager", Now));
-                Assert.Equal((status, null), (hold.Status, hold.DecidedBy));
+                Assert.NotNull(other.Step());
+                Assert.Equal(status, hold.Status);
             }
+            Assert.Equal(status == decision, step() is not null);
         }
     }
 
