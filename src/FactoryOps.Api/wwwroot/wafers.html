@@ -11,6 +11,7 @@
   main { max-width:960px; margin:auto; }
   h1 { font-size:22px; margin:0 0 4px; }
   p { margin:4px 0 12px; color:var(--ink2); }
+  a { color:inherit; }
   [hidden] { display:none !important; }
   form { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:16px 0; }
   label { display:grid; gap:4px; font-size:13px; color:var(--ink2); }
@@ -30,7 +31,7 @@
 <body>
 <main>
   <h1>식각 깊이 예측과 재야 할 웨이퍼</h1>
-  <p>BOSCH 공개 실측 자료로 미리 계산한 예측입니다. 그 로트를 빼고 배운 모델이 맞힌 값이며, 목표와 허용 폭은 연습용으로 정한 값입니다.</p>
+  <p>BOSCH 공개 실측 자료로 미리 계산한 예측입니다. 그 로트를 빼고 배운 모델이 맞힌 값이며, 목표와 허용 폭은 연습용으로 정한 값입니다. 모의실험 로트의 보류와 설비 기록은 <a href="monitor.html">모니터링 화면</a>에 있습니다.</p>
   <form id="login">
     <label>사용자 이름<input name="userName" autocomplete="username" required></label>
     <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>

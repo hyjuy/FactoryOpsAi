@@ -87,7 +87,7 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/lot-events` | 로트·설비 이벤트 조회 (`runId`, `lotId`, `equipmentCode`, `page`, `pageSize`) | 네 가지 업무 역할 |
 | `GET /api/equipment/{id}/failures/{failureId}/phases`, `POST` 같은 경로 | 고장 하위 구간 조회·저장 (가정값 표시 포함) | 조회: 네 가지 업무 역할, 저장: 시스템 관리자, 정비 담당자 |
 | `GET /api/product-limits`, `PUT /api/product-limits/{parameter}` | 제품 측정 항목의 관리 한계·규격 조회·설정 | 조회: 네 가지 업무 역할, 설정: 시스템 관리자, 정비 담당자 |
-| `POST /api/lot-measurements`, `GET /api/lot-holds`, `POST /api/lot-holds/{id}/remeasure`, `/record`, `/decide` | 제품 측정값 판정과 로트 보류·재측정·원인 기록·승인 ([설명](docs/scenarios/B05_LOT_HOLD.md)) | 원인 기록은 정비 담당자만, 승인은 생산 관리자만. 나머지는 설명 참고 |
+| `POST /api/lot-measurements`, `GET /api/lot-holds`, `POST /api/lot-holds/{id}/remeasure`, `/record`, `/decide` | 제품 측정값 판정과 로트 보류·재측정·원인 기록·승인 ([설명](docs/scenarios/B05_LOT_HOLD.md), 화면 [`/monitor.html`](docs/scenarios/B07_MONITOR.md)) | 원인 기록은 정비 담당자만, 승인은 생산 관리자만. 나머지는 설명 참고 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로트 보류와 설비 모니터링</title>
+<style>
+  :root { color-scheme: light dark; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#5c5c5c; --grid:#e7e7e7; --axis:#8a8a8a; --focus:#257de0; }
+  @media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#a8a8a8; --grid:#303030; --axis:#777; --focus:#6aaef5; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; overflow-wrap:anywhere; }
+  main { max-width:960px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:32px 0 8px; } h3 { font-size:15px; margin:16px 0 8px; }
+  p { margin:4px 0 12px; color:var(--ink2); } a { color:inherit; }
+  [hidden] { display:none !important; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  form { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:16px 0; }
+  label { display:grid; grid-template-columns:minmax(0,auto); max-width:100%; gap:4px; font-size:13px; color:var(--ink2); }
+  input, textarea, button { font:inherit; max-width:100%; padding:6px 10px; border:1px solid var(--axis); border-radius:6px; background:var(--surface); color:var(--ink); }
+  textarea { width:360px; height:72px; }
+  fieldset { display:flex; flex-wrap:wrap; gap:16px; margin:0; padding:8px 12px; border:1px solid var(--axis); border-radius:6px; }
+  fieldset label { display:flex; align-items:center; font-size:15px; color:var(--ink); }
+  #message { position:sticky; top:0; z-index:1; padding:8px 0; background:var(--page); font-weight:600; } #message:empty { padding:0; }
+  .box { padding:12px 16px; background:var(--surface); border-radius:8px; }
+  table { width:100%; border-collapse:collapse; background:var(--surface); font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 10px; text-align:left; border-bottom:1px solid var(--grid); } th { font-size:13px; color:var(--ink2); }
+  tr.chosen { box-shadow:inset 4px 0 var(--ink); }
+  #steps { padding-left:36px; } #steps li { margin:8px 0; } #steps strong, #steps span { display:block; }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin:0; }
+  dl div { padding:12px 16px; background:var(--surface); border-radius:8px; } dt { font-size:13px; color:var(--ink2); } dd { margin:0; font-size:20px; font-weight:600; }
+  @media (max-width: 760px) { /* 좁은 화면에서는 한 줄을 카드 하나로 보여 줍니다. */
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    tbody, tr, td { display:block; } tr { padding:8px 0; border-bottom:1px solid var(--axis); }
+    td { display:flex; gap:12px; padding:3px 12px; border:0; } td[data-label]::before { content:attr(data-label); flex:0 0 116px; font-size:13px; color:var(--ink2); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>로트 보류와 설비 모니터링</h1>
+  <p>로트가 왜 멈췄고, 누가 무엇을 했고, 언제 풀렸는지 봅니다. <strong>모의실험 자료</strong>이며 실제 공장 기록이 아닙니다. 실제로 잰 웨이퍼 자료는 <a href="wafers.html">식각 깊이 화면</a>에 있습니다.</p>
+  <div id="message" role="status"></div>
+  <form id="login">
+    <label>사용자 이름<input name="userName" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>로그인</button>
+  </form>
+  <div id="view" hidden>
+    <p><span id="who"></span> <button id="logout" type="button">로그아웃</button></p>
+    <form id="filter">
+      <label>실행 이름 (runId)<input name="runId" maxlength="64" required></label>
+      <button>읽기</button>
+    </form>
+    <div id="data" hidden>
+      <p><span id="loaded"></span> <button id="reload" type="button">다시 읽기</button></p>
+
+      <h2>보류한 로트</h2>
+      <p>로트 이름을 누르면 아래에 기록이 나옵니다. 멈춘 시간은 서버에 기록된 시각으로 잽니다. 열려 있으면 마지막으로 읽은 때까지입니다.</p>
+      <table><thead><tr><th>로트</th><th>설비</th><th>항목</th><th>첫 측정값</th><th>관리 한계</th><th>지금 단계</th><th>멈춘 시간</th></tr></thead><tbody id="holds"></tbody></table>
+
+      <section id="detail" hidden>
+        <h2 id="title" tabindex="-1"></h2>
+        <p id="others"></p>
+        <div class="box">
+          <ol id="steps"></ol>
+          <form id="remeasure"><label>다시 잰 값<input name="value" type="number" step="any" required></label><button>재측정 저장</button></form>
+          <form id="record">
+            <label>원인<textarea name="cause" maxlength="500" required></textarea></label>
+            <label>조치<textarea name="action" maxlength="500" required></textarea></label>
+            <button>원인과 조치 저장</button>
+          </form>
+          <form id="decide">
+            <fieldset><legend>결정 (저장하면 되돌릴 수 없음)</legend>
+              <label><input type="radio" name="decision" value="Released" required>풀기</label>
+              <label><input type="radio" name="decision" value="Rework" required>재작업</label>
+              <label><input type="radio" name="decision" value="Scrapped" required>폐기</label>
+            </fieldset>
+            <button>결정 저장</button>
+          </form>
+        </div>
+        <h3>이 로트의 이벤트</h3>
+        <table><thead><tr><th>모의 시각 (UTC)</th><th>일어난 일</th><th>설비</th><th>레시피</th></tr></thead><tbody id="lotEvents"></tbody></table>
+      </section>
+
+      <h2>설비와 알람</h2>
+      <table><thead><tr><th>설비</th><th>고장 횟수</th><th>고장 시간</th><th>PM 횟수</th><th>PM 시간</th></tr></thead><tbody id="equipment"></tbody></table>
+      <h3>열린 센서 알람</h3>
+      <p>알람은 경고이며 로트를 멈추지 않습니다.</p>
+      <table><thead><tr><th>설비</th><th>항목</th><th>규칙</th><th>처음 벗어난 값</th><th>횟수</th><th>모의 시각 (UTC)</th></tr></thead><tbody id="alarms"></tbody></table>
+
+      <h2>지표</h2>
+      <p id="basis"></p>
+      <dl id="metrics"></dl>
+    </div>
+  </div>
+</main>
+<script>
+// 계산 시작: analysis/tests/test_b07_monitor.py가 이 부분을 꺼내 daily_report와 비교합니다.
+async function readAll(get, path, query, pageSize) {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const body = await get(`${path}?${new URLSearchParams({ ...query, page, pageSize })}`);
+    items.push(...body.items);
+    if (body.items.length && items.length < body.totalCount) continue;
+    // 읽는 사이에 새 자료가 들어오면 쪽이 밀려 같은 줄이 두 번 오거나 빠집니다.
+    if (new Set(items.map(item => item.id ?? item.eventId)).size !== body.totalCount) throw Error("읽는 동안 자료가 바뀌었습니다. 다시 읽어 주세요.");
+    return items;
+  }
+}
+
+// a07_replay.py의 daily_report와 같은 정의입니다. 이벤트는 API가 준 시간 순서여야 합니다.
+function summarize(events) {
+  const count = type => events.filter(event => event.eventType === type).length;
+  const equipment = new Map(), down = new Map();
+  for (const { equipmentCode: code, eventType, occurredAt, maintenanceKind } of events) {
+    if (!code) continue;
+    if (!equipment.has(code)) equipment.set(code, { code, failureCount: 0, failureMs: 0, pmCount: 0, pmMs: 0 });
+    if (eventType === "EquipmentDown") down.set(code, { at: Date.parse(occurredAt), kind: maintenanceKind === "Failure" ? "failure" : "pm" });
+    else if (eventType === "EquipmentUp" && down.has(code)) {
+      const { at, kind } = down.get(code), row = equipment.get(code);
+      row[kind + "Count"]++;
+      row[kind + "Ms"] += Date.parse(occurredAt) - at;
+      down.delete(code);
+    }
+  }
+  const rows = [...equipment.values()].sort((a, b) => a.code < b.code ? -1 : 1), sum = key => rows.reduce((total, row) => total + row[key], 0);
+  const released = count("LotReleased"), completed = count("LotCompleted"), scrapped = count("LotScrapped");
+  return { released, completed, scrapped, left: released - completed - scrapped, failureCount: sum("failureCount"), failureMs: sum("failureMs"),
+    pmCount: sum("pmCount"), pmMs: sum("pmMs"), openDowns: down.size, equipment: rows };
+}
+// 계산 끝
+
+const STATUS = { AwaitingRemeasure: "멈춤 · 1/3 재측정 기다림", AwaitingRecord: "멈춤 · 2/3 원인 기록 기다림", AwaitingApproval: "멈춤 · 3/3 승인 기다림", Released: "끝남 · 풀기", Rework: "끝남 · 재작업", Scrapped: "끝남 · 폐기" };
+const EVENT = { LotReleased: "투입", TrackIn: "설비에 들어감", TrackOut: "설비에서 나옴", LotCompleted: "완료", LotScrapped: "폐기", Alarm: "알람", LotHold: "보류 (이벤트 기록)", HoldReleased: "보류 해제 (이벤트 기록)" };
+const STEP = {
+  remeasure: { status: "AwaitingRemeasure", name: "재측정", who: "작업자, 정비 담당자, 시스템 관리자", check: "다시 잰 값이 숫자인지 확인하세요." },
+  record: { status: "AwaitingRecord", name: "원인 기록", who: "정비 담당자", check: "원인과 조치를 모두 500자까지 적었는지 확인하세요. 빈칸만 적을 수는 없습니다." },
+  decide: { status: "AwaitingApproval", name: "결정", who: "생산 관리자", check: "결정을 골랐는지 확인하세요." }
+};
+const $ = id => document.getElementById(id), num = v => String(+v.toPrecision(12)), hours = ms => (ms / 3.6e6).toFixed(2) + "시간";
+const isOpen = hold => hold.decidedAt == null, sameLot = (a, b) => a.lotId.toUpperCase() === b.lotId.toUpperCase();
+const simTime = text => new Date(text).toISOString().slice(0, 19).replace("T", " "), serverTime = text => new Date(text).toLocaleString("ko-KR");
+let token, user, busy = false, serverNow, chosen; // chosen: 고른 보류의 id
+let data; // 마지막으로 끝까지 읽은 자료. 입력 칸의 runId는 아직 읽지 않은 값일 수 있다.
+
+function conflict(title) {
+  if (/recorded the cause/.test(title)) return "원인을 기록한 사람은 같은 보류를 결정할 수 없습니다. 다른 생산 관리자가 결정해야 합니다.";
+  if (/within the specification/.test(title)) return "판정값이 규격 안이라 풀기만 할 수 있습니다.";
+  if (/outside the specification/.test(title)) return "판정값이 규격 밖이라 재작업이나 폐기만 할 수 있습니다.";
+  const now = Object.keys(STATUS).find(status => title.endsWith(`This hold is ${status}.`));
+  return now ? `이미 처리된 단계입니다. 지금 단계는 "${STATUS[now]}"입니다. "다시 읽기"를 누르세요.` : `지금은 할 수 없습니다. "다시 읽기"를 누르세요. (${title})`;
+}
+
+async function api(path, body, step) {
+  let response, answer;
+  try {
+    response = await fetch(path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+      headers: { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) } });
+    answer = response.ok ? await response.json() : await response.json().catch(() => null);
+  } catch {
+    throw Error("서버에 연결하지 못했습니다. " + (step ? "저장됐는지 알 수 없으니, 연결된 뒤 \"다시 읽기\"로 확인하세요." : "서버가 켜져 있는지 확인하세요."));
+  }
+  serverNow = Date.parse(response.headers.get("Date")) || Date.now(); // 내 PC의 시계가 틀려도 멈춘 시간이 맞게
+  if (response.ok) return answer;
+  if (response.status === 401) {
+    if (!token) throw Error("사용자 이름이나 비밀번호가 맞지 않습니다.");
+    showLogin();
+    throw Error("로그인 시간이 끝났습니다. 다시 로그인하세요." + (step ? " 저장되지 않았고, 적은 내용은 남아 있습니다." : ""));
+  }
+  if (response.status === 400) throw Error(`보낸 값이 맞지 않습니다. ${step ? step.check : answer?.title ?? ""}`);
+  if (response.status === 403) throw Error(step ? `권한이 없습니다. ${step.who}만 할 수 있습니다. 지금 계정은 ${user}입니다.` : "이 자료를 볼 권한이 없습니다.");
+  if (response.status === 404) throw Error("찾지 못했습니다. \"다시 읽기\"를 누르세요.");
+  if (response.status === 409) throw Error(conflict(answer?.title ?? ""));
+  if (response.status === 503) throw Error("서버가 다른 저장을 처리하느라 바쁩니다. 잠시 뒤 다시 누르세요.");
+  throw Error(`서버에 문제가 생겼습니다 (${response.status}).`);
+}
+
+// 한 번에 하나만 합니다. 단추를 두 번 눌러도 요청은 한 번입니다.
+const run = (name, action) => async event => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  $("message").textContent = "기다리는 중…";
+  try { $("message").textContent = await action(event) ?? ""; } catch (error) { $("message").textContent = `${name} 안 됨: ${error.message}`; } finally { busy = false; }
+};
+const clearSteps = () => Object.keys(STEP).forEach(id => $(id).reset());
+
+function showLogin() {
+  token = undefined;
+  $("view").hidden = true; $("login").hidden = false;
+  $("login").userName.focus();
+}
+
+$("login").onsubmit = run("로그인", async () => {
+  const form = $("login");
+  token = undefined;
+  token = (await api("/api/auth/login", { userName: form.userName.value, password: form.password.value })).accessToken;
+  if (user !== form.userName.value) clearSteps(); // 다른 사람이 적던 내용을 이어받지 않습니다.
+  user = form.userName.value;
+  form.password.value = "";
+  $("who").textContent = `로그인한 계정: ${user}`;
+  form.hidden = true; $("view").hidden = false;
+  $("filter").runId.focus();
+  if (data) setTimeout(() => $("reload").click()); // 이 일이 끝난 뒤에 읽어야 로그인과 읽기의 오류가 섞이지 않습니다.
+});
+$("logout").onclick = run("로그아웃", async () => { clearSteps(); showLogin(); return "로그아웃했습니다."; });
+$("filter").onsubmit = run("읽기", () => load($("filter").runId.value.trim()));
+$("reload").onclick = run("다시 읽기", () => load(data.runId));
+
+const readLotEvents = (runId, hold) => hold ? readAll(api, "/api/lot-events", { runId, lotId: hold.lotId }, 5000) : [];
+
+async function load(runId) {
+  if (!runId) throw Error("실행 이름을 적으세요.");
+  const [holds, alarms, events] = await Promise.all([readAll(api, "/api/lot-holds", { runId }, 1000),
+    readAll(api, "/api/alarms", { runId, status: "Open" }, 1000), readAll(api, "/api/lot-events", { runId }, 5000)]);
+  const lotEvents = await readLotEvents(runId, holds.find(hold => hold.id === chosen));
+  data = { runId, holds, alarms, events, lotEvents };
+  draw();
+  if (!holds.length && !alarms.length && !events.length) return `"${runId}" 실행의 자료가 없습니다. 이름을 확인하세요.`;
+}
+
+const choose = id => run("기록 읽기", async () => {
+  data.lotEvents = await readLotEvents(data.runId, data.holds.find(hold => hold.id === id));
+  if (chosen !== id) clearSteps();
+  chosen = id;
+  draw();
+  $("title").focus();
+});
+
+for (const [id, step] of Object.entries(STEP)) $(id).onsubmit = run(`${step.name} 저장`, async event => {
+  const form = new FormData(event.target);
+  const saved = await api(`/api/lot-holds/${chosen}/${id}`, id === "remeasure" ? { value: +form.get("value") } : Object.fromEntries(form), step);
+  data.holds = data.holds.map(hold => hold.id === saved.id ? saved : hold);
+  event.target.reset();
+  draw();
+  $("title").focus();
+  return `저장했습니다: ${step.name}`;
+});
+
+function duration(hold) {
+  const minutes = Math.max(0, Math.floor(((hold.decidedAt ? Date.parse(hold.decidedAt) : serverNow) - Date.parse(hold.heldAt)) / 6e4));
+  const parts = [[Math.floor(minutes / 1440), "일"], [Math.floor(minutes / 60) % 24, "시간"], [minutes % 60, "분"]].filter(([value]) => value);
+  return parts.map(([value, unit]) => value + unit).join(" ") || "1분 미만";
+}
+
+// 서버가 준 글자는 모두 textContent나 append(글자)로만 넣습니다.
+function make(name, ...children) { const element = document.createElement(name); element.append(...children); return element; }
+function fill(id, rows, empty) {
+  const labels = [...$(id).closest("table").tHead.rows[0].cells].map(cell => cell.textContent);
+  $(id).replaceChildren(...rows.map(cells => { const row = make("tr"); cells.forEach((cell, i) => { const td = make("td", cell ?? "–"); td.dataset.label = labels[i]; row.append(td); }); return row; }));
+  if (!rows.length) { const cell = make("td", empty); cell.colSpan = labels.length; $(id).append(make("tr", cell)); }
+}
+
+function draw() {
+  const { runId, alarms, events, lotEvents } = data, holds = [...data.holds].sort((a, b) => isOpen(b) - isOpen(a)), hold = holds.find(item => item.id === chosen);
+  $("data").hidden = false;
+  $("loaded").textContent = `보고 있는 실행: ${runId} (모의실험 자료)`;
+  fill("holds", holds.map(item => {
+    const button = make("button", item.lotId);
+    button.type = "button"; button.onclick = choose(item.id); button.setAttribute("aria-pressed", item === hold);
+    return [button, item.equipmentCode, item.parameter, num(item.firstValue), `${num(item.controlLower)} ~ ${num(item.controlUpper)}`, STATUS[item.status] ?? item.status, duration(item)];
+  }), "보류한 로트가 없습니다.");
+  if (hold) $("holds").rows[holds.indexOf(hold)].className = "chosen";
+  $("detail").hidden = !hold;
+  if (hold) drawHold(hold, holds.filter(item => item !== hold && isOpen(item) && sameLot(item, hold)), lotEvents);
+
+  const total = summarize(events);
+  fill("equipment", total.equipment.map(row => [row.code, row.failureCount + "회", hours(row.failureMs), row.pmCount + "회", hours(row.pmMs)]), "설비 이벤트가 없습니다.");
+  fill("alarms", alarms.map(alarm => [alarm.equipmentCode, alarm.parameter, alarm.rule, num(alarm.value), alarm.occurrences + "회", simTime(alarm.measuredAt)]), "열린 알람이 없습니다.");
+  $("basis").textContent = events.length ? `센 기간: ${simTime(events[0].occurredAt)} ~ ${simTime(events.at(-1).occurredAt)} (모의 시각, UTC) · 이벤트 ${events.length.toLocaleString("ko-KR")}건 · 출처: ${[...new Set(events.map(event => event.source))].join(", ")}`
+    + (total.openDowns ? ` · 아직 끝나지 않은 정지 ${total.openDowns}건은 횟수와 시간에 넣지 않았습니다.` : "") : "이벤트가 없어 셀 것이 없습니다.";
+  $("metrics").replaceChildren(...(events.length ? [["투입", total.released + "로트"], ["완료", total.completed + "로트"], ["폐기", total.scrapped + "로트"], ["남은 로트", total.left + "로트"],
+    ["고장", total.failureCount + "회"], ["고장 정지", hours(total.failureMs)], ["PM (예방 정비)", total.pmCount + "회"], ["PM 정지", hours(total.pmMs)]] : [])
+    .map(([name, value]) => make("div", make("dt", name), make("dd", value))));
+}
+
+function drawHold(hold, others, lotEvents) {
+  $("title").textContent = `${hold.lotId} · ${hold.parameter} 보류 기록`;
+  $("others").textContent = others.length ? `이 로트에는 열린 보류가 ${others.length}건 더 있습니다 (${others.map(item => item.parameter).join(", ")}). 모두 풀려야 움직입니다.` : "";
+  const done = (name, by, at, ...lines) => make("li", make("strong", name), ...(by ? [...lines, `${by} · ${serverTime(at)}`] : ["아직 안 함"]).map(line => make("span", line)));
+  $("steps").replaceChildren(
+    done("첫 측정", hold.heldBy, hold.heldAt, `${num(hold.firstValue)} (관리 한계 ${num(hold.controlLower)} ~ ${num(hold.controlUpper)}를 벗어나 멈춤)`, `잰 때: ${simTime(hold.measuredAt)} (모의 시각, UTC)`),
+    done("재측정", hold.remeasuredBy, hold.remeasuredAt, ...(hold.remeasuredBy ? [`${num(hold.remeasuredValue)}`, `판정값 ${num(hold.judgedValue)} → 규격(${num(hold.specLower)} ~ ${num(hold.specUpper)}) ${hold.judgedInSpec ? "안" : "밖"}`] : [])),
+    done("원인과 조치", hold.recordedBy, hold.recordedAt, `원인: ${hold.cause}`, `조치: ${hold.action}`),
+    done("결정", hold.decidedBy, hold.decidedAt, STATUS[hold.status] ?? hold.status));
+  for (const [id, step] of Object.entries(STEP)) $(id).hidden = hold.status !== step.status;
+  for (const input of $("decide").decision) input.parentElement.hidden = input.disabled = (input.value === "Released") !== hold.judgedInSpec;
+  fill("lotEvents", lotEvents.map(event => [simTime(event.occurredAt), EVENT[event.eventType] ?? event.eventType, event.equipmentCode, event.recipeId]), "이 로트의 이벤트가 없습니다.");
+}
+</script>
+</body>
+</html>

@@ -30,4 +30,4 @@ python analysis/experiments/a07_replay.py [--speed 86400] [--limit 500] [--api] 
 - "설비 손실"은 정지시간까지다. 생산 손실량 환산은 하지 않는다.
 - 진행 중인 정지와 가공은 내보내지 않는다.
 - 시뮬레이션 시나리오에는 보류가 없다. 보류 조건은 D3 결정 전이다.
-- 화면과의 건수 대조는 B07이 없어 하지 않았다.
+- 모니터링 화면([B07](B07_MONITOR.md))의 계산과 이 보고의 합계는 `analysis/tests/test_b07_monitor.py`가 비교한다.

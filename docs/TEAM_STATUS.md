@@ -17,8 +17,9 @@
 | B08 설정 비교 화면 (P1 범위) | 검수 완료, 병합 대기 | [PR #66](https://github.com/hyjuy/FactoryOpsAi/pull/66) |
 | B04 설비·로트 이벤트 저장 | 병합 | [B04](scenarios/B04_EVENTS.md) |
 | E05 설비측 분석 결과를 웨이퍼 화면에 연결 | 병합 | [PR #71](https://github.com/hyjuy/FactoryOpsAi/pull/71) |
-| B05 로트 보류와 해제 API | 검수 완료, 병합 대기 | [B05](scenarios/B05_LOT_HOLD.md), [규칙](scenarios/B05_HOLD_RULE.md) |
-| B07 모니터링 화면, 통합 시연 영상 | B05 뒤 | |
+| B05 로트 보류와 해제 API | 병합 | [B05](scenarios/B05_LOT_HOLD.md), [PR #72](https://github.com/hyjuy/FactoryOpsAi/pull/72) |
+| B07 모니터링 화면 | 검수 완료, 병합 대기. 실제 API에는 아직 연결해 보지 않음 | [B07](scenarios/B07_MONITOR.md) |
+| 통합 시연 영상 | B07 뒤 | |
 | R4-3 반송, R4-4 증설 일정, 상태 기준 PM | 남음 (P2) | [계획서 4.2](PLAN.md) |
 
 ## 다음 순서
