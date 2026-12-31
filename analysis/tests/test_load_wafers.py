@@ -28,12 +28,35 @@ class FakeApi:
 
 
 def test_real_files_give_every_wafer_and_keep_prediction_apart_from_measurement():
-    (measured, model) = lw.build().items()
-    assert measured[0][0] == "Measured" and model[0][0] == "Model"
+    (measured, model, corrected) = lw.build().items()
+    assert measured[0][0] == "Measured" and model[0][0] == corrected[0][0] == "Model"
     assert len({k[:2] for k in measured[1]}) == 96 and len({k[:2] for k in model[1]}) == 88
     assert sum(k[2] == "MeasuredDepth" for k in measured[1]) == 88
-    assert len(measured[1]) == 96 * 13 + 88 and len(model[1]) == 88 * 3
-    assert not {k[2] for k in measured[1]} & {k[2] for k in model[1]}
+    assert len(measured[1]) == 96 * 14 + 88 and len(model[1]) == 88 * 3 and len(corrected[1]) == 88 * 2
+    assert not {k[2] for k in measured[1]} & {k[2] for k in [*model[1], *corrected[1]]}
+    assert {k[:2] for k in corrected[1]} == {k[:2] for k in model[1]}
+    assert sum(map(len, lw.build().values())) == 1872
+
+
+def test_new_values_match_the_analysis_and_leave_the_review_counts_alone():
+    batches = lw.build()
+    measured, model = batches["Measured", lw.MEASURED_RUN], batches["Model", lw.MODEL_RUN]
+    strikes = [v for k, v in measured.items() if k[2] == "FailedStrikes"]
+    assert [strikes.count(n) for n in range(4)] == [9, 63, 21, 3] and len(strikes) == 96
+    for (day, wafer, name), jumps in batches["Model", lw.CORRECTED_RUN].items():    # 튀지 않은 웨이퍼는 고친 깊이가 실측과 같다
+        if name == "GaugeJumpPoints" and jumps == 0:
+            assert batches["Model", lw.CORRECTED_RUN][day, wafer, "CorrectedDepth"] == pytest.approx(measured[day, wafer, "MeasuredDepth"], abs=6e-4)
+    review = [sum(model[d, w, "UnusualProcess"] != 0 or abs(v - 43.7) > tolerance for (d, w, name), v in model.items() if name == "PredictedDepth")
+              for tolerance in (.2, .3, .5)]
+    assert review == [61, 49, 26]
+
+
+def test_a_database_with_the_old_1600_values_gets_only_the_new_ones():
+    api, batches = FakeApi(), lw.build()
+    new = {"FailedStrikes", "CorrectedDepth", "GaugeJumpPoints"}
+    old = {key: {k: v for k, v in values.items() if k[2] not in new} for key, values in batches.items()}
+    assert lw.load(api, {key: values for key, values in old.items() if values}, log=lambda _: None) == 1600
+    assert lw.load(api, batches, log=lambda _: None) == 272
 
 
 def test_loading_twice_adds_nothing(monkeypatch):

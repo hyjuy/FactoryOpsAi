@@ -65,6 +65,10 @@ public sealed class WaferResultApiTests(EquipmentApiTests.ApiFactory factory) : 
         ];
         foreach (var row in invalid)
             Assert.Equal(1, await ErrorIndex(await Import("Measured", "raw", Row(code, "Sf6Seconds", 1), row)));
+        // 새 항목도 출처가 틀리면 함께 보낸 옳은 값까지 저장하지 않습니다.
+        foreach (var parameter in new[] { "CorrectedDepth", "GaugeJumpPoints" })
+            Assert.Equal(1, await ErrorIndex(await Import("Measured", "raw", Row(code, "FailedStrikes", 1), Row(code, parameter, 1))));
+        Assert.Equal(1, await ErrorIndex(await Import("Model", "fix", Row(code, "CorrectedDepth", 1), Row(code, "FailedStrikes", 1))));
         foreach (var source in new[] { "Simulation", "Manual", null })
             Assert.Equal(HttpStatusCode.BadRequest, (await Import(source, "raw", Row(code, "MeasuredDepth", 1))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Import("Measured", null, Row(code, "MeasuredDepth", 1))).StatusCode);
@@ -107,6 +111,24 @@ public sealed class WaferResultApiTests(EquipmentApiTests.ApiFactory factory) : 
             Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(query)).StatusCode);
     }
 
+    [Fact]
+    public async Task DepthReviewShowsStrikesAndCorrectedDepthWithoutChangingTheDecision()
+    {
+        var (id, code) = await CreateEquipment("Etch");
+        // 모델 실행에도 고친 깊이가 있지만, correctedRunId로 고른 실행의 값만 보여야 합니다.
+        await Import("Model", "m1", Row(code, "PredictedDepth", 43.8, 1), Row(code, "CorrectedDepth", 1, 1), Row(code, "PredictedDepth", 44.0, 2));
+        await Import("Measured", "raw", Row(code, "MeasuredDepth", 43.9, 1), Row(code, "FailedStrikes", 3, 1), Row(code, "FailedStrikes", 0, 2));
+        // 3번은 예측이 없으므로 목록에 나오지 않습니다.
+        await Import("Model", "fix", Row(code, "CorrectedDepth", 44.1, 1), Row(code, "GaugeJumpPoints", 37, 1), Row(code, "CorrectedDepth", 44.1, 3));
+
+        await SignIn(factory.Operator);
+        var url = $"/api/equipment/{id}/depth-review?modelRunId=m1&measuredRunId=raw&goal=43.7&tolerance=0.2";
+        var second = new Review("2024-07-02", 2, 44.0, null, null, true, "OutOfTolerance", 0);
+        Assert.Equal([new Review("2024-07-02", 1, 43.8, null, 43.9, false, null, 3), second], await client.GetFromJsonAsync<List<Review>>(url));
+        Assert.Equal([new Review("2024-07-02", 1, 43.8, null, 43.9, false, null, 3, 44.1, 37), second],
+            await client.GetFromJsonAsync<List<Review>>(url + "&correctedRunId=fix"));
+    }
+
     private async Task<(int Id, string Code)> CreateEquipment(string type)
     {
         await SignIn(factory.Admin);
@@ -139,5 +161,6 @@ public sealed class WaferResultApiTests(EquipmentApiTests.ApiFactory factory) : 
 
     private sealed record Page(List<Result> Items, int TotalCount);
     private sealed record Result(string RunId, string LotId, int WaferNo, string Recipe, string Parameter, double Value, string Source);
-    private sealed record Review(string LotId, int WaferNo, double PredictedDepth, double? HalfWidth, double? MeasuredDepth, bool NeedsMeasurement, string? Reason);
+    private sealed record Review(string LotId, int WaferNo, double PredictedDepth, double? HalfWidth, double? MeasuredDepth, bool NeedsMeasurement, string? Reason,
+        double? FailedStrikes = null, double? CorrectedDepth = null, double? GaugeJumpPoints = null);
 }

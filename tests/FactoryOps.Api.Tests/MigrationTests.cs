@@ -41,6 +41,37 @@ public sealed class MigrationTests
         }
     }
 
+    [Fact]
+    public async Task RevertingEquipmentFindingsStopsWhileItsValuesExistAndKeepsThem()
+    {
+        await using var database = CreateContext($"FactoryOpsMigration_{Guid.NewGuid():N}");
+        var migrator = database.GetService<IMigrator>();
+        try
+        {
+            await migrator.MigrateAsync("AddEquipmentFindings");
+            await database.Database.ExecuteSqlRawAsync("""
+                INSERT INTO [Equipment] ([Code], [Name], [Type], [Bay]) VALUES ('ETCH-001', 'Etcher', 'Etch', 'ETCH');
+                INSERT INTO [WaferResults] ([EquipmentId], [RunId], [LotId], [WaferNo], [Recipe], [Parameter], [Value], [Source])
+                SELECT [Id], 'raw', 'L1', 1, 'R1', [Parameter], 1, 'Measured' FROM [Equipment] CROSS JOIN (VALUES ('MeasuredDepth'), ('FailedStrikes')) AS [New]([Parameter]);
+                """);
+
+            // 옛 제약에 맞지 않는 값이 있으면 되돌리기가 실패하고 값은 남습니다.
+            await Assert.ThrowsAsync<SqlException>(() => migrator.MigrateAsync("AddLotEvents"));
+            Assert.EndsWith("_AddEquipmentFindings", (await database.Database.GetAppliedMigrationsAsync()).Last());
+            Assert.Equal(2, await database.WaferResults.CountAsync());
+
+            // 새 항목만 지우면 되돌아가고 기존 값은 그대로입니다.
+            await database.Database.ExecuteSqlRawAsync("DELETE FROM [WaferResults] WHERE [Parameter] = 'FailedStrikes'");
+            await migrator.MigrateAsync("AddLotEvents");
+            Assert.EndsWith("_AddLotEvents", (await database.Database.GetAppliedMigrationsAsync()).Last());
+            Assert.Equal("MeasuredDepth", (await database.WaferResults.SingleAsync()).Parameter);
+        }
+        finally
+        {
+            await database.Database.EnsureDeletedAsync();
+        }
+    }
+
     private static FactoryOpsDbContext CreateContext(string databaseName)
     {
         var connection = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("FACTORYOPS_TEST_SQL")

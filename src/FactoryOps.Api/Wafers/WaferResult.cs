@@ -35,16 +35,20 @@ public static class WaferParameters
     public const string PredictedDepthHalfWidth = "PredictedDepthHalfWidth"; // µm, 90% 예측 범위의 반폭
     public const string UnusualProcess = "UnusualProcess";               // 1이면 장비 기록이 학습 범위를 크게 벗어남
 
+    public const string FailedStrikes = "FailedStrikes";                 // 본식각이 시작되기 전 점화 실패 횟수
+    public const string CorrectedDepth = "CorrectedDepth";               // µm, 튄 두께를 고쳐 다시 계산한 89점 평균
+    public const string GaugeJumpPoints = "GaugeJumpPoints";             // 89점 중 두께가 튄 지점 수
+
     public static readonly IReadOnlyDictionary<string, string[]> BySource = new Dictionary<string, string[]>
     {
         // OES는 SF6(Etch)와 C4F8(Passivation) 구간의 F, C2 빛 세기와 log(F/C2)의 중앙값·사분위 범위입니다.
         [WaferSources.Measured] =
         [
-            MeasuredDepth, "Sf6Seconds",
+            MeasuredDepth, "Sf6Seconds", FailedStrikes,
             "OesEtchFMedian", "OesEtchFIqr", "OesEtchC2Median", "OesEtchC2Iqr", "OesEtchLogratioMedian", "OesEtchLogratioIqr",
             "OesPassivationFMedian", "OesPassivationFIqr", "OesPassivationC2Median", "OesPassivationC2Iqr", "OesPassivationLogratioMedian", "OesPassivationLogratioIqr"
         ],
-        [WaferSources.Model] = [PredictedDepth, PredictedDepthHalfWidth, UnusualProcess]
+        [WaferSources.Model] = [PredictedDepth, PredictedDepthHalfWidth, UnusualProcess, CorrectedDepth, GaugeJumpPoints]
     };
 
     public static readonly string[] All = [.. BySource.Values.SelectMany(item => item)];

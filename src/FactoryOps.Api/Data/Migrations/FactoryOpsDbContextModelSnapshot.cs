@@ -555,7 +555,7 @@ namespace FactoryOps.Api.Data.Migrations
 
                     b.ToTable("WaferResults", null, t =>
                         {
-                            t.HasCheckConstraint("CK_WaferResults_SourceParameter", "([Source] = 'Measured' AND [Parameter] IN ('MeasuredDepth', 'Sf6Seconds', 'OesEtchFMedian', 'OesEtchFIqr', 'OesEtchC2Median', 'OesEtchC2Iqr', 'OesEtchLogratioMedian', 'OesEtchLogratioIqr', 'OesPassivationFMedian', 'OesPassivationFIqr', 'OesPassivationC2Median', 'OesPassivationC2Iqr', 'OesPassivationLogratioMedian', 'OesPassivationLogratioIqr')) OR ([Source] = 'Model' AND [Parameter] IN ('PredictedDepth', 'PredictedDepthHalfWidth', 'UnusualProcess'))");
+                            t.HasCheckConstraint("CK_WaferResults_SourceParameter", "([Source] = 'Measured' AND [Parameter] IN ('MeasuredDepth', 'Sf6Seconds', 'FailedStrikes', 'OesEtchFMedian', 'OesEtchFIqr', 'OesEtchC2Median', 'OesEtchC2Iqr', 'OesEtchLogratioMedian', 'OesEtchLogratioIqr', 'OesPassivationFMedian', 'OesPassivationFIqr', 'OesPassivationC2Median', 'OesPassivationC2Iqr', 'OesPassivationLogratioMedian', 'OesPassivationLogratioIqr')) OR ([Source] = 'Model' AND [Parameter] IN ('PredictedDepth', 'PredictedDepthHalfWidth', 'UnusualProcess', 'CorrectedDepth', 'GaugeJumpPoints'))");
                         });
                 });
 

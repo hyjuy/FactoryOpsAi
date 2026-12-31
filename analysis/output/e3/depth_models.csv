@@ -1,0 +1,7 @@
+target,model,wafers,rmse_um,mae_um
+si_etch_raw_um,순번만,88,0.22307,0.1841
+si_etch_raw_um,순번 + 점화 실패 횟수(논문 입력),88,0.16931,0.13811
+si_etch_raw_um,순번 + 실제 식각 시간(제안),88,0.15816,0.12896
+si_etch_fixed_um,순번만,88,0.22103,0.18507
+si_etch_fixed_um,순번 + 점화 실패 횟수(논문 입력),88,0.16979,0.13868
+si_etch_fixed_um,순번 + 실제 식각 시간(제안),88,0.15923,0.12666

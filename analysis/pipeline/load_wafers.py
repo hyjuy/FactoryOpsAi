@@ -1,4 +1,4 @@
-"""BOSCH 공개 실측의 웨이퍼 값(OES 요약, SF6 시간, 깊이)과 채택 모델의 예측을 FactoryOps에 적재한다.
+"""BOSCH 공개 실측의 웨이퍼 값(OES 요약, SF6 시간, 깊이, 점화 실패)과 채택 모델의 예측, 고친 깊이를 FactoryOps에 적재한다.
 
 실행 (저장소 루트에서):
     python analysis/pipeline/load_wafers.py [--dry-run]
@@ -20,7 +20,7 @@ from pipeline.client import Credentials, FactoryOpsClient  # noqa: E402
 OUTPUT = Path(__file__).resolve().parents[1] / "output"
 EQUIPMENT = {"code": "ETCH-BOSCH-01", "name": "BOSCH 공개 실측 식각 장비", "type": "Etch", "bay": "ETCH"}
 RECIPE = "BOSCH-SF6-C4F8-100CYC"
-MEASURED_RUN, MODEL_RUN = "bosch-zenodo-17122442", "b06-ridge-leave-lot-out"
+MEASURED_RUN, MODEL_RUN, CORRECTED_RUN = "bosch-zenodo-17122442", "b06-ridge-leave-lot-out", "e2-gauge-repair"
 CHUNK = 5000
 
 
@@ -32,9 +32,14 @@ def build() -> dict[tuple[str, str], dict[tuple[str, int, str], float]]:
     model = pd.read_csv(OUTPUT / "b06" / "structure" / "adopted_with_range.csv")
     model = model[model.scope.str.startswith("로트 빼기")].rename(
         columns={"predicted_um": "PredictedDepth", "half_width_um": "PredictedDepthHalfWidth", "unusual": "UnusualProcess"})
+    tries = pd.read_csv(OUTPUT / "e3" / "attempts.csv")
+    strikes = (~tries.ok).groupby([tries.day, tries.wafer]).sum().rename("FailedStrikes").reset_index()
+    fixed = pd.read_csv(OUTPUT / "e2" / "wafers.csv").rename(columns={"si_etch_fixed_um": "CorrectedDepth", "jump_points": "GaugeJumpPoints"})
+    fixed[["day", "wafer"]] = fixed.experiment_key.str.split("_", expand=True)
     out = {}
-    for key, frames in {("Measured", MEASURED_RUN): [fdc[["day", "wafer", "MeasuredDepth", "Sf6Seconds"]], oes],
-                        ("Model", MODEL_RUN): [model[["day", "wafer", "PredictedDepth", "PredictedDepthHalfWidth", "UnusualProcess"]]]}.items():
+    for key, frames in {("Measured", MEASURED_RUN): [fdc[["day", "wafer", "MeasuredDepth", "Sf6Seconds"]], oes, strikes],
+                        ("Model", MODEL_RUN): [model[["day", "wafer", "PredictedDepth", "PredictedDepthHalfWidth", "UnusualProcess"]]],
+                        ("Model", CORRECTED_RUN): [fixed[["day", "wafer", "CorrectedDepth", "GaugeJumpPoints"]]]}.items():
         values = {}
         for frame in frames:
             for row in frame.to_dict("records"):

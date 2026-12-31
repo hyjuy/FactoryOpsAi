@@ -1,0 +1,4 @@
+method,rmse_reduction_vs_grape,low,high,chambers_better,chambers
+EWMA(바닥선),-0.19643,-0.3308,-0.066193,1,16
+수명 곡선 + EWMA(제안),-0.029646,-0.19607,0.11623,6,16
+GRAPE + 수명 곡선(개선안),0.016856,-0.084608,0.095635,4,16

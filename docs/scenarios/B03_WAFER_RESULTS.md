@@ -6,6 +6,8 @@ BOSCH 공개 실측 자료([Zenodo 17122442](https://doi.org/10.5281/zenodo.1712
 
 ![재야 할 웨이퍼 화면](../img/b03-wafers.png)
 
+그림은 E05에서 "고친 깊이"와 "점화 실패" 칸을 더하기 전 화면이다.
+
 ## 1. 저장 구조
 
 표 `WaferResults`의 한 줄은 웨이퍼 한 장의 값 하나다.
@@ -17,14 +19,18 @@ BOSCH 공개 실측 자료([Zenodo 17122442](https://doi.org/10.5281/zenodo.1712
 | `LotId`, `WaferNo` | 원본의 날짜와 웨이퍼 번호. 이 자료의 로트 이름은 날짜다 |
 | `Recipe` | `BOSCH-SF6-C4F8-100CYC`. 원본의 공정 설명(SF6/C4F8 100사이클)을 보고 붙인 이름이다 |
 | `Parameter`, `Value` | 항목과 값 |
-| `Source` | `Measured`(실측) 또는 `Model`(모델 예측) |
+| `Source` | `Measured`(실측) 또는 `Model`(모델 예측이나 계산한 값) |
 
 | 출처 · `RunId` | 항목 | 건수 |
 |---|---|---:|
 | `Measured` · `bosch-zenodo-17122442` | SF6 시간 1개 + OES 요약 12개, 96장 | 1,248 |
 | 〃 | 89점 평균 깊이(`MeasuredDepth`), 잰 88장 | 88 |
+| 〃 | 점화 실패 횟수(`FailedStrikes`), 96장. 장비 기록에서 셌다 | 96 |
 | `Model` · `b06-ridge-leave-lot-out` | 예측 깊이, 90% 예측 범위의 반폭, 이상 공정 표시, 88장 | 264 |
-| 합계 | | **1,600** |
+| `Model` · `e2-gauge-repair` | 고친 깊이(`CorrectedDepth`), 두께가 튄 지점 수(`GaugeJumpPoints`), 88장 | 176 |
+| 합계 | | **1,872** |
+
+점화 실패와 고친 깊이는 E05에서 더한 272건이다. 계산 방법과 근거는 [E_EQUIPMENT.md](E_EQUIPMENT.md)에 있다. 고친 깊이는 실측이 아니라 **계산값**이며, 원래의 `MeasuredDepth`는 바꾸지 않았다.
 
 - 항목마다 출처가 하나로 정해져 있다. 예측값을 실측으로 보내면 API가 거부하고, DB의 CHECK 제약도 같은 규칙을 지킨다.
 - (설비, `RunId`, 로트, 웨이퍼, 항목)은 고유 키다. 요청 하나는 한 트랜잭션이라 한 건이라도 틀리거나 이미 있으면 전부 저장하지 않는다.
@@ -37,10 +43,12 @@ BOSCH 공개 실측 자료([Zenodo 17122442](https://doi.org/10.5281/zenodo.1712
 |---|---|---|
 | `POST /api/imports/wafer-results` | 웨이퍼 값 저장 (최대 5,000건) | 시스템 관리자 |
 | `GET /api/equipment/{id}/wafer-results` | 저장된 값 조회 (`runId`, `lotId`, `parameter`, `page`, `pageSize`) | 네 가지 업무 역할 |
-| `GET /api/equipment/{id}/depth-review` | 재야 할 웨이퍼 판단 (`modelRunId`, `measuredRunId`, `goal`, `tolerance` 필수) | 네 가지 업무 역할 |
+| `GET /api/equipment/{id}/depth-review` | 재야 할 웨이퍼 판단 (`modelRunId`, `measuredRunId`, `goal`, `tolerance` 필수, `correctedRunId` 선택) | 네 가지 업무 역할 |
 | `/wafers.html` | 로그인 후 로트별 그림과 표 | 자료는 로그인해야 보인다 |
 
 판단 규칙: 예측 깊이가 `goal ± tolerance`를 벗어나거나, B06의 이상 공정 규칙에 걸리면 "재기"다. 90% 예측 범위는 그림에만 보이고 판단에는 쓰지 않는다.
+
+`depth-review`는 `failedStrikes`, `correctedDepth`, `gaugeJumpPoints`도 돌려준다. `correctedRunId`를 보내지 않으면 뒤의 두 값은 비어 있다. **세 값은 참고 정보이고 판단에 쓰지 않는다.** "점화 2회 이상 실패하면 재기"를 더해 보니 ±0.2 µm에서 5장을 더 재고 놓친 웨이퍼는 7장에서 6장이 됐다. 아무거나 더 재는 것과 차이가 없어 채택하지 않았다.
 
 ## 3. 다시 실행하기
 
@@ -115,7 +123,29 @@ DB 시험 3개는 기존 분석 SQL이 실제 표에서 실행되는지 보는 �
 
 화면은 저장소에 브라우저 시험 도구가 없어 두 가지 모두 실제 브라우저로 확인했고, 자동 시험은 없다.
 
+### E05에서 더한 값 (2027-01-01)
+
+이 PC에서는 메모리가 부족해 DB를 켜지 않았다. 위 표의 1,600건은 E05 전에 실제 DB로 확인한 기록이다.
+
+| 확인 | 방법 | 결과 |
+|---|---|---|
+| 적재할 값 | 커밋된 CSV를 읽음 | 1,872건 (1,432 + 264 + 176) |
+| 1,600건이 있는 곳에 다시 적재 | 가짜 API | 272건만 새로 저장 |
+| 두 번째 적재 | 가짜 API | 새로 저장 0건 |
+| 점화 실패 0·1·2·3번 | 적재할 값에서 셈 | 9·63·21·3장 |
+| 재기로 표시되는 웨이퍼 (±0.2/0.3/0.5) | 적재할 값과 같은 규칙으로 셈 | 61/49/26장, 그대로 |
+| 출처가 틀린 새 항목 거부, 마이그레이션 되돌리기 | .NET 시험을 작성하고 컴파일함 | **실행하지 못함.** CI에서 확인한다 |
+
+마이그레이션 `AddEquipmentFindings`는 CHECK 제약만 바꾼다. 새 항목이 저장된 DB는 그대로 되돌릴 수 없다. SQL Server가 옛 제약에 맞지 않는 값을 찾으면 되돌리기를 멈추기 때문이다. 되돌리려면 먼저 다음을 실행한다. 지운 값은 다시 적재할 수 있다.
+
+```sql
+DELETE FROM [WaferResults] WHERE [Parameter] IN ('FailedStrikes', 'CorrectedDepth', 'GaugeJumpPoints');
+```
+
 ## 5. 한계
+
+- 8번 로트(2024-08-07)와 10번 로트(2024-08-22)는 비교할 당일 9점 측정이 없다. 두 로트의 고친 깊이가 맞는지는 확인하지 못했다.
+- 두께가 튄 원인과 점화가 실패한 원인은 확정하지 못했다.
 
 - 예측은 새 웨이퍼를 실시간으로 계산한 것이 아니다. B06에서 미리 계산한 88장의 결과를 넣었다.
 - 놓친 7장이 있으므로 "재지 않아도 됨"은 합격 보증이 아니다.
