@@ -8,7 +8,7 @@
     {
       "label": "시뮬레이션 결과 적재",
       "path": "analysis/pipeline/load_run.py",
-      "sha": "de494a43b3e48a58b52270633bd2a819ca7b2161"
+      "sha": "4eeda16d7e410be88bb936f8c5440a5376f62fd0"
     },
     {
       "label": "설비 상태와 가동률 API",
@@ -52,6 +52,27 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 70,
+      "state": "MERGED",
+      "title": "B04: 설비·로트 이벤트 저장과 정지 기록 연결",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/70"
+    },
+    {
+      "isDraft": false,
+      "number": 69,
+      "state": "MERGED",
+      "title": "포트폴리오 중심을 실측 식각 데이터로 변경, D3 추천 정정",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/69"
+    },
+    {
+      "isDraft": false,
+      "number": 68,
+      "state": "MERGED",
+      "title": "2027년 지원 기준 직무 적합도 점검",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/68"
+    },
+    {
+      "isDraft": false,
       "number": 67,
       "state": "MERGED",
       "title": "계획 문서를 1인 진행 기준으로 정리",
@@ -63,27 +84,6 @@
       "state": "MERGED",
       "title": "B08 설정 비교 화면 (P1)",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/66"
-    },
-    {
-      "isDraft": false,
-      "number": 65,
-      "state": "MERGED",
-      "title": "B03 웨이퍼 실측·예측값 저장과 재측정 안내 화면",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/65"
-    },
-    {
-      "isDraft": false,
-      "number": 64,
-      "state": "MERGED",
-      "title": "analysis: B06 정답 점검과 한 장 실측 비교",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/64"
-    },
-    {
-      "isDraft": false,
-      "number": 63,
-      "state": "MERGED",
-      "title": "analysis: B06 SF6 시간 보정 모의실험",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/63"
     }
   ]
 }
