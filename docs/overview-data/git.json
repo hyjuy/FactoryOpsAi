@@ -53,7 +53,7 @@
     {
       "isDraft": false,
       "number": 67,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "계획 문서를 1인 진행 기준으로 정리",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/67"
     },
