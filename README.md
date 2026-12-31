@@ -86,6 +86,8 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `POST /api/imports/lot-events` | 로트·설비 이벤트 저장, 정지를 고장·PM·상태 기록으로 변환 (최대 5,000건, [설명](docs/scenarios/B04_EVENTS.md)) | 시스템 관리자 |
 | `GET /api/lot-events` | 로트·설비 이벤트 조회 (`runId`, `lotId`, `equipmentCode`, `page`, `pageSize`) | 네 가지 업무 역할 |
 | `GET /api/equipment/{id}/failures/{failureId}/phases`, `POST` 같은 경로 | 고장 하위 구간 조회·저장 (가정값 표시 포함) | 조회: 네 가지 업무 역할, 저장: 시스템 관리자, 정비 담당자 |
+| `GET /api/product-limits`, `PUT /api/product-limits/{parameter}` | 제품 측정 항목의 관리 한계·규격 조회·설정 | 조회: 네 가지 업무 역할, 설정: 시스템 관리자, 정비 담당자 |
+| `POST /api/lot-measurements`, `GET /api/lot-holds`, `POST /api/lot-holds/{id}/remeasure`, `/record`, `/decide` | 제품 측정값 판정과 로트 보류·재측정·원인 기록·승인 ([설명](docs/scenarios/B05_LOT_HOLD.md)) | 원인 기록은 정비 담당자만, 승인은 생산 관리자만. 나머지는 설명 참고 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
@@ -360,7 +362,7 @@ Invoke-RestMethod "$api/api/users" -Method Post -Headers $headers -ContentType '
 docker compose run --rm --build test
 ```
 
-xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 대량 가져오기와 데이터 출처, E10 상태 요약, 센서값 수집·조회와 SPC 알람(요청을 넘는 판정, 중복 방지, 알람 상태 변경), 동시 요청의 중복·겹침, 권한 처리를 확인합니다. `SpcRuleTests`는 DB 없이 WE1~WE4 계산과 나눠 보낸 요청의 판정 결과가 같은지 확인합니다. `MigrationTests`는 시험마다 새 DB를 만들어 `SemiconductorEquipmentGroups` 마이그레이션이 옛 설비가 있을 때 중단되고 DB를 그대로 두는지 확인한 뒤 그 DB를 지웁니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
+xUnit 테스트는 HTTP 요청을 통해 로그인, 설비 등록·수정·조회, 설비 그룹·베이 입력 검증, 설비 상태 기록·기간 조회, 고장·PM 기록과 MTBF·MTTR 계산, 대량 가져오기와 데이터 출처, E10 상태 요약, 센서값 수집·조회와 SPC 알람(요청을 넘는 판정, 중복 방지, 알람 상태 변경), 동시 요청의 중복·겹침, 권한 처리를 확인합니다. `SpcRuleTests`는 DB 없이 WE1~WE4 계산과 나눠 보낸 요청의 판정 결과가 같은지 확인합니다. `HoldRuleTests`는 DB 없이 로트 보류의 판정과 단계 순서를 확인합니다. `MigrationTests`는 시험마다 새 DB를 만들어 `SemiconductorEquipmentGroups` 마이그레이션이 옛 설비가 있을 때 중단되고 DB를 그대로 두는지 확인한 뒤 그 DB를 지웁니다. API 개발 DB와 분리된 `FactoryOpsTests` SQL Server DB를 사용합니다.
 
 ## DB 스키마 변경 (EF Core 마이그레이션)
 
