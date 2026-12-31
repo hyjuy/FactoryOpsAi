@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using FactoryOps.Api.Data;
+using FactoryOps.Api.Events;
 using FactoryOps.Api.Identity;
+using FactoryOps.Api.Imports;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -76,7 +78,9 @@ public sealed class MaintenanceController(FactoryOpsDbContext database) : Contro
         }
 
         var overlaps = await database.MaintenanceRecords.AnyAsync(
-            item => item.EquipmentId == equipmentId && item.StartedAt < endedAt && startedAt < item.EndedAt, cancellationToken);
+            item => item.EquipmentId == equipmentId && item.StartedAt < endedAt && startedAt < item.EndedAt, cancellationToken)
+            // 이벤트로 들어와 아직 끝나지 않은 정지
+            || await database.LotEvents.Where(LotEvent.IsOpenDown).AnyAsync(item => item.EquipmentId == equipmentId && item.OccurredAt < endedAt, cancellationToken);
         if (overlaps)
             return Problem(statusCode: 409, title: "The period overlaps another failure or PM record of this equipment.");
 
@@ -96,6 +100,94 @@ public sealed class MaintenanceController(FactoryOpsDbContext database) : Contro
 
         return Created($"/api/equipment/{equipmentId}/{route}", MaintenanceResponse.From(record));
     }
+
+    [HttpGet("failures/{failureId:long}/phases")]
+    public async Task<ActionResult<List<FailurePhaseResponse>>> ListPhases(int equipmentId, long failureId, CancellationToken cancellationToken)
+    {
+        if (await FindFailure(equipmentId, failureId, cancellationToken) is null)
+            return NotFound();
+        return await database.FailurePhases.AsNoTracking().Where(item => item.MaintenanceRecordId == failureId).OrderBy(item => item.StartedAt)
+            .Select(item => new FailurePhaseResponse(item.Phase, item.StartedAt, item.EndedAt, item.Assumed))
+            .ToListAsync(cancellationToken);
+    }
+
+    // 고장 한 건의 하위 구간 전체를 한 번에 저장합니다. 저장된 구간은 바꾸지 않습니다.
+    [HttpPost("failures/{failureId:long}/phases")]
+    [Authorize(Roles = AccessRoles.MaintenanceRecorders)]
+    public async Task<ActionResult<List<FailurePhaseResponse>>> RecordPhases(
+        int equipmentId, long failureId, FailurePhasesRequest request, CancellationToken cancellationToken)
+    {
+        if (await FindFailure(equipmentId, failureId, cancellationToken) is not { } failure)
+            return NotFound();
+
+        // 초 단위로 자른 경계를 앞뒤 구간이 함께 쓰므로 허용 오차 없이 이어져야 합니다. 그러면 합은 고장 시간과 항상 같습니다.
+        var records = request.Phases!;
+        var parsed = new List<FailurePhase>(records.Count);
+        var expectedStart = failure.StartedAt;
+        var lastOrder = -1;
+        for (var index = 0; index < records.Count; index++)
+        {
+            var record = records[index];
+            var order = Array.IndexOf(FailurePhases.All, record?.Phase);
+            if (record is null || order < 0)
+                return PhaseError(index, $"'phase' must be one of {string.Join(", ", FailurePhases.All)}.");
+            if (order <= lastOrder)
+                return PhaseError(index, $"Phases must appear once, in this order: {string.Join(", ", FailurePhases.All)}.");
+            if (record.StartedAt is not { } startedAt || record.EndedAt is not { } endedAt || record.Assumed is not { } assumed)
+                return PhaseError(index, "'startedAt', 'endedAt' and 'assumed' are required.");
+            if (startedAt != expectedStart)
+                return PhaseError(index, $"The phase must start at {expectedStart:O}, where the failure or the previous phase leaves off.");
+            if (endedAt <= startedAt)
+                return PhaseError(index, "'endedAt' must be later than 'startedAt'.");
+            if (index == records.Count - 1 && endedAt != failure.EndedAt)
+                return PhaseError(index, $"The last phase must end with the failure at {failure.EndedAt:O}.");
+            parsed.Add(new FailurePhase
+            {
+                MaintenanceRecordId = failureId,
+                Phase = record.Phase!,
+                StartedAt = startedAt.ToUniversalTime(),
+                EndedAt = endedAt.ToUniversalTime(),
+                Assumed = assumed
+            });
+            expectedStart = endedAt;
+            lastOrder = order;
+        }
+
+        // 같은 고장에 동시에 들어온 요청이 서로 다른 구간을 섞어 저장하지 못하게 설비 잠금 안에서 검사합니다.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await MaintenanceLock.AcquireAsync(database, [equipmentId], cancellationToken);
+        }
+        catch (Exception error) when (MaintenanceLock.IsTimeout(error))
+        {
+            return Problem(statusCode: 503, title: "Another failure or PM record of this equipment is being saved. Try again.");
+        }
+        if (await database.FailurePhases.AnyAsync(item => item.MaintenanceRecordId == failureId, cancellationToken))
+            return Problem(statusCode: 409, title: "Phases of this failure are already recorded.");
+
+        database.FailurePhases.AddRange(parsed);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return Created($"/api/equipment/{equipmentId}/failures/{failureId}/phases",
+            parsed.Select(item => new FailurePhaseResponse(item.Phase, item.StartedAt, item.EndedAt, item.Assumed)).ToList());
+    }
+
+    private Task<MaintenanceRecord?> FindFailure(int equipmentId, long failureId, CancellationToken cancellationToken) =>
+        database.MaintenanceRecords.AsNoTracking().SingleOrDefaultAsync(
+            item => item.Id == failureId && item.EquipmentId == equipmentId && item.Kind == MaintenanceKinds.Failure, cancellationToken);
+
+    private ObjectResult PhaseError(int index, string message) => ImportsController.RecordError(this, index, message);
+}
+
+public sealed record FailurePhasesRequest([Required, MinLength(1)] List<FailurePhaseRecord?>? Phases);
+
+// Assumed는 필수입니다. 가정한 구간인지 잰 구간인지 보내는 쪽이 반드시 밝혀야 합니다.
+public sealed record FailurePhaseRecord(string? Phase, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt, bool? Assumed);
+
+public sealed record FailurePhaseResponse(string Phase, DateTimeOffset StartedAt, DateTimeOffset EndedAt, bool Assumed)
+{
+    public double DurationHours => (EndedAt - StartedAt).TotalHours;
 }
 
 public sealed record FailureRequest(

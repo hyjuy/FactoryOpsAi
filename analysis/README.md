@@ -38,6 +38,7 @@ pytest analysis                            # 테스트 (1분 이내)
 | `experiments/sensitivity.py` | 민감도 분석: 가정을 하나씩 바꿔 시나리오 1 결론 확인, 토네이도 차트 (약 6분). 결과 `output/sensitivity/` |
 | `experiments/r3_fdc_bosch.py` | R3-3 1부: **실측** BOSCH 식각 데이터(Zenodo 17122442, CC BY 4.0)로 FDC 요약값, SPC 알람 설계, drift, 가상 계측. 원본은 `output/raw/bosch-etch/`에 따로 받는다. 결과 `output/r3_fdc/`, 문서 [`R3_FDC_SPC.md`](../docs/scenarios/R3_FDC_SPC.md) |
 | `pipeline/load_wafers.py` | B03: 웨이퍼 실측·예측값 1,600건을 API로 적재하고 원본과 대조. 문서 [`B03_WAFER_RESULTS.md`](../docs/scenarios/B03_WAFER_RESULTS.md) |
+| `experiments/b04_check.py` | B04: 이벤트·정지시간·고장 하위 구간을 API에서 다시 읽어 기대값과 대조. 문서 [`B04_EVENTS.md`](../docs/scenarios/B04_EVENTS.md) |
 
 ## 1. Capacity 계산 (시나리오 1)
 

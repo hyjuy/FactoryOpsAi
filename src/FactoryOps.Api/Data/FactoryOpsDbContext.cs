@@ -1,4 +1,5 @@
 using FactoryOps.Api.Equipment;
+using FactoryOps.Api.Events;
 using FactoryOps.Api.Imports;
 using FactoryOps.Api.Maintenance;
 using FactoryOps.Api.Spc;
@@ -20,6 +21,8 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
     public DbSet<SpcLimit> SpcLimits => Set<SpcLimit>();
     public DbSet<SpcAlarm> SpcAlarms => Set<SpcAlarm>();
     public DbSet<WaferResult> WaferResults => Set<WaferResult>();
+    public DbSet<LotEvent> LotEvents => Set<LotEvent>();
+    public DbSet<FailurePhase> FailurePhases => Set<FailurePhase>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -129,6 +132,45 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
             // 항목과 출처의 짝까지 DB에서 막습니다.
             table.HasCheckConstraint("CK_WaferResults_SourceParameter", string.Join(" OR ", WaferParameters.BySource.Select(item =>
                 $"([Source] = '{item.Key}' AND {SqlIn("Parameter", item.Value)})"))));
+
+        var events = modelBuilder.Entity<LotEvent>();
+        events.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        events.HasOne(item => item.MaintenanceRecord).WithMany().HasForeignKey(item => item.MaintenanceRecordId).OnDelete(DeleteBehavior.Restrict);
+        events.HasIndex(item => new { item.RunId, item.EventId }).IsUnique();
+        events.HasIndex(item => new { item.RunId, item.EquipmentId, item.OccurredAt });
+        events.HasIndex(item => new { item.RunId, item.LotId, item.OccurredAt });
+        // 진행 중인 정지를 찾는 인덱스입니다. 조건은 LotEvent.IsOpenDown과 같아야 합니다.
+        events.HasIndex(item => item.EquipmentId).HasFilter($"[EventType] = '{LotEventTypes.EquipmentDown}' AND [MaintenanceRecordId] IS NULL");
+        events.Property(item => item.Id).ValueGeneratedNever();
+        events.Property(item => item.RunId).HasMaxLength(64);
+        events.Property(item => item.EventId).HasMaxLength(64);
+        events.Property(item => item.EventType).HasMaxLength(16).IsUnicode(false);
+        events.Property(item => item.LotId).HasMaxLength(64);
+        events.Property(item => item.RecipeId).HasMaxLength(64);
+        events.Property(item => item.MaintenanceKind).HasMaxLength(24).IsUnicode(false);
+        events.Property(item => item.Cause).HasMaxLength(16).IsUnicode(false);
+        events.Property(item => item.RecordedBy).HasMaxLength(256);
+        events.Property(item => item.Source).HasMaxLength(16).IsUnicode(false);
+        events.ToTable("LotEvents", table =>
+        {
+            // 종류마다 있어야 할 칸과 비어 있어야 할 칸을 DB에서도 막습니다. 보전 구분·원인의 짝은 MaintenanceRecords가 다시 검사합니다.
+            table.HasCheckConstraint("CK_LotEvents_Fields",
+                $"({SqlIn("EventType", LotEventTypes.LotOnly)} AND [EquipmentId] IS NULL AND [LotId] IS NOT NULL AND [MaintenanceKind] IS NULL) " +
+                $"OR ({SqlIn("EventType", LotEventTypes.LotAndEquipment)} AND [EquipmentId] IS NOT NULL AND [LotId] IS NOT NULL AND [MaintenanceKind] IS NULL) " +
+                $"OR ([EventType] = '{LotEventTypes.EquipmentDown}' AND [EquipmentId] IS NOT NULL AND [LotId] IS NULL AND [MaintenanceKind] IS NOT NULL) " +
+                $"OR ([EventType] = '{LotEventTypes.EquipmentUp}' AND [EquipmentId] IS NOT NULL AND [LotId] IS NULL AND [MaintenanceKind] IS NULL)");
+            table.HasCheckConstraint("CK_LotEvents_Source", $"[Source] = '{RecordSources.Simulation}'");
+        });
+
+        var phases = modelBuilder.Entity<FailurePhase>();
+        phases.HasOne<MaintenanceRecord>().WithMany().HasForeignKey(item => item.MaintenanceRecordId).OnDelete(DeleteBehavior.Restrict);
+        phases.HasIndex(item => new { item.MaintenanceRecordId, item.Phase }).IsUnique();
+        phases.Property(item => item.Phase).HasMaxLength(16).IsUnicode(false);
+        phases.ToTable("FailurePhases", table =>
+        {
+            table.HasCheckConstraint("CK_FailurePhases_Phase", SqlIn("Phase", Maintenance.FailurePhases.All));
+            table.HasCheckConstraint("CK_FailurePhases_Period", "[EndedAt] > [StartedAt]");
+        });
     }
 
     // 출처 컬럼의 기본값을 Manual로 두어, 컬럼을 추가할 때 기존 행이 모두 Manual이 되게 합니다.

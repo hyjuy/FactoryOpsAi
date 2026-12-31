@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using FactoryOps.Api.Data;
 using FactoryOps.Api.Equipment;
+using FactoryOps.Api.Events;
 using FactoryOps.Api.Identity;
 using FactoryOps.Api.Maintenance;
 using Microsoft.AspNetCore.Authorization;
@@ -150,9 +151,15 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
             .Where(item => equipmentIds.Contains(item.EquipmentId) && item.StartedAt < last && first < item.EndedAt)
             .Select(item => new { item.EquipmentId, item.StartedAt, item.EndedAt })
             .ToListAsync(cancellationToken);
+        // 이벤트로 들어와 아직 끝나지 않은 정지와도 겹치면 안 됩니다. 겹치면 나중에 올 EquipmentUp을 저장할 수 없습니다.
+        var openDowns = await database.LotEvents.AsNoTracking().Where(LotEvent.IsOpenDown)
+            .Where(item => equipmentIds.Contains(item.EquipmentId!.Value) && item.OccurredAt < last)
+            .Select(item => new Period(item.EquipmentId!.Value, item.OccurredAt, DateTimeOffset.MaxValue, null))
+            .ToListAsync(cancellationToken);
 
         var periods = parsed.Select((item, index) => new Period(item.EquipmentId, item.StartedAt, item.EndedAt, index))
-            .Concat(stored.Select(item => new Period(item.EquipmentId, item.StartedAt, item.EndedAt, null)));
+            .Concat(stored.Select(item => new Period(item.EquipmentId, item.StartedAt, item.EndedAt, null)))
+            .Concat(openDowns);
         if (FirstOverlap(periods) is { } overlap)
         {
             return RecordError(overlap.Index, overlap.Other is { } other
@@ -167,7 +174,7 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
 
     // 구간을 설비별로 시작 시각 순으로 정렬해, 앞 구간들의 가장 늦은 끝 시각보다 일찍 시작하면 겹침으로 봅니다.
     // 끝 시각과 다음 시작 시각이 같은 것은 겹침이 아닙니다. 여러 겹침이 있으면 요청에서 가장 앞의 기록을 알립니다.
-    private static (int Index, int? Other)? FirstOverlap(IEnumerable<Period> periods)
+    internal static (int Index, int? Other)? FirstOverlap(IEnumerable<Period> periods)
     {
         (int Index, int? Other)? found = null;
         foreach (var group in periods.GroupBy(item => item.EquipmentId))
@@ -241,8 +248,10 @@ public sealed class ImportsController(FactoryOpsDbContext database) : Controller
         return new ObjectResult(problem) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
     }
 
-    private sealed record Period(int EquipmentId, DateTimeOffset StartedAt, DateTimeOffset EndedAt, int? Index);
 }
+
+// Index는 요청 안의 위치이고, 이미 저장된 구간이면 비어 있습니다.
+internal sealed record Period(int EquipmentId, DateTimeOffset StartedAt, DateTimeOffset EndedAt, int? Index);
 
 // 각 기록의 값은 컨트롤러에서 검사해 몇 번째 기록이 틀렸는지 알립니다.
 public sealed record StateImportRequest(

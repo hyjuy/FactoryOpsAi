@@ -124,6 +124,126 @@ namespace FactoryOps.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FactoryOps.Api.Events.LotEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Cause")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int?>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("LotId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MaintenanceKind")
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<long?>("MaintenanceRecordId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RecipeId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("RunId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId")
+                        .HasFilter("[EventType] = 'EquipmentDown' AND [MaintenanceRecordId] IS NULL");
+
+                    b.HasIndex("MaintenanceRecordId");
+
+                    b.HasIndex("RunId", "EventId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "EquipmentId", "OccurredAt");
+
+                    b.HasIndex("RunId", "LotId", "OccurredAt");
+
+                    b.ToTable("LotEvents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LotEvents_Fields", "([EventType] IN ('LotReleased', 'LotCompleted', 'LotScrapped', 'HoldReleased') AND [EquipmentId] IS NULL AND [LotId] IS NOT NULL AND [MaintenanceKind] IS NULL) OR ([EventType] IN ('TrackIn', 'TrackOut', 'Alarm', 'LotHold') AND [EquipmentId] IS NOT NULL AND [LotId] IS NOT NULL AND [MaintenanceKind] IS NULL) OR ([EventType] = 'EquipmentDown' AND [EquipmentId] IS NOT NULL AND [LotId] IS NULL AND [MaintenanceKind] IS NOT NULL) OR ([EventType] = 'EquipmentUp' AND [EquipmentId] IS NOT NULL AND [LotId] IS NULL AND [MaintenanceKind] IS NULL)");
+
+                            t.HasCheckConstraint("CK_LotEvents_Source", "[Source] = 'Simulation'");
+                        });
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Maintenance.FailurePhase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Assumed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("MaintenanceRecordId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaintenanceRecordId", "Phase")
+                        .IsUnique();
+
+                    b.ToTable("FailurePhases", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_FailurePhases_Period", "[EndedAt] > [StartedAt]");
+
+                            t.HasCheckConstraint("CK_FailurePhases_Phase", "[Phase] IN ('waiting', 'diagnosis', 'part_wait', 'repair', 'verification')");
+                        });
+                });
+
             modelBuilder.Entity("FactoryOps.Api.Maintenance.MaintenanceRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -642,6 +762,30 @@ namespace FactoryOps.Api.Data.Migrations
                     b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
                         .WithMany()
                         .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Events.LotEvent", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FactoryOps.Api.Maintenance.MaintenanceRecord", "MaintenanceRecord")
+                        .WithMany()
+                        .HasForeignKey("MaintenanceRecordId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("MaintenanceRecord");
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Maintenance.FailurePhase", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Maintenance.MaintenanceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("MaintenanceRecordId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

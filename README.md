@@ -83,6 +83,9 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/alarms`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/close` | SPC 알람 조회·확인·닫기 | [센서값과 SPC 알람](#센서값과-spc-알람) 참고 |
 | `POST /api/imports/wafer-results` | 웨이퍼 실측·예측값 저장 (최대 5,000건, [설명](docs/scenarios/B03_WAFER_RESULTS.md)) | 시스템 관리자 |
 | `GET /api/equipment/{id}/wafer-results`, `GET /api/equipment/{id}/depth-review` | 웨이퍼 값 조회, 재야 할 웨이퍼 판단 (화면 `/wafers.html`) | 네 가지 업무 역할 |
+| `POST /api/imports/lot-events` | 로트·설비 이벤트 저장, 정지를 고장·PM·상태 기록으로 변환 (최대 5,000건, [설명](docs/scenarios/B04_EVENTS.md)) | 시스템 관리자 |
+| `GET /api/lot-events` | 로트·설비 이벤트 조회 (`runId`, `lotId`, `equipmentCode`, `page`, `pageSize`) | 네 가지 업무 역할 |
+| `GET /api/equipment/{id}/failures/{failureId}/phases`, `POST` 같은 경로 | 고장 하위 구간 조회·저장 (가정값 표시 포함) | 조회: 네 가지 업무 역할, 저장: 시스템 관리자, 정비 담당자 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
