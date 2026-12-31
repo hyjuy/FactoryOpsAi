@@ -82,9 +82,9 @@ namespace FactoryOps.Api.Data.Migrations
                 column: "EquipmentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LotHolds_RunId_LotId",
+                name: "IX_LotHolds_RunId_LotId_Parameter",
                 table: "LotHolds",
-                columns: new[] { "RunId", "LotId" },
+                columns: new[] { "RunId", "LotId", "Parameter" },
                 unique: true,
                 filter: "[Status] IN ('AwaitingRemeasure', 'AwaitingRecord', 'AwaitingApproval')");
 

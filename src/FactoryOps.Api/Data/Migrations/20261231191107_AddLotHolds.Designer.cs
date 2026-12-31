@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FactoryOps.Api.Data.Migrations
 {
     [DbContext(typeof(FactoryOpsDbContext))]
-    [Migration("20261231190528_AddLotHolds")]
+    [Migration("20261231191107_AddLotHolds")]
     partial class AddLotHolds
     {
         /// <inheritdoc />
@@ -308,7 +308,7 @@ namespace FactoryOps.Api.Data.Migrations
 
                     b.HasIndex("EquipmentId");
 
-                    b.HasIndex("RunId", "LotId")
+                    b.HasIndex("RunId", "LotId", "Parameter")
                         .IsUnique()
                         .HasFilter("[Status] IN ('AwaitingRemeasure', 'AwaitingRecord', 'AwaitingApproval')");
 

@@ -54,10 +54,10 @@ public sealed class LotHoldsController(FactoryOpsDbContext database) : Controlle
         if (await LockAsync(cancellationToken) is { } busy)
             return busy;
         var openId = await database.LotHolds
-            .Where(item => item.RunId == hold.RunId && item.LotId == hold.LotId && HoldStatuses.Open.Contains(item.Status))
+            .Where(item => item.RunId == hold.RunId && item.LotId == hold.LotId && item.Parameter == hold.Parameter && HoldStatuses.Open.Contains(item.Status))
             .Select(item => (long?)item.Id).SingleOrDefaultAsync(cancellationToken);
         if (openId is not null)
-            return Problem(statusCode: 409, title: $"This lot already has an open hold ({openId}). This measurement was not saved. Send it again after that hold is decided.");
+            return Problem(statusCode: 409, title: $"This lot already has an open hold ({openId}) for the same parameter. This measurement was not saved. Send it again after that hold is decided.");
         database.LotHolds.Add(hold);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

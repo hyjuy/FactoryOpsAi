@@ -192,6 +192,33 @@ public sealed class LotHoldApiTests(EquipmentApiTests.ApiFactory factory) : ICla
     }
 
     [Fact]
+    public async Task ALotWithTwoBadParametersWaitsForBothHolds()
+    {
+        await Prepare();
+        var second = $"Oxide-{Guid.NewGuid():N}";
+        (await client.PutAsJsonAsync($"/api/product-limits/{second}", Limit())).EnsureSuccessStatusCode();
+        await Hold("L1", 43.95);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/lot-measurements", Body("L1", 43.95, name: second))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Measure("L1", 43.95)).StatusCode);
+        var holds = await Holds();
+        Assert.Equal(2, holds.Count);
+
+        var trackIn = Event("TrackIn", 70, "L1");
+        foreach (var hold in holds)
+        {
+            await SignIn(factory.Admin);
+            Assert.Equal(HttpStatusCode.BadRequest, (await Import(trackIn)).StatusCode);
+            await SignIn(factory.Technician);
+            await Ok(Step(hold.Id, "remeasure", new { value = 43.95 }));
+            await Ok(Step(hold.Id, "record", new { cause = "c", action = "a" }));
+            await SignIn(factory.Manager);
+            await Ok(Step(hold.Id, "decide", new { decision = "Released" }));
+        }
+        await SignIn(factory.Admin);
+        await AssertStored(1, 0, trackIn);
+    }
+
+    [Fact]
     public async Task SimultaneousRequestsMakeOneHoldAndOneDecision()
     {
         await Prepare();

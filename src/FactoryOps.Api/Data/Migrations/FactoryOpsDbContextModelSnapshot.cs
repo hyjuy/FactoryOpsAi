@@ -305,7 +305,7 @@ namespace FactoryOps.Api.Data.Migrations
 
                     b.HasIndex("EquipmentId");
 
-                    b.HasIndex("RunId", "LotId")
+                    b.HasIndex("RunId", "LotId", "Parameter")
                         .IsUnique()
                         .HasFilter("[Status] IN ('AwaitingRemeasure', 'AwaitingRecord', 'AwaitingApproval')");
 

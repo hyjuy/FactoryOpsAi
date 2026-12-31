@@ -184,8 +184,8 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
 
         var holds = modelBuilder.Entity<LotHold>();
         holds.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
-        // 한 로트의 같은 실행에 열린 보류는 하나뿐입니다. 만들 때 잠금 안에서 검사하지만 DB에서도 막습니다.
-        holds.HasIndex(item => new { item.RunId, item.LotId }).IsUnique().HasFilter(SqlIn("Status", HoldStatuses.Open));
+        // 한 실행의 한 로트에는 항목마다 열린 보류가 하나뿐입니다. 만들 때 잠금 안에서 검사하지만 DB에서도 막습니다.
+        holds.HasIndex(item => new { item.RunId, item.LotId, item.Parameter }).IsUnique().HasFilter(SqlIn("Status", HoldStatuses.Open));
         holds.Property(item => item.RunId).HasMaxLength(64);
         holds.Property(item => item.LotId).HasMaxLength(64);
         holds.Property(item => item.Parameter).HasMaxLength(64);
