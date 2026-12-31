@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -68,7 +69,9 @@ def load(client, batches, log=print) -> int:
         for i in range(0, len(new), CHUNK):
             added += client.post("/api/imports/wafer-results", {"source": source, "runId": run_id, "records": new[i:i + CHUNK]})["imported"]
         have = stored(client, equipment["id"], run_id)
-        wrong = [k for k in values.keys() | have.keys() if have.get(k) != (values.get(k), source, RECIPE)]
+        # pandas 버전마다 CSV 소수의 마지막 자리를 다르게 읽을 수 있어 상대 오차 1e-12까지는 같은 값으로 본다.
+        wrong = [k for k in values.keys() | have.keys() if k not in values or k not in have
+                 or have[k][1:] != (source, RECIPE) or not math.isclose(have[k][0], values[k], rel_tol=1e-12)]
         log(f"{run_id} ({source}): 원본 {len(values)}건, 새로 저장 {len(new)}건, 저장된 {len(have)}건, 원본과 다른 값 {len(wrong)}건")
         if wrong:
             raise SystemExit(f"저장된 값이 원본과 다르다: {wrong[:3]}")

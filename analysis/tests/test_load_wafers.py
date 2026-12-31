@@ -51,3 +51,11 @@ def test_a_changed_stored_value_is_reported():
     next(iter(api.rows.values()))["value"] += 1e-6
     with pytest.raises(SystemExit):
         lw.load(api, batches, log=lambda _: None)
+
+
+def test_last_digit_difference_between_pandas_versions_is_not_reported():
+    api, batches = FakeApi(), lw.build()
+    lw.load(api, batches, log=lambda _: None)
+    for row in api.rows.values():
+        row["value"] *= 1 + 1e-15
+    assert lw.load(api, batches, log=lambda _: None) == 0
