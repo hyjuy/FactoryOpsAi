@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 바꿔 비교하기 · 가상 공장</title>
+<style>
+  :root { color-scheme: light dark; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2; --baseline:#257de0; --candidate:#f47230; --warn:#fbb315; }
+  @media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --baseline:#338ced; --candidate:#e76624; } }
+  html { scrollbar-gutter:stable; } * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:860px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:24px 0 4px; }
+  p { margin:4px 0 12px; color:var(--ink2); overflow-wrap:anywhere; }
+  form { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:16px 0; }
+  label { display:grid; gap:4px; font-size:13px; color:var(--ink2); }
+  input, select, button { font:inherit; padding:6px 10px; border:1px solid var(--axis); border-radius:6px; background:var(--surface); color:var(--ink); max-width:100%; }
+  button:disabled { opacity:.5; }
+  input[type=number] { width:120px; } .wide { flex:1 1 100%; } .wide input { width:100%; }
+  #message { min-height:1.5em; overflow-wrap:anywhere; }
+  #stale { padding:8px 12px; border-left:4px solid var(--warn); background:var(--surface); color:var(--ink); }
+  .old { opacity:.45; }
+  figure { position:relative; margin:0 0 16px; padding:12px; background:var(--surface); border-radius:8px; min-width:0; }
+  figcaption { font-weight:600; } figcaption small { font-weight:400; color:var(--ink2); }
+  #groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:16px; } #groups figure { margin:0; }
+  svg { display:block; width:100%; } svg:focus-visible { outline:2px solid var(--ink2); } svg text { fill:var(--ink2); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; margin:0 0 8px; font-size:13px; color:var(--ink2); }
+  .key { display:inline-block; width:16px; height:3px; margin-right:6px; vertical-align:middle; }
+  .tip { position:absolute; top:40px; pointer-events:none; padding:6px 10px; background:var(--surface); border:1px solid var(--axis); border-radius:6px; font-size:13px; white-space:pre-line; }
+  .scroll { overflow:auto; max-height:420px; } table { width:100%; border-collapse:collapse; background:var(--surface); font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 10px; text-align:right; border-bottom:1px solid var(--grid); white-space:nowrap; } th:first-child, td:first-child, .last th:last-child, .last td:last-child { text-align:left; }
+  a { color:inherit; } #files { display:flex; flex-wrap:wrap; gap:8px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>설정 하나를 바꿔 비교하기</h1>
+  <p>컴퓨터로 만든 가상 공장의 모의실험입니다. 모든 숫자는 합성 데이터이며 실제 공장 실적이 아닙니다.</p>
+
+  <h2>1. 지금 기준값</h2>
+  <div class="scroll"><table class="last"><thead><tr><th>설정</th><th>기준값</th><th>바꿀 수 있는 범위</th></tr></thead><tbody id="settings"></tbody></table></div>
+
+  <h2>2. 바꿀 값과 이유</h2>
+  <form id="form" novalidate>
+    <label>바꿀 설정 (하나만)<select name="key"></select></label>
+    <label><span id="unit">새 값</span><input name="value" type="number" step="any"></label>
+    <label>하루 투입 (로트/일, 양쪽 똑같이)<input name="load" type="number" step="any"></label>
+    <label class="wide">바꾸는 이유<input name="reason" maxlength="500" placeholder="예: 포토 앞에 쌓인 로트를 줄이고 싶다"></label>
+    <button id="run">비교 실행</button>
+    <button id="clear" type="button">초기화</button>
+    <button id="retry" type="button" hidden>같은 조건으로 다시 시도</button>
+  </form>
+  <div id="message" role="status"></div>
+
+  <section id="result" hidden>
+    <h2>3. 결과</h2>
+    <p id="stale" role="status" hidden></p>
+    <div id="body">
+      <p id="about"></p>
+      <div class="scroll"><table class="last"><thead><tr><th>지표</th><th>기준</th><th>변경</th><th>차이 ± 95% 신뢰구간</th><th>판단</th></tr></thead><tbody id="summary"></tbody></table></div>
+      <p>차이 = 변경 − 기준. 95% 신뢰구간은 우연히 흔들릴 수 있는 폭입니다. 이 구간이 0을 포함하면 "차이 확인 안 됨"으로 적습니다. 정상 완료는 모든 공정을 마친 로트이며 출하가 아닙니다. 투입이 같으면 완료량은 거의 같고, 작은 차이에는 측정 첫날에 남아 있던 재공의 차이도 섞입니다.</p>
+      <h2>날짜별 비교</h2>
+      <p id="averaged"></p>
+      <div class="legend"><span><i class="key" style="background:var(--baseline)"></i>기준</span><span><i class="key" style="background:var(--candidate)"></i>변경</span></div>
+      <div id="whole"></div>
+      <div id="groups"></div>
+      <h2>날짜별 숫자</h2>
+      <details><summary>표로 보기 (기준 → 변경, 시드 평균)</summary><div class="scroll"><table><thead><tr id="dayHead"></tr></thead><tbody id="days"></tbody></table></div></details>
+      <h2>4. 내려받기</h2>
+      <div id="files"></div>
+    </div>
+  </section>
+</main>
+<script>
+const SETTING = { "groups.Photo.tools": ["포토 장비 수", "대"], "groups.Photo.mttr_h": ["포토 평균 수리 시간", "시간"], "groups.Clean.batch.min_lots": ["세정 시작에 필요한 최소 로트", "로트"] };
+const FIELD = { "release.lots_per_day": "하루 투입", reason: "바꾸는 이유" };
+// 지표: [이름, 단위, 차이 단위, 곱할 수, 소수 자리, 늘면 좋은가]
+const METRIC = {
+  completed: ["정상 완료", "로트/일", "로트/일", 1, 2, true], scrapped: ["폐기", "로트/일", "로트/일", 1, 3, false],
+  on_time_rate: ["납기 준수율", "%", "%p", 100, 1, true], qtime_violation_rate: ["Q-time(공정 사이 제한 시간) 위반율", "%", "%p", 100, 2, false],
+  cycle_time_h: ["투입부터 완료까지 걸린 시간", "시간", "시간", 1, 2, false], wip_end: ["재공(공장 안에 있는 로트)", "로트", "로트", 1, 2, false],
+  wip_Photo: ["포토 재공", "로트", "로트", 1, 2, false], wait_h_Photo: ["포토 대기", "시간", "시간", 1, 2, false], wait_h_Clean: ["세정 대기", "시간", "시간", 1, 2, false] };
+const CHART = { completed: "하루 정상 완료 (로트/일, 출하 아님)", wip_end: "전체 재공 (하루 끝, 로트)", wip_Clean: "세정 재공 (로트)", wip_Deposition: "증착 재공 (로트)", wip_Photo: "포토 재공 (로트)", wip_Etch: "식각 재공 (로트)", wip_Metrology: "계측 재공 (로트)" };
+const GROUPS = Object.keys(CHART).slice(2);
+const FILES = { "summary.csv": "요약", "daily_results.csv": "날짜별 (시드마다)", "period_results.csv": "기간 합계 (시드마다)", "change_request.json": "바꾼 값", "baseline_config.json": "기준 설정", "run.json": "실행 기록 (이유 포함)" };
+const TITLE = { out_of_range: "범위를 벗어났습니다", wrong_type: "값의 종류가 맞지 않습니다", old_value_mismatch: "기준값이 바뀌었습니다. 새로고침하세요", unknown_key: "바꿀 수 없는 설정입니다", run_failed: "계산이 실패했습니다", already_running: "이미 계산하고 있습니다" };
+const $ = id => document.getElementById(id), form = $("form"), wait = ms => new Promise(done => setTimeout(done, ms));
+const signed = (v, n) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(n);
+let state, shown;
+
+async function api(path, body) {
+  let response;
+  try { response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch { throw Error("서버에 연결할 수 없습니다. compare_server.py가 켜져 있는지 확인하세요."); }
+  const data = await response.json();
+  if (!response.ok) throw Error(explain(data));
+  return data;
+}
+const explain = p => `실행 안 됨 · ${TITLE[p.code] ?? p.title}: ${p.key ? (SETTING[p.key]?.[0] ?? FIELD[p.key] ?? p.key) + " — " : ""}${p.detail} [${p.code}]`;
+const setting = () => state.settings.find(s => s.key === form.key.value);
+const number = input => input.value === "" ? null : +input.value;
+
+function row(body, cells) { const tr = body.insertRow(); for (const text of cells) tr.insertCell().textContent = text; }
+
+function pick() { form.value.value = setting().value; $("unit").textContent = `새 값 (${SETTING[form.key.value][1]}, 기준 ${setting().value})`; mark(); }
+function reset() { form.reset(); form.load.value = state.load; pick(); $("message").textContent = ""; }
+
+// 화면의 결과가 지금 입력·마지막 실행과 다르면 이전 결과라고 알린다.
+function mark() {
+  if (!shown) return;
+  const run = shown.run, why = state.job.status === "running" ? "새 비교를 계산하고 있습니다."
+    : state.job.status === "failed" ? "마지막 실행은 실패했습니다."
+    : shown.change.model_version !== state.model_version ? "그 뒤에 공장 모델이나 기준 설정이 바뀌었습니다."
+    : run.key !== form.key.value || run.new !== number(form.value) || run.load !== number(form.load) ? "지금 입력한 값은 아직 실행하지 않았습니다." : "";
+  $("stale").textContent = `⚠ 이전 결과입니다. ${why} 아래는 '${change(run)}' 결과입니다.`;
+  $("stale").hidden = !why; $("body").classList.toggle("old", !!why);
+}
+const change = run => `${SETTING[run.key][0]} ${run.old} → ${run.new}${SETTING[run.key][1]}, 하루 투입 ${run.load}로트`;
+
+async function send(body) {
+  $("run").disabled = $("retry").disabled = true; $("retry").hidden = true; $("message").textContent = "입력을 확인하는 중…";
+  try { state.job = await api("/api/runs", body); } catch (error) { $("message").textContent = error.message; $("run").disabled = $("retry").disabled = false; return; }
+  mark(); follow();
+}
+
+async function follow() {
+  $("run").disabled = true;
+  while (state.job.status === "running") {
+    $("message").textContent = `계산 중… ${state.job.elapsed_s}초 지남${shown ? ` (지난 실행은 ${shown.run.elapsed_s}초 걸림)` : ""}. 기준과 변경을 모두 계산합니다.`;
+    await wait(1000);
+    try { state = await api("/api/state"); } catch (error) { $("message").textContent = error.message; await wait(2000); }
+  }
+  $("run").disabled = $("retry").disabled = false;
+  $("retry").hidden = state.job.status !== "failed";
+  if (state.job.status === "failed") $("message").textContent = explain(state.job.problem) + (shown ? " 이전 결과는 그대로 있습니다." : "");
+  try { if (state.latest && state.latest !== shown?.run.id) { shown = await api("/api/runs/" + state.latest); show(); } if (state.job.status === "done") $("message").textContent = `계산이 끝났습니다 (${shown.run.elapsed_s}초).`; }
+  catch (error) { $("message").textContent = error.message; }
+  mark();
+}
+
+function show() {
+  const { run, change: c, summary, daily } = shown;
+  $("result").hidden = false;
+  $("about").textContent = `${change(run)} · 이유: ${run.reason} · ${run.started_at.replace("T", " ")} 실행 · 기준 ID ${c.baseline_run_id} · 변경 ID ${c.run_id} · 모델 ${c.model_version}`;
+  $("averaged").textContent = `선 하나는 시드 ${c.seeds.length}개(${c.seeds[0]}~${c.seeds.at(-1)})의 날짜별 평균입니다. 시드는 우연을 정하는 번호로, 번호마다 공장을 한 번씩 돌렸습니다. 처음 ${c.warmup_days}일(예열)은 버리고 그 뒤 ${c.run_days}일을 1일부터 셉니다. 세로축은 0에서 시작하지 않을 수 있습니다.`;
+  $("summary").replaceChildren();
+  for (const s of summary) {
+    const [name, unit, diffUnit, scale, n, up] = METRIC[s.metric], text = v => v == null ? "–" : `${(v * scale).toFixed(n)} ${unit}`;
+    const verdict = s.diff == null || s.diff_ci95 == null ? "계산할 수 없음" : Math.abs(s.diff) <= s.diff_ci95 ? "차이 확인 안 됨" : (s.diff > 0) === up ? "나아짐" : "나빠짐";
+    row($("summary"), [name, text(s.baseline), text(s.candidate), s.diff == null ? "–" : `${signed(s.diff * scale, n)} ± ${s.diff_ci95 == null ? "–" : (s.diff_ci95 * scale).toFixed(n)} ${diffUnit}`, verdict]);
+  }
+  $("dayHead").replaceChildren(...["날", ...Object.values(CHART)].map(text => { const th = document.createElement("th"); th.textContent = text; return th; }));
+  $("days").replaceChildren();
+  daily.baseline.completed.forEach((_, i) => row($("days"), [`${i + 1}일`, ...Object.keys(CHART).map(k => `${daily.baseline[k][i].toFixed(1)} → ${daily.candidate[k][i].toFixed(1)}`)]));
+  $("files").replaceChildren(...Object.entries(FILES).map(([file, name]) => { const a = document.createElement("a"); a.href = `/api/runs/${run.id}/${file}`; a.download = ""; a.textContent = `${name} · ${file}`; return a; }));
+  draw();
+}
+
+function draw() {
+  if (!shown) return;
+  const values = keys => keys.flatMap(k => [...shown.daily.baseline[k], ...shown.daily.candidate[k]]);
+  $("whole").replaceChildren(); $("groups").replaceChildren();
+  for (const k of ["completed", "wip_end"]) chart($("whole"), k, values([k]), 220);
+  for (const k of GROUPS) chart($("groups"), k, values(GROUPS), 150);   // 공정끼리는 같은 세로축
+}
+
+function chart(parent, key, values, height) {
+  const base = shown.daily.baseline[key], cand = shown.daily.candidate[key], days = base.length;
+  const figure = document.createElement("figure"), caption = document.createElement("figcaption"), tip = document.createElement("div");
+  caption.textContent = CHART[key]; tip.className = "tip"; tip.hidden = true;
+  const node = (name, attributes, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", name); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text != null) e.textContent = text; return e; };
+  const svg = node("svg", { height, role: "img", tabindex: 0, "aria-label": `${CHART[key]} 기준과 변경의 날짜별 선 그래프. 좌우 화살표로 날짜를 옮깁니다. 같은 값이 아래 표에 있습니다.` });
+  figure.append(caption, svg, tip); parent.append(figure);
+  const width = svg.clientWidth, range = Math.max(...values) - Math.min(...values) || 1;
+  const step = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(s => range / s <= 5) ?? range / 4;
+  const low = Math.floor(Math.min(...values) / step) * step, high = Math.max(low + step, Math.ceil(Math.max(...values) / step) * step);
+  const x = i => 40 + (days > 1 ? i / (days - 1) : .5) * (width - 52), y = v => 12 + (high - v) / (high - low) * (height - 40);
+  for (let v = low; v <= high + step / 2; v += step) svg.append(node("line", { x1: 40, x2: width - 12, y1: y(v), y2: y(v), stroke: "var(--grid)" }), node("text", { x: 34, y: y(v) + 4, "text-anchor": "end" }, v.toFixed(step < 1 ? 1 : 0)));
+  const gap = [1, 2, 5, 10, 30, 60, 90, 180].find(g => days / g <= width / 90) ?? days;
+  for (let d = gap; d <= days; d += gap) svg.append(node("text", { x: x(d - 1), y: height - 8, "text-anchor": d === days ? "end" : "middle" }, `${d}일`));
+  for (const [list, color] of [[base, "var(--baseline)"], [cand, "var(--candidate)"]]) svg.append(node("polyline", { points: list.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const line = node("line", { y1: 12, y2: height - 28, stroke: "var(--ink2)", visibility: "hidden" }); svg.append(line);
+  let at = 0;
+  const point = i => { at = Math.max(0, Math.min(days - 1, i)); line.setAttribute("x1", x(at)); line.setAttribute("x2", x(at)); line.setAttribute("visibility", "visible"); tip.textContent = `${at + 1}일 (시드 평균)\n기준 ${base[at].toFixed(1)}\n변경 ${cand[at].toFixed(1)}`; tip.hidden = false; tip.style.left = (x(at) + 24 + tip.offsetWidth > width ? x(at) - tip.offsetWidth : x(at) + 24) + "px"; };
+  const hide = () => { tip.hidden = true; line.setAttribute("visibility", "hidden"); };
+  svg.onpointermove = e => point(Math.round((e.clientX - svg.getBoundingClientRect().left - 40) / (width - 52) * (days - 1)));
+  svg.onpointerleave = svg.onblur = hide; svg.onfocus = () => point(at);
+  svg.onkeydown = e => { const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (move) { e.preventDefault(); point(at + move); } };
+}
+
+form.onsubmit = event => { event.preventDefault(); send({ key: form.key.value, old: setting().value, new: number(form.value), load: number(form.load), reason: form.reason.value }); };
+form.oninput = mark; form.key.onchange = pick; $("clear").onclick = reset;
+$("retry").onclick = () => { const r = state.job.request; form.key.value = r.key; pick(); form.value.value = r.new; form.load.value = r.load; form.reason.value = r.reason; send(r); };
+let drawn; addEventListener("resize", () => { if (drawn !== innerWidth) { drawn = innerWidth; draw(); } });
+
+(async () => {
+  try { state = await api("/api/state"); } catch (error) { $("message").textContent = error.message; $("run").disabled = true; return; }
+  for (const s of state.settings) { const [name, unit] = SETTING[s.key]; form.key.add(new Option(name, s.key)); row($("settings"), [name, `${s.value} ${unit}`, `${s.low}~${s.high} ${unit}`]); }
+  row($("settings"), ["하루 투입 (기준과 변경에 똑같이)", `${state.load} 로트/일`, "1~40 로트/일"]);
+  reset(); follow();
+})();
+</script>
+</body>
+</html>
