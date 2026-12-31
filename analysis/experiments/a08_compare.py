@@ -58,10 +58,18 @@ def validate(params: dict, changes: list[dict]) -> None:
         if isinstance(new, bool) or not isinstance(new, (int,) if kind is int else (int, float)):
             raise CompareError("wrong_type", key, f"{kind.__name__} 값이어야 한다: {new!r}")
         high = current(params, "groups.Clean.batch.max_lots") if high is None else high
-        if not (math.isfinite(new) and low <= new <= high):
+        if not low <= new <= high:      # NaN·무한대도 여기서 걸린다
             raise CompareError("out_of_range", key, f"{low}~{high} 범위: {new}")
         if c["old"] != current(params, key):
             raise CompareError("old_value_mismatch", key, f"old={c['old']} 이지만 현재 값은 {current(params, key)}")
+
+
+def validate_load(load: float) -> None:
+    key = "release.lots_per_day"
+    if isinstance(load, bool) or not isinstance(load, (int, float)):
+        raise CompareError("wrong_type", key, f"숫자여야 한다: {load!r}")
+    if not 1 <= load <= 40:
+        raise CompareError("out_of_range", key, f"1~40 범위: {load}")
 
 
 def seed_metrics(daily: list[dict], period: list[dict]) -> dict[int, dict]:
@@ -84,8 +92,7 @@ def compare(changes: list[dict], out: Path, load: float = 22, seeds: list[int] |
     """입력을 모두 검사한 뒤에만 실행하고 쓴다. 부하는 두 실행에 똑같이 적용한다. 지표별 요약을 돌려준다."""
     base = load_params()
     validate(base, changes)
-    if not 1 <= load <= 40:
-        raise CompareError("out_of_range", "release.lots_per_day", f"1~40 범위: {load}")
+    validate_load(load)
     base["release"]["lots_per_day"] = load
     cand = ex.apply_changes(base, changes)
     seeds, conditions = list(seeds or ex.SEEDS), dict(conditions or ex.CONDITIONS)

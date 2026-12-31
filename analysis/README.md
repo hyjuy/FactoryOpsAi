@@ -14,6 +14,7 @@ python analysis/run_sim.py                 # 시뮬레이션 (약 4분, --quick 
 python analysis/experiments/s1_capacity_sim.py   # 시나리오 1 증설 조합 시뮬레이션 (6개 프로세스로 약 6분)
 python analysis/experiments/sensitivity.py       # 민감도 분석 (6개 프로세스로 약 6분)
 python analysis/experiments/r3_fdc_bosch.py      # R3-3 실측 BOSCH 식각 데이터 FDC/SPC (약 5초, 원본 필요)
+python analysis/compare_server.py                # 설정 비교 화면 http://127.0.0.1:8600 (B08, 끄기 Ctrl+C)
 pytest analysis                            # 테스트 (1분 이내)
 ```
 
