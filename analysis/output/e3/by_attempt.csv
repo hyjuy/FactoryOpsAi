@@ -1,0 +1,5 @@
+attempt,tries,success,gas,pressure_before,max_seconds_to_light,success_rate
+1,96,9,C4F8/none,0.03,0,0.09375
+2,87,63,C4F8/SF6,0.0251,0,0.72414
+3,24,21,C4F8,0.0246,0,0.875
+4,3,3,SF6,0.02495,0,1
