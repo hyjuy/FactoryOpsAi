@@ -205,6 +205,165 @@ namespace FactoryOps.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FactoryOps.Api.Holds.LotHold", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<double>("AgreeWithin")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Cause")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<double>("ControlLower")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ControlUpper")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DecidedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("FirstValue")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("HeldAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("HeldBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<double?>("JudgedValue")
+                        .HasColumnType("float");
+
+                    b.Property<string>("LotId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("MeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("RecordedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RecordedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTimeOffset?>("RemeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RemeasuredBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<double?>("RemeasuredValue")
+                        .HasColumnType("float");
+
+                    b.Property<string>("RunId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<double>("SpecLower")
+                        .HasColumnType("float");
+
+                    b.Property<double>("SpecUpper")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentId");
+
+                    b.HasIndex("RunId", "LotId", "Parameter")
+                        .IsUnique()
+                        .HasFilter("[Status] IN ('AwaitingRemeasure', 'AwaitingRecord', 'AwaitingApproval')");
+
+                    b.ToTable("LotHolds", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LotHolds_Limits", "[ControlLower] < [ControlUpper] AND [SpecLower] <= [ControlLower] AND [ControlUpper] <= [SpecUpper] AND [AgreeWithin] >= 0");
+
+                            t.HasCheckConstraint("CK_LotHolds_Steps", "[Status] = 'AwaitingRemeasure' OR ([RemeasuredValue] IS NOT NULL AND [JudgedValue] IS NOT NULL AND [RemeasuredBy] IS NOT NULL AND ([Status] = 'AwaitingRecord' OR ([Cause] IS NOT NULL AND [Action] IS NOT NULL AND [RecordedBy] IS NOT NULL AND ([Status] = 'AwaitingApproval' OR ([Status] IN ('Released', 'Rework', 'Scrapped') AND [DecidedBy] IS NOT NULL AND [DecidedBy] <> [RecordedBy])))))");
+                        });
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Holds.ProductLimit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("AgreeWithin")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ControlLower")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ControlUpper")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Parameter")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<double>("SpecLower")
+                        .HasColumnType("float");
+
+                    b.Property<double>("SpecUpper")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Parameter")
+                        .IsUnique();
+
+                    b.ToTable("ProductLimits", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductLimits_Order", "[ControlLower] < [ControlUpper] AND [SpecLower] <= [ControlLower] AND [ControlUpper] <= [SpecUpper] AND [AgreeWithin] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("FactoryOps.Api.Maintenance.FailurePhase", b =>
                 {
                     b.Property<long>("Id")
@@ -779,6 +938,15 @@ namespace FactoryOps.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("MaintenanceRecord");
+                });
+
+            modelBuilder.Entity("FactoryOps.Api.Holds.LotHold", b =>
+                {
+                    b.HasOne("FactoryOps.Api.Equipment.EquipmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FactoryOps.Api.Maintenance.FailurePhase", b =>

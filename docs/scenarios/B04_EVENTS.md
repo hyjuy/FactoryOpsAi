@@ -43,7 +43,7 @@ POST …/failures/{failureId}/phases ───────────── Fai
 
 - 이벤트를 하나씩 순서대로 처리하므로 한 건씩 보내든 묶어 보내든 결과가 같다.
 - 고장·PM 기록과 겹치거나, 같은 설비·같은 시각에 다른 출처의 상태가 있으면 전체 거부한다. 겹침 검사와 설비 잠금은 기존 것을 쓴다.
-- `LotHold`, `HoldReleased`, `Alarm`은 저장만 한다. 보류 조건과 권한은 B05(D3)에서 정한다.
+- `LotHold`, `HoldReleased`, `Alarm`은 저장만 한다. 보류 조건과 권한은 [B05](B05_LOT_HOLD.md)에 있다. 보류 중이거나 폐기로 결정된 로트의 `TrackIn`, `LotCompleted`는 거부한다.
 - 출하 이벤트는 없다. `LotCompleted`는 완료이지 출하가 아니다.
 
 ### E10 상태를 정하는 방법

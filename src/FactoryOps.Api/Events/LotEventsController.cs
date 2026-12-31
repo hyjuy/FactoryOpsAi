@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using FactoryOps.Api.Data;
 using FactoryOps.Api.Equipment;
+using FactoryOps.Api.Holds;
 using FactoryOps.Api.Identity;
 using FactoryOps.Api.Imports;
 using FactoryOps.Api.Maintenance;
@@ -18,6 +19,9 @@ namespace FactoryOps.Api.Events;
 [Authorize(Roles = AccessRoles.EquipmentReaders)]
 public sealed partial class LotEventsController(FactoryOpsDbContext database) : ControllerBase
 {
+    // 로트 보류(LotHoldsController)도 이 잠금을 잡아, 보류와 TrackIn이 동시에 와도 차례로 처리합니다.
+    internal const string LockResource = "LotEvents";
+
     // 요청 하나는 한 트랜잭션입니다. 이벤트와, Down/Up·TrackIn/Out에서 만든 고장·PM·상태 기록을 함께 저장하거나 함께 거부합니다.
     // 이벤트를 하나씩 순서대로 처리하므로 한 건씩 보내든 묶어 보내든 결과가 같습니다.
     [HttpPost("api/imports/lot-events")]
@@ -44,7 +48,7 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            await EquipmentLock.AcquireAsync(database, "LotEvents", [0], cancellationToken);
+            await EquipmentLock.AcquireAsync(database, LockResource, [0], cancellationToken);
             await MaintenanceLock.AcquireAsync(database, equipmentIds, cancellationToken);
         }
         catch (Exception error) when (EquipmentLock.IsTimeout(error))
@@ -83,6 +87,13 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
             .GroupBy(item => new { item.RunId, item.LotId })
             .Select(group => new { group.Key.RunId, group.Key.LotId, At = group.Max(item => item.OccurredAt) })
             .ToDictionaryAsync(item => (Fold(item.RunId), Fold(item.LotId!)), item => item.At, cancellationToken);
+        // 멈췄거나 폐기된 로트와, 그 로트를 막기 시작하는 측정 시각
+        var blockedLots = (await database.LotHolds
+                .Where(item => runIds.Contains(item.RunId) && EF.Parameter(lotIds).Contains(item.LotId) && HoldStatuses.Blocking.Contains(item.Status))
+                .Select(item => new { item.RunId, item.LotId, item.MeasuredAt })
+                .ToListAsync(cancellationToken))
+            .GroupBy(item => (Fold(item.RunId), Fold(item.LotId)))
+            .ToDictionary(group => group.Key, group => group.Min(item => item.MeasuredAt));
         var openLots = (await database.LotEvents
                 .Where(item => runIds.Contains(item.RunId) && item.EquipmentId != null && equipmentIds.Contains(item.EquipmentId.Value)
                     && (item.EventType == LotEventTypes.TrackIn || item.EventType == LotEventTypes.TrackOut))
@@ -121,6 +132,9 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
                 if (lastByLot.TryGetValue((run, Fold(item.LotId)), out var previousLot) && at < previousLot)
                     return RecordError(index, $"A later event of lot '{item.LotId}' is already stored ({previousLot:O}).");
                 lastByLot[(run, Fold(item.LotId))] = at;
+                if (item.EventType is LotEventTypes.TrackIn or LotEventTypes.LotCompleted
+                    && blockedLots.TryGetValue((run, Fold(item.LotId)), out var blockedFrom) && at >= blockedFrom)
+                    return RecordError(index, $"Lot '{item.LotId}' is on hold or scrapped since {blockedFrom:O}. {item.EventType} is not allowed.");
             }
             if (item.EquipmentId is not { } equipmentId)
                 continue;
@@ -258,9 +272,7 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
             return (null, "'runId' is required and must be 64 characters or fewer.");
         if (Clean(record.EventId) is not { Length: <= 64 } eventId)
             return (null, "'eventId' is required and must be 64 characters or fewer.");
-        // DateTimeOffset으로 바로 받으면 오프셋 없는 시각을 서버의 시간대로 읽으므로 글자를 직접 검사합니다.
-        if (record.OccurredAt is null || !HasOffset().IsMatch(record.OccurredAt)
-            || !DateTimeOffset.TryParseExact(record.OccurredAt, "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK", CultureInfo.InvariantCulture, DateTimeStyles.None, out var occurredAt))
+        if (ParseTime(record.OccurredAt) is not { } occurredAt)
             return (null, "'occurredAt' must be an ISO 8601 time with an offset, such as 2026-01-01T00:00:00Z.");
         if (!LotEventTypes.All.Contains(record.EventType))
             return (null, $"'eventType' must be one of {string.Join(", ", LotEventTypes.All)}.");
@@ -301,7 +313,7 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
         {
             RunId = runId,
             EventId = eventId,
-            OccurredAt = occurredAt.ToUniversalTime(),
+            OccurredAt = occurredAt,
             EventType = type,
             EquipmentId = equipmentId,
             LotId = lotId,
@@ -311,6 +323,12 @@ public sealed partial class LotEventsController(FactoryOpsDbContext database) : 
             RecordedBy = User.Identity!.Name!
         }, null);
     }
+
+    // DateTimeOffset으로 바로 받으면 오프셋 없는 시각을 서버의 시간대로 읽으므로 글자를 직접 검사합니다. UTC로 돌려줍니다.
+    internal static DateTimeOffset? ParseTime(string? text) =>
+        text is not null && HasOffset().IsMatch(text)
+            && DateTimeOffset.TryParseExact(text, "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+            ? time.ToUniversalTime() : null;
 
     // DB는 대소문자를 구분하지 않고 키를 비교하므로 코드에서도 같은 기준으로 비교합니다.
     private static string Fold(string value) => value.ToUpperInvariant();

@@ -1,0 +1,5 @@
+,불량 유출이 기준의 5% 이하,양품 생산량 감소 1% 이하,평균 사이클 타임 증가 5% 이하,납기 준수율 감소 2%p 이하,규격 안 로트의 잘못된 처분 0.1% 이하,보류 절차 위반 0건
+재측정 없이 바로 처분,True,True,True,True,False,True
+추천안 1차 (관리 한계로 처분),True,True,True,True,False,True
+추천안 2차 (규격으로 처분),True,True,True,True,True,True
+추천안 3차 (두 번 잰 평균 + 규격),True,True,True,True,True,True

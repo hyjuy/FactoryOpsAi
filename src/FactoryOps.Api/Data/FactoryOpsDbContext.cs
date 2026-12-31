@@ -1,5 +1,6 @@
 using FactoryOps.Api.Equipment;
 using FactoryOps.Api.Events;
+using FactoryOps.Api.Holds;
 using FactoryOps.Api.Imports;
 using FactoryOps.Api.Maintenance;
 using FactoryOps.Api.Spc;
@@ -23,6 +24,8 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
     public DbSet<WaferResult> WaferResults => Set<WaferResult>();
     public DbSet<LotEvent> LotEvents => Set<LotEvent>();
     public DbSet<FailurePhase> FailurePhases => Set<FailurePhase>();
+    public DbSet<ProductLimit> ProductLimits => Set<ProductLimit>();
+    public DbSet<LotHold> LotHolds => Set<LotHold>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -170,6 +173,37 @@ public sealed class FactoryOpsDbContext(DbContextOptions<FactoryOpsDbContext> op
         {
             table.HasCheckConstraint("CK_FailurePhases_Phase", SqlIn("Phase", Maintenance.FailurePhases.All));
             table.HasCheckConstraint("CK_FailurePhases_Period", "[EndedAt] > [StartedAt]");
+        });
+
+        const string limitOrder = "[ControlLower] < [ControlUpper] AND [SpecLower] <= [ControlLower] AND [ControlUpper] <= [SpecUpper] AND [AgreeWithin] >= 0";
+        var productLimits = modelBuilder.Entity<ProductLimit>();
+        productLimits.HasIndex(item => item.Parameter).IsUnique();
+        productLimits.Property(item => item.Parameter).HasMaxLength(64);
+        productLimits.Property(item => item.UpdatedBy).HasMaxLength(256);
+        productLimits.ToTable("ProductLimits", table => table.HasCheckConstraint("CK_ProductLimits_Order", limitOrder));
+
+        var holds = modelBuilder.Entity<LotHold>();
+        holds.HasOne<EquipmentItem>().WithMany().HasForeignKey(item => item.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        // 한 실행의 한 로트에는 항목마다 열린 보류가 하나뿐입니다. 만들 때 잠금 안에서 검사하지만 DB에서도 막습니다.
+        holds.HasIndex(item => new { item.RunId, item.LotId, item.Parameter }).IsUnique().HasFilter(SqlIn("Status", HoldStatuses.Open));
+        holds.Property(item => item.RunId).HasMaxLength(64);
+        holds.Property(item => item.LotId).HasMaxLength(64);
+        holds.Property(item => item.Parameter).HasMaxLength(64);
+        holds.Property(item => item.Status).HasMaxLength(24).IsUnicode(false);
+        holds.Property(item => item.Cause).HasMaxLength(500);
+        holds.Property(item => item.Action).HasMaxLength(500);
+        holds.Property(item => item.HeldBy).HasMaxLength(256);
+        holds.Property(item => item.RemeasuredBy).HasMaxLength(256);
+        holds.Property(item => item.RecordedBy).HasMaxLength(256);
+        holds.Property(item => item.DecidedBy).HasMaxLength(256);
+        holds.ToTable("LotHolds", table =>
+        {
+            table.HasCheckConstraint("CK_LotHolds_Limits", limitOrder);
+            // 재측정, 기록, 다른 사람의 승인을 거치지 않은 결정은 DB에서도 막습니다.
+            table.HasCheckConstraint("CK_LotHolds_Steps",
+                $"[Status] = '{HoldStatuses.AwaitingRemeasure}' OR ([RemeasuredValue] IS NOT NULL AND [JudgedValue] IS NOT NULL AND [RemeasuredBy] IS NOT NULL AND (" +
+                $"[Status] = '{HoldStatuses.AwaitingRecord}' OR ([Cause] IS NOT NULL AND [Action] IS NOT NULL AND [RecordedBy] IS NOT NULL AND (" +
+                $"[Status] = '{HoldStatuses.AwaitingApproval}' OR ({SqlIn("Status", HoldStatuses.Decisions)} AND [DecidedBy] IS NOT NULL AND [DecidedBy] <> [RecordedBy])))))");
         });
     }
 
