@@ -52,6 +52,27 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 67,
+      "state": "OPEN",
+      "title": "계획 문서를 1인 진행 기준으로 정리",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/67"
+    },
+    {
+      "isDraft": false,
+      "number": 66,
+      "state": "OPEN",
+      "title": "B08 설정 비교 화면 (P1)",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/66"
+    },
+    {
+      "isDraft": false,
+      "number": 65,
+      "state": "MERGED",
+      "title": "B03 웨이퍼 실측·예측값 저장과 재측정 안내 화면",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/65"
+    },
+    {
+      "isDraft": false,
       "number": 64,
       "state": "MERGED",
       "title": "analysis: B06 정답 점검과 한 장 실측 비교",
@@ -63,27 +84,6 @@
       "state": "MERGED",
       "title": "analysis: B06 SF6 시간 보정 모의실험",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/63"
-    },
-    {
-      "isDraft": false,
-      "number": 62,
-      "state": "MERGED",
-      "title": "B06 모델 개선 시도: MIT 발표 수치 미달, 채택 모델 유지",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/62"
-    },
-    {
-      "isDraft": false,
-      "number": 61,
-      "state": "MERGED",
-      "title": "공동 인계 3·4의 A 몫과 A 업무 보고서",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/61"
-    },
-    {
-      "isDraft": false,
-      "number": 60,
-      "state": "MERGED",
-      "title": "A07 이벤트 재생과 일일 보고, 공동 인계 2 기준값 (초안)",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/60"
     }
   ]
 }
