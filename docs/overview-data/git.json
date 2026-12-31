@@ -60,7 +60,7 @@
     {
       "isDraft": false,
       "number": 66,
-      "state": "OPEN",
+      "state": "MERGED",
       "title": "B08 설정 비교 화면 (P1)",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/66"
     },
