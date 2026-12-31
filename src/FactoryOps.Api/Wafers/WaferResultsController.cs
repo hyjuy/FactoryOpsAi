@@ -122,20 +122,26 @@ public sealed class WaferResultsController(FactoryOpsDbContext database) : Contr
 
     // 예측 깊이가 goal ± tolerance를 벗어나거나 공정이 이상하면 직접 재라고 알려 줍니다.
     // 목표와 허용 폭은 자료에 없는 값이므로 요청하는 쪽이 정합니다.
+    // 점화 실패와 고친 깊이(correctedRunId)는 참고 정보라 판단에 쓰지 않습니다.
     [HttpGet("api/equipment/{equipmentId:int}/depth-review")]
     public async Task<ActionResult<List<DepthReviewItem>>> ReviewDepth(
         int equipmentId, [Required] string modelRunId, [Required] string measuredRunId, [Required] double? goal, [Required] double? tolerance,
-        CancellationToken cancellationToken)
+        string? correctedRunId, CancellationToken cancellationToken)
     {
         if (!double.IsFinite(goal!.Value) || !double.IsFinite(tolerance!.Value) || tolerance <= 0)
             return Problem(statusCode: 400, title: "'goal' must be finite and 'tolerance' must be greater than 0.");
         if (!await database.Equipment.AnyAsync(item => item.Id == equipmentId, cancellationToken))
             return NotFound();
 
+        // 실행마다 읽을 항목을 정해 두어, 한 웨이퍼에 같은 항목이 두 번 나오지 않게 합니다.
+        string[] modelParameters = [WaferParameters.PredictedDepth, WaferParameters.PredictedDepthHalfWidth, WaferParameters.UnusualProcess];
+        string[] measuredParameters = [WaferParameters.MeasuredDepth, WaferParameters.FailedStrikes];
+        string[] correctedParameters = [WaferParameters.CorrectedDepth, WaferParameters.GaugeJumpPoints];
         var rows = await database.WaferResults.AsNoTracking()
             .Where(item => item.EquipmentId == equipmentId
-                && ((item.RunId == modelRunId && item.Source == WaferSources.Model)
-                    || (item.RunId == measuredRunId && item.Parameter == WaferParameters.MeasuredDepth)))
+                && ((item.RunId == modelRunId && modelParameters.Contains(item.Parameter))
+                    || (item.RunId == measuredRunId && measuredParameters.Contains(item.Parameter))
+                    || (item.RunId == correctedRunId && correctedParameters.Contains(item.Parameter))))
             .ToListAsync(cancellationToken);
         return rows.GroupBy(item => (item.LotId, item.WaferNo))
             .Select(group => (group.Key, Values: group.ToDictionary(item => item.Parameter, item => item.Value)))
@@ -149,7 +155,8 @@ public sealed class WaferResultsController(FactoryOpsDbContext database) : Contr
                     : Math.Abs(predicted - goal.Value) > tolerance.Value ? DepthReviewItem.OutOfTolerance
                     : null;
                 return new DepthReviewItem(item.Key.LotId, item.Key.WaferNo, predicted, Value(WaferParameters.PredictedDepthHalfWidth),
-                    Value(WaferParameters.MeasuredDepth), reason is not null, reason);
+                    Value(WaferParameters.MeasuredDepth), reason is not null, reason,
+                    Value(WaferParameters.FailedStrikes), Value(WaferParameters.CorrectedDepth), Value(WaferParameters.GaugeJumpPoints));
             })
             .ToList();
     }
@@ -169,7 +176,8 @@ public sealed record WaferImportResponse(int Imported);
 public sealed record WaferResultResponse(string RunId, string LotId, int WaferNo, string Recipe, string Parameter, double Value, string Source);
 
 public sealed record DepthReviewItem(
-    string LotId, int WaferNo, double PredictedDepth, double? HalfWidth, double? MeasuredDepth, bool NeedsMeasurement, string? Reason)
+    string LotId, int WaferNo, double PredictedDepth, double? HalfWidth, double? MeasuredDepth, bool NeedsMeasurement, string? Reason,
+    double? FailedStrikes, double? CorrectedDepth, double? GaugeJumpPoints)
 {
     public const string OutOfTolerance = "OutOfTolerance";
     public const string UnusualProcess = "UnusualProcess";
