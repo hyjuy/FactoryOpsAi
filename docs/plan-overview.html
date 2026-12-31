@@ -190,7 +190,7 @@
 
 <header>
   <h1>FactoryOps AI · 전체 구성과 계획</h1>
-  <p>가상 반도체 FAB 증산 검토 · 2026-12-16 기준 · <a href="TEAM_STATUS.md">팀 현황</a> · <a href="PLAN.md">개발 계획</a></p>
+  <p>실제 식각 데이터 분석과 가상 FAB 확장 · 2026-12-31 기준 · <a href="TEAM_STATUS.md">현재 상태</a> · <a href="PLAN.md">개발 계획</a></p>
 </header>
 <nav class="overview-tabs" aria-label="개요 보기">
   <a id="tab-overview" href="#overview-panel">전체 개요</a>
@@ -199,6 +199,7 @@
 
 <div id="overview-panel">
   <nav class="toc">
+    <a href="#etch-first">실제 식각 데이터</a>
     <a href="#update">변경점과 다음 작업</a>
     <a href="#two">지난 분담 기록</a>
     <a href="plan.html#compare">시나리오 조작과 결과 비교</a>
@@ -216,6 +217,17 @@
     <span><span class="badge b-plan">계획</span> 아직 시작 전</span>
     <span><span class="badge b-no">안 함</span> 범위 밖 (한계로 명시)</span>
   </div>
+
+<section id="etch-first">
+  <h2>어떤 웨이퍼를 직접 재야 할까?</h2>
+  <div class="card">
+    <p><b>프로젝트의 중심 · 실제 데이터</b>　공개된 식각 장비 기록(2024년 7~8월, 웨이퍼 96장, 깊이 유효 88장)으로 이상을 찾고 깊이를 예측합니다. <a href="https://doi.org/10.5281/zenodo.17122442">Zenodo 17122442, CC BY 4.0</a></p>
+    <p><b>알람</b>　센서 14개에 가장 단순한 규칙만 걸어도 76장 중 74장에서 울렸습니다. 당일 제품 계측에서는 55장 중 1장이었습니다. <a href="scenarios/R3_FDC_SPC.md">알람 설계</a></p>
+    <p><b>예측</b>　처음 보는 로트의 깊이를 평균 0.076 µm 오차로 맞혔습니다. 빛 기록(OES)을 더해도 좋아지지 않았습니다. <a href="scenarios/B06_DEPTH_MODEL.md">깊이 예측</a></p>
+    <p><b>안내</b>　연습용 허용 폭 ±0.2 µm에서 실제로 벗어난 62장 중 7장을 놓칩니다. <a href="scenarios/B03_WAFER_RESULTS.md">재측정 안내 화면</a></p>
+    <p>아래의 27로트 증산 검토는 모의실험으로 하는 확장입니다.</p>
+  </div>
+</section>
 
 <section id="update">
   <h2>하루 27로트의 양품을 꾸준히 출하할 수 있을까?</h2>
