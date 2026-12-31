@@ -52,6 +52,13 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 72,
+      "state": "MERGED",
+      "title": "feat: B05 로트 보류와 해제 API",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/72"
+    },
+    {
+      "isDraft": false,
       "number": 71,
       "state": "MERGED",
       "title": "E05: 설비측 분석 결과를 웨이퍼 화면에 연결",
@@ -77,13 +84,6 @@
       "state": "MERGED",
       "title": "2027년 지원 기준 직무 적합도 점검",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/68"
-    },
-    {
-      "isDraft": false,
-      "number": 67,
-      "state": "MERGED",
-      "title": "계획 문서를 1인 진행 기준으로 정리",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/67"
     }
   ]
 }
