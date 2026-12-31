@@ -74,6 +74,8 @@ Invoke-RestMethod "$api/api/equipment/$($equipment.id)" -Method Put -Headers $he
 | `GET /api/equipment/{id}/sensor-readings` | 센서값 조회 (페이지 나눔) | 네 가지 업무 역할 |
 | `GET /api/spc/limits`, `PUT /api/spc/limits/{equipmentCode}/{parameter}` | SPC 관리 한계 조회·설정 | 조회: 네 가지 업무 역할, 설정: 시스템 관리자, 정비 담당자 |
 | `GET /api/alarms`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/close` | SPC 알람 조회·확인·닫기 | [센서값과 SPC 알람](#센서값과-spc-알람) 참고 |
+| `POST /api/imports/wafer-results` | 웨이퍼 실측·예측값 저장 (최대 5,000건, [설명](docs/scenarios/B03_WAFER_RESULTS.md)) | 시스템 관리자 |
+| `GET /api/equipment/{id}/wafer-results`, `GET /api/equipment/{id}/depth-review` | 웨이퍼 값 조회, 재야 할 웨이퍼 판단 (화면 `/wafers.html`) | 네 가지 업무 역할 |
 | `POST /api/users` | 사용자 계정 생성과 역할 1개 지정 | 시스템 관리자 |
 | `GET /api/users/{id}` | 사용자 이름과 역할 조회 | 시스템 관리자 |
 
