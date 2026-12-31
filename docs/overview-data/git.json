@@ -52,6 +52,13 @@
   "recent": [
     {
       "isDraft": false,
+      "number": 73,
+      "state": "OPEN",
+      "title": "feat: B07 로트 보류와 설비 모니터링 화면",
+      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/73"
+    },
+    {
+      "isDraft": false,
       "number": 72,
       "state": "MERGED",
       "title": "feat: B05 로트 보류와 해제 API",
@@ -77,13 +84,6 @@
       "state": "MERGED",
       "title": "포트폴리오 중심을 실측 식각 데이터로 변경, D3 추천 정정",
       "url": "https://github.com/hyjuy/FactoryOpsAi/pull/69"
-    },
-    {
-      "isDraft": false,
-      "number": 68,
-      "state": "MERGED",
-      "title": "2027년 지원 기준 직무 적합도 점검",
-      "url": "https://github.com/hyjuy/FactoryOpsAi/pull/68"
     }
   ]
 }
