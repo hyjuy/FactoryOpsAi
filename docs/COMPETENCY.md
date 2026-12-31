@@ -1,6 +1,6 @@
 # 직무 역량과 프로젝트 대응표
 
-최종 수정: 2026-12-04 · 계획: [PLAN.md](PLAN.md) · 결정 기록: [DECISIONS.md](DECISIONS.md) · 쉬운 설명: [PROJECT_EXPLAINED.md](PROJECT_EXPLAINED.md)
+최종 수정: 2026-12-31 · **[2027년 지원 기준 점검](reports/2026-12-31-career-fit-2027.md)** · 계획: [PLAN.md](PLAN.md) · 결정 기록: [DECISIONS.md](DECISIONS.md) · 쉬운 설명: [PROJECT_EXPLAINED.md](PROJECT_EXPLAINED.md)
 
 이 문서는 세 직무(설비·생산기술, 생산관리, 스마트팩토리)에서 **어떤 경험을 중요하게 보는지** 정리하고, 이 프로젝트의 결과물이 그중 무엇을 채우고 무엇이 비어 있는지 대응시킨다. 빈 곳을 채우는 작업은 PLAN.md 4장에 넣었다. 단계별로 실무 방식과 얼마나 같은지는 [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md)에서 판정한다.
 
